@@ -74,6 +74,36 @@ const glassViewSources: GlassviewSource[] = [
     name: "Renaissance",
     themeColor: "#b9793f",
   },
+  {
+    id: 10,
+    imageId: "8-bit",
+    name: "8-Bit",
+    themeColor: "#a76d5c",
+  },
+  {
+    id: 11,
+    imageId: "blueprint",
+    name: "Blueprint",
+    themeColor: "#128cca",
+  },
+  {
+    id: 12,
+    imageId: "stained-glass",
+    name: "Stained Glass",
+    themeColor: "#3da5b9",
+  },
+  {
+    id: 13,
+    imageId: "ukiyo-e",
+    name: "Ukiyo-e",
+    themeColor: "#5e7e87",
+  },
+  {
+    id: 14,
+    imageId: "watercolor",
+    name: "Watercolor",
+    themeColor: "#cbb8a0",
+  },
 ];
 
 export const glassViews: Glassview[] = glassViewSources.map(
