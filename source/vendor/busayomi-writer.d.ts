@@ -50,3 +50,7 @@ export interface BusayomiWriterApi {
 declare global {
   var BusayomiWriter: BusayomiWriterApi | undefined;
 }
+
+/** Set when a bundler loads the script as CommonJS (production builds). */
+declare const BusayomiWriterModule: BusayomiWriterApi | undefined;
+export default BusayomiWriterModule;

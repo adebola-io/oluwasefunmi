@@ -37,10 +37,15 @@ async function waitForWheelEntrance() {
   }
 }
 
-/** The writer is browser-only (it reads `self`), so load it on demand. */
+/**
+ * The writer is browser-only (it reads `self`), so load it on demand. It's a
+ * UMD script: the production build wraps it as CommonJS and hands it back as
+ * the default export, while the dev server runs it as a plain script that
+ * sets a global. Accept either.
+ */
 async function loadWriter() {
-  await import("@/vendor/busayomi-writer.js");
-  return globalThis.BusayomiWriter;
+  const module = await import("@/vendor/busayomi-writer.js");
+  return module.default ?? globalThis.BusayomiWriter;
 }
 
 /**
