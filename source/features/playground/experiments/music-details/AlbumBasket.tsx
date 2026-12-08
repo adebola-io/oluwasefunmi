@@ -51,14 +51,20 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
   const handleClick = async () => {
     selected.set(props);
     await animations();
-    isGridState.set(true);
-    isPreviewState.set(false);
-    back.set(handleReturnFromGrid);
+    Cell.batch(() => {
+      isGridState.set(true);
+      isPreviewState.set(false);
+      back.set(handleReturnFromGrid);
+    });
   };
 
   const handleReturnFromGrid = async () => {
-    isPreviewState.set(true);
-    isGridState.set(false);
+    // Order matters inside the batch: the preview must mount before the
+    // grid unmounts, so the covers move while the grid is still in the DOM.
+    Cell.batch(() => {
+      isPreviewState.set(true);
+      isGridState.set(false);
+    });
     await animations(450);
     selected.set(null);
     back.set(null);
