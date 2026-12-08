@@ -9,8 +9,8 @@ import { Viewer } from "@/features/playground/components/Viewer/Viewer";
 
 const ThreeDimensionalMarquee: RouteComponent = () => {
   const isControlsOpen = Cell.source(true);
-  const text = Cell.source("PLAYING: A KNIGHT OF THE SEVEN KINGDOMS.");
-  const color = Cell.source("#c2e1ff");
+  const text = Cell.source("NOW PLAYING: AVENGERS DOOMSDAY.");
+  const color = Cell.source("#86efac");
 
   const isControlsClosed = Cell.derived(() => !isControlsOpen.get());
 
