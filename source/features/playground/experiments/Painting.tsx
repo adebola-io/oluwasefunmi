@@ -33,6 +33,7 @@ export function PaintingFrame(props: PaintingFrameProps) {
     return isSelected ? src.get().default : src.get().small;
   });
   const gradient = Cell.derived(() => src.get().gradient);
+  const aspectRatio = Cell.derived(() => src.get().aspectRatio);
   const isHidden = Cell.derived(() => !imageVisible.get());
 
   onSetup(() => {
@@ -50,10 +51,15 @@ export function PaintingFrame(props: PaintingFrameProps) {
     <div
       id={id}
       class={[
-        "h-full w-fit border border-blue-200 rounded-xl overflow-hidden bg-center bg-cover transition-colors duration-300",
+        // Sized from the known aspect ratio rather than from the <img>, so
+        // the frame is fully formed before its image loads. max-w-full keeps
+        // the previous cap: landscape paintings stay within the square slot
+        // and are cropped by object-cover.
+        "h-full w-auto max-w-full border border-blue-200 rounded-xl overflow-hidden bg-center bg-cover transition-colors duration-300",
       ]}
       style={{
         backgroundImage: gradient,
+        aspectRatio,
       }}
     >
       <img

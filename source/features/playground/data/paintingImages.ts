@@ -4,6 +4,7 @@ interface PaintingImage {
   default: string;
   small: string;
   gradient: string;
+  aspectRatio: string;
 }
 
 const paintingsImages = import.meta.glob<ImageModule>(
@@ -49,10 +50,52 @@ const gradientMap: Record<number, string> = {
   30: "radial-gradient(circle at 20% 20%, rgb(144 116 97) 0, transparent 45%), radial-gradient(circle at 80% 20%, rgb(101 87 70) 0, transparent 45%), radial-gradient(circle at 20% 80%, rgb(115 104 95) 0, transparent 45%), radial-gradient(circle at 80% 80%, rgb(121 106 96) 0, transparent 45%), linear-gradient(180deg, rgb(109 93 80), rgb(115 104 95))",
 };
 
+/**
+ * Intrinsic aspect ratio of each painting image (full-size and small share
+ * the same proportions). Frames use this so they have their final shape, and
+ * their gradient, from the first paint, before any image has downloaded;
+ * otherwise each frame collapses to its border until its image arrives.
+ * Regenerate if an image is replaced:
+ *   identify -format "%w / %h" data/images/paintings/<file>.webp
+ */
+const aspectRatioMap: Record<number, string> = {
+  1: "1342 / 2000",
+  2: "1280 / 1014",
+  3: "2000 / 1126",
+  4: "1611 / 2000",
+  5: "1688 / 2000",
+  6: "1993 / 2000",
+  7: "1280 / 804",
+  8: "1737 / 2000",
+  9: "1920 / 895",
+  10: "464 / 211",
+  11: "2000 / 1921",
+  12: "368 / 271",
+  13: "1657 / 2000",
+  14: "2000 / 1675",
+  15: "2000 / 1331",
+  16: "1280 / 698",
+  17: "2000 / 1551",
+  18: "266 / 374",
+  19: "2000 / 1486",
+  20: "2000 / 1779",
+  21: "2000 / 1551",
+  22: "2000 / 1138",
+  23: "2000 / 1368",
+  24: "500 / 412",
+  25: "1462 / 2000",
+  26: "1930 / 2000",
+  27: "1280 / 1615",
+  28: "1359 / 2000",
+  29: "2000 / 1544",
+  30: "2000 / 1476",
+};
+
 interface PaintingImage {
   default: string;
   small: string;
   gradient: string;
+  aspectRatio: string;
 }
 
 const imageMap: Record<number, PaintingImage> = {};
@@ -63,7 +106,12 @@ for (const path of Object.keys(paintingsImages)) {
   if (match) {
     const id = parseInt(match[1], 10);
     if (!imageMap[id]) {
-      imageMap[id] = { default: "", small: "", gradient: gradientMap[id] };
+      imageMap[id] = {
+        default: "",
+        small: "",
+        gradient: gradientMap[id],
+        aspectRatio: aspectRatioMap[id],
+      };
     }
     imageMap[id].default = paintingsImages[path].default;
   }
@@ -75,7 +123,12 @@ for (const path of Object.keys(paintingsSmallImages)) {
   if (match) {
     const id = parseInt(match[1], 10);
     if (!imageMap[id]) {
-      imageMap[id] = { default: "", small: "", gradient: gradientMap[id] };
+      imageMap[id] = {
+        default: "",
+        small: "",
+        gradient: gradientMap[id],
+        aspectRatio: aspectRatioMap[id],
+      };
     }
     imageMap[id].small = paintingsSmallImages[path].default;
   }
