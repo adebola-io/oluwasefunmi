@@ -1,4 +1,4 @@
-import { Cell, If } from "retend";
+import { Cell } from "retend";
 import { Wallet } from "./Wallet";
 import { WalletContentSpotlightView } from "./WalletContentSpotlightView";
 import { WalletItem, WalletItemType } from "./WalletItem";
@@ -58,11 +58,7 @@ export function SecondWalletShowcase() {
         </WalletContainer>
       </div>
 
-      {If(selectedWalletItem, () => (
-        <div class="[grid-area:1/1]">
-          <WalletContentSpotlightView item={selectedWalletItem} />
-        </div>
-      ))}
+      <WalletContentSpotlightView item={selectedWalletItem} />
     </div>
   );
 }
