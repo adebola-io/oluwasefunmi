@@ -26,20 +26,6 @@ export const playgroundExperimentRoutes = [
     ),
   },
   {
-    path: "/product-transitions",
-    component: lazy(
-      () => import("@/features/playground/experiments/ProductTransition")
-    ),
-    children: [
-      {
-        path: "/:productId",
-        component: lazy(
-          () => import("@/features/playground/experiments/ProductDetailsPage")
-        ),
-      },
-    ],
-  },
-  {
     path: "/three-dimensional-marquee",
     component: lazy(
       () => import("@/features/playground/experiments/ThreeDimensionalMarquee")
@@ -66,11 +52,5 @@ export const playgroundExperimentRoutes = [
   {
     path: "/glasses",
     component: lazy(() => import("@/features/playground/experiments/Glasses")),
-  },
-  {
-    path: "/floating-books",
-    component: lazy(
-      () => import("@/features/playground/experiments/FloatingBooks")
-    ),
   },
 ];

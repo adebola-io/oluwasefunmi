@@ -4,12 +4,10 @@ import { CubeIcon } from "@/components/icons/cube";
 import { GlassesIcon } from "@/components/icons/glasses";
 import { RippleIcon } from "@/components/icons/ripple";
 import { PaintingWheelIcon } from "@/components/icons/painting-wheel";
-import { ShoppingCartIcon } from "@/components/icons/shopping-cart";
 import { HaloIcon } from "@/components/icons/halo";
 import { KeyboardIcon } from "@/components/icons/keyboard";
 import { MusicIcon } from "@/components/icons/music";
 import { WalletCardsIcon } from "@/components/icons/wallet-cards";
-import { BookIcon } from "@/components/icons/book";
 
 interface ExternalLinkProps {
   url: string;
@@ -94,20 +92,6 @@ export const playgroundItems: PlaygroundItem[] = [
     icon: () => <KeyboardIcon />,
   },
   {
-    path: "/playground/floating-books",
-    title: "floating-books",
-    description: () => (
-      <>
-        Recreating the{" "}
-        <ExternalLink url="https://press.stripe.com">Stripe Press</ExternalLink>{" "}
-        book wall in CSS, with each cover kept on its own transform layer.
-        Selecting one locks the list, teleports the detail view to the body, and
-        derives the page wash from the active book.
-      </>
-    ),
-    icon: () => <BookIcon />,
-  },
-  {
     path: "/playground/wallets",
     title: "wallets",
     description: () => (
@@ -157,20 +141,5 @@ export const playgroundItems: PlaygroundItem[] = [
       </>
     ),
     icon: () => <CubeIcon />,
-  },
-  {
-    path: "/playground/product-transitions",
-    title: "product-transitions",
-    description: () => (
-      <>
-        A masonry product grid where each card opens a routed detail page.
-        Stable image IDs are reused between the list and detail states, which
-        gives the transition a continuous anchor. Original by{" "}
-        <ExternalLink url="https://x.com/aydahnizzy/status/2009766429780820131">
-          @aydahnizzy
-        </ExternalLink>
-      </>
-    ),
-    icon: () => <ShoppingCartIcon />,
   },
 ];

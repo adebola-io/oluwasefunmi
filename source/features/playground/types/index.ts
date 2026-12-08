@@ -21,16 +21,3 @@ export interface Painting {
   details: string;
   color: string;
 }
-
-export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  originalPrice?: number;
-  height: "short" | "medium" | "tall";
-  description: string;
-  material: string;
-  care: string[];
-  sizes: string[];
-  colors: string[];
-}
