@@ -19,6 +19,12 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
   const selectedValue = selected.get();
   const isInitSelected = selectedValue ? selectedValue.id === id : false;
   const isGridState = Cell.source(isInitSelected);
+  // Tracked separately from isGridState so that the preview and grid can
+  // briefly coexist. The unique AlbumCovers must move while their previous
+  // location is still in the DOM; otherwise UniqueTransition measures a
+  // detached (0x0 at 0,0) rect, because the grid's Teleport container is
+  // removed before the covers save their positions.
+  const isPreviewState = Cell.source(!isInitSelected);
 
   const isSelected = Cell.derived(() => {
     const selectedValue = selected.get();
@@ -46,10 +52,12 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
     selected.set(props);
     await animations();
     isGridState.set(true);
+    isPreviewState.set(false);
     back.set(handleReturnFromGrid);
   };
 
   const handleReturnFromGrid = async () => {
+    isPreviewState.set(true);
     isGridState.set(false);
     await animations(450);
     selected.set(null);
@@ -73,18 +81,18 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
       style={{ "--color": color }}
       onClick={handleClick}
     >
-      {If(isGridState, {
-        true: () => <AlbumGridOverlay albums={albums} />,
-        false: () => (
-          <AlbumBasketPreview
-            albums={albums}
-            color={color}
-            selected={isSelected}
-            text={text}
-            title={title}
-          />
-        ),
-      })}
+      {If(isGridState, () => (
+        <AlbumGridOverlay albums={albums} />
+      ))}
+      {If(isPreviewState, () => (
+        <AlbumBasketPreview
+          albums={albums}
+          color={color}
+          selected={isSelected}
+          text={text}
+          title={title}
+        />
+      ))}
     </button>
   );
 };

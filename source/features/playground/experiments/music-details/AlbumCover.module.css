@@ -1,3 +1,8 @@
+.coverSlot {
+  width: var(--album-cover-size);
+  height: var(--album-cover-size);
+}
+
 .coverLink {
   position: relative;
   perspective: 800px;
@@ -11,12 +16,12 @@
   background-color: var(--cover-color);
 
   &.interactive:not(.open) {
-    *:has(> :hover) > &:not(:hover) {
+    .coverGrid:has(:hover) &:not(:hover) {
       opacity: 0.5;
     }
   }
 
-  *:has(> &.open) > &:is(&):not(.open) {
+  .coverGrid:has(.coverLink.open) &:is(&):not(.open) {
     opacity: 0;
   }
 

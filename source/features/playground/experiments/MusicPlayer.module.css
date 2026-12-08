@@ -1,8 +1,35 @@
+/*
+ * Reserve the scrollbar gutter on the page while the vinyl player is mounted,
+ * so a scrollbar appearing (smaller screens, or the crate walls briefly
+ * dropping below the fold during the pack-up) never shifts the layout, and
+ * theme it to the page so the gutter blends in.
+ */
+:root:has(.app) {
+  /* Always-on gutter. scrollbar-gutter alone isn't honoured on the root by
+     every Chromium build, so overflow-y: scroll is the reliable fallback;
+     the transparent track keeps it invisible when there's nothing to scroll. */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff1f transparent;
+}
+
 .app {
-  width: 100vw;
+  /* 100% rather than 100vw: 100vw includes the vertical scrollbar, which
+     made the page wider than the viewport and added a horizontal one. */
+  width: 100%;
   min-height: 100dvh;
+  overflow-x: clip;
   color: #f5efe6;
   background: #050505;
+}
+
+/* Shared by the teleported grid and player overlays. */
+.scrollArea {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff1f transparent;
 }
 
 .backButton {

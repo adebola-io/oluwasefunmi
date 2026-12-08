@@ -48,7 +48,7 @@ const MusicPlayer: RouteComponent = () => {
           backLabel={backLabel}
           onBack={handleBack}
         >
-          <div class="h-screen w-screen max-w-340 px-10 grid place-items-center m-auto">
+          <div class="h-screen w-full max-w-340 px-10 grid place-items-center m-auto">
             <AlbumSelectionScope.Provider value={value}>
               <div class="size-full animate-fade-in grid place-items-center pt-50 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {For(albumGroups, (group) => (

@@ -4,6 +4,7 @@ import { Teleport } from "retend-web";
 import type { Album } from "../../data/music-project";
 import { AlbumCover } from "./AlbumCover";
 import classes from "./AlbumCover.module.css";
+import pageClasses from "../MusicPlayer.module.css";
 import { SIZING_CLASSES } from "./albumGrid";
 import { AlbumPlayerView } from "./AlbumPlayerView";
 import { AlbumSelectionScope } from "./AlbumSelectionScope";
@@ -22,7 +23,12 @@ export function AlbumGridOverlay(props: AlbumGridOverlayProps) {
 
   return (
     <Teleport to="body" class={SIZING_CLASSES}>
-      <div class="fixed top-0 left-0 flex w-screen h-full overflow-y-scroll gap-5 pt-40 px-10 justify-center">
+      <div
+        class={[
+          pageClasses.scrollArea,
+          "fixed inset-0 flex gap-5 pt-40 px-10 justify-center",
+        ]}
+      >
         <div
           class={[
             classes.coverGrid,
@@ -30,21 +36,39 @@ export function AlbumGridOverlay(props: AlbumGridOverlayProps) {
           ]}
         >
           {For(albums, (album, index) => (
-            <AlbumCover
-              index={index}
-              id={album.imageId}
-              album={album}
-              interactive={true}
-            />
+            // Each cover sits in a fixed-size slot so the grid doesn't reflow
+            // as covers leave one by one on the way back to the crate.
+            // Without it, the remaining covers shift into vacated slots
+            // before UniqueTransition measures them, and fly from the
+            // wrong place.
+            <div class={classes.coverSlot}>
+              <AlbumCover
+                index={index}
+                id={album.imageId}
+                album={album}
+                interactive={true}
+              />
+            </div>
           ))}
-          {If(selectedAlbum, () => (
-            <Teleport
-              to="body"
-              class="fixed top-0 left-0 w-screen h-screen overflow-y-auto flex! items-center justify-center"
-            >
-              <AlbumPlayerView />,
-            </Teleport>
-          ))}
+          {/*
+            The Teleport stays mounted while the grid is open, and only its
+            contents toggle. If the Teleport itself were conditional, its
+            container would be removed from the DOM before the unique
+            AlbumRecord measured itself on close, and the record would fly
+            back to its cover from a 0x0 rect instead of from the player.
+          */}
+          <Teleport to="body">
+            {If(selectedAlbum, () => (
+              <div
+                class={[
+                  pageClasses.scrollArea,
+                  "fixed inset-0 flex items-center justify-center",
+                ]}
+              >
+                <AlbumPlayerView />
+              </div>
+            ))}
+          </Teleport>
         </div>
       </div>
     </Teleport>
