@@ -1,0 +1,77 @@
+/* Sits just under the Collection toggle in InteractionPanel (top: 1.5rem,
+   right: 1.5rem, 44px button), so the arrow lands on the button. */
+.hint {
+  --ink: #d6d3d1;
+
+  position: absolute;
+  z-index: 98;
+  top: calc(1.5rem + 44px + 0.375rem);
+  right: calc(1.5rem + 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+
+  &[data-hidden] {
+    opacity: 0;
+  }
+
+  /* InteractionPanel moves the button to 1rem from the corner here. */
+  @media (max-width: 600px) {
+    top: calc(1rem + 44px + 0.375rem);
+    right: calc(1rem + 22px);
+  }
+}
+
+/* The tip sits 10px in from the svg's right edge, so this puts it on the
+   container's right edge: the button's centre line. */
+.arrow {
+  width: 40px;
+  height: 44px;
+  margin-right: -10px;
+  color: var(--ink);
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    /* Round line caps still paint a dot at the start of an undrawn dash,
+       so keep each stroke invisible until it starts drawing. */
+    visibility: hidden;
+  }
+
+  /* Shaft first, then the head, like a pen would. */
+  &[data-drawn] path {
+    stroke-dashoffset: 0;
+    visibility: visible;
+    transition:
+      stroke-dashoffset 300ms cubic-bezier(0.33, 1, 0.68, 1),
+      visibility 0s;
+  }
+
+  &[data-drawn] path + path {
+    transition-delay: 260ms;
+    transition-duration: 180ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-drawn] path {
+      transition: none;
+    }
+  }
+}
+
+.text {
+  width: 170px;
+  margin-top: 0.125rem;
+
+  @media (max-width: 40rem) {
+    width: 150px;
+  }
+}

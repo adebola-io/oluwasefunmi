@@ -1,7 +1,7 @@
 import { Cell, For, If, type SourceCell } from "retend";
 import type { JSX } from "retend/jsx-runtime";
-import { SettingsIcon } from "@/components/icons/settings";
 import classes from "./InteractionPanel.module.css";
+import { PanelToggleButton } from "./PanelToggleButton";
 
 interface ModeOptionButtonProps {
   option: ModeOption;
@@ -56,6 +56,8 @@ export interface InteractionPanelProps {
   dimmed?: JSX.ValueOrCell<boolean>;
   /** Optional custom class for the UI layer */
   class?: unknown;
+  /** Draws attention to the toggle button with a pulsing ring */
+  pulseToggle?: JSX.ValueOrCell<boolean>;
 }
 
 export const InteractionPanel = (props: InteractionPanelProps) => {
@@ -69,6 +71,7 @@ export const InteractionPanel = (props: InteractionPanelProps) => {
     children,
     dimmed,
     class: className,
+    pulseToggle = false,
   } = props;
 
   const internalIsOpen = Cell.source(initialOpen);
@@ -111,14 +114,11 @@ export const InteractionPanel = (props: InteractionPanelProps) => {
             </button>
           );
         })}
-        <button
-          type="button"
-          class={[classes.iconButton, { [classes.active]: isOpen }]}
-          onClick={toggleOpen}
-          title="Toggle Controls"
-        >
-          <SettingsIcon />
-        </button>
+        <PanelToggleButton
+          isOpen={isOpen}
+          pulse={pulseToggle}
+          onToggle={toggleOpen}
+        />
       </div>
 
       <div
