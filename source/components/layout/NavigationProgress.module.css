@@ -1,0 +1,21 @@
+/* A slim bar across the top of the page while a route is loading. */
+.bar {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+  background: var(--accent-color);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-color) 70%, transparent);
+  transform-origin: left center;
+  opacity: 0;
+  transition:
+    transform 300ms ease-out,
+    opacity 300ms ease-out;
+
+  &[data-visible] {
+    opacity: 1;
+  }
+}

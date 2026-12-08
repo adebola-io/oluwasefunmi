@@ -1,6 +1,7 @@
 import { Cell } from "retend";
 import { Outlet, useRouter } from "retend/router";
 import { ScrollRestoration } from "@/components/layout/ScrollRestoration";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import classes from "./PageLayout.module.css";
 
 export function RootLayout() {
@@ -21,6 +22,7 @@ export function RootLayout() {
   return (
     <div class={classes.layout}>
       <ScrollRestoration />
+      <NavigationProgress />
       <main class={containerClass}>
         <Outlet />
       </main>
