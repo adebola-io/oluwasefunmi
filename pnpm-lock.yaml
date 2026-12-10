@@ -6,12 +6,12 @@ settings:
 
 overrides:
   '@adbl/cells': https://pkg.pr.new/adebola-io/cells/@adbl/cells@4425733
-  retend: https://pkg.pr.new/retend@2ff5b72
-  retend-oxlint-plugin: https://pkg.pr.new/retend-oxlint-plugin@2ff5b72
-  retend-server: https://pkg.pr.new/retend-server@2ff5b72
-  retend-utils: https://pkg.pr.new/retend-utils@2ff5b72
-  retend-web: https://pkg.pr.new/retend-web@2ff5b72
-  retend-web-devtools: https://pkg.pr.new/retend-web-devtools@2ff5b72
+  retend: https://pkg.pr.new/retend@a2c69bb
+  retend-oxlint-plugin: https://pkg.pr.new/retend-oxlint-plugin@a2c69bb
+  retend-server: https://pkg.pr.new/retend-server@a2c69bb
+  retend-utils: https://pkg.pr.new/retend-utils@a2c69bb
+  retend-web: https://pkg.pr.new/retend-web@a2c69bb
+  retend-web-devtools: https://pkg.pr.new/retend-web-devtools@a2c69bb
 
 importers:
 
@@ -27,23 +27,23 @@ importers:
         specifier: ^4.10.2
         version: 4.12.8
       retend:
-        specifier: https://pkg.pr.new/retend@2ff5b72
-        version: https://pkg.pr.new/retend@2ff5b72
+        specifier: https://pkg.pr.new/retend@a2c69bb
+        version: https://pkg.pr.new/retend@a2c69bb
       retend-oxlint-plugin:
-        specifier: https://pkg.pr.new/retend-oxlint-plugin@2ff5b72
-        version: https://pkg.pr.new/retend-oxlint-plugin@2ff5b72
+        specifier: https://pkg.pr.new/retend-oxlint-plugin@a2c69bb
+        version: https://pkg.pr.new/retend-oxlint-plugin@a2c69bb
       retend-server:
-        specifier: https://pkg.pr.new/retend-server@2ff5b72
-        version: https://pkg.pr.new/retend-server@2ff5b72(retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72))(retend@https://pkg.pr.new/retend@2ff5b72)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+        specifier: https://pkg.pr.new/retend-server@a2c69bb
+        version: https://pkg.pr.new/retend-server@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
       retend-utils:
-        specifier: https://pkg.pr.new/retend-utils@2ff5b72
-        version: https://pkg.pr.new/retend-utils@2ff5b72(retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72))(retend@https://pkg.pr.new/retend@2ff5b72)
+        specifier: https://pkg.pr.new/retend-utils@a2c69bb
+        version: https://pkg.pr.new/retend-utils@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)
       retend-web:
-        specifier: https://pkg.pr.new/retend-web@2ff5b72
-        version: https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72)
+        specifier: https://pkg.pr.new/retend-web@a2c69bb
+        version: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
       retend-web-devtools:
-        specifier: https://pkg.pr.new/retend-web-devtools@2ff5b72
-        version: https://pkg.pr.new/retend-web-devtools@2ff5b72(retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72))(retend@https://pkg.pr.new/retend@2ff5b72)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+        specifier: https://pkg.pr.new/retend-web-devtools@a2c69bb
+        version: https://pkg.pr.new/retend-web-devtools@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^1.12.2
@@ -2044,40 +2044,40 @@ packages:
   remark-rehype@11.1.2:
     resolution: {integrity: sha512-Dh7l57ianaEoIpzbp0PC9UKAdCSVklD8E5Rpw7ETfbTl3FqcOOgq5q2LVDhgGCkaBv7p24JXikPdvhhmHvKMsw==}
 
-  retend-oxlint-plugin@https://pkg.pr.new/retend-oxlint-plugin@2ff5b72:
-    resolution: {integrity: sha512-K2SvoAimeLPt2OAE95fdVSKtMYftUIb5x2nsqYT6+VJ4eUcp0wBGiGsWzspxb+pLDUM1NA2jmFAv51rCX5N7GA==, tarball: https://pkg.pr.new/retend-oxlint-plugin@2ff5b72}
+  retend-oxlint-plugin@https://pkg.pr.new/retend-oxlint-plugin@a2c69bb:
+    resolution: {integrity: sha512-K2SvoAimeLPt2OAE95fdVSKtMYftUIb5x2nsqYT6+VJ4eUcp0wBGiGsWzspxb+pLDUM1NA2jmFAv51rCX5N7GA==, tarball: https://pkg.pr.new/retend-oxlint-plugin@a2c69bb}
     version: 0.0.37
 
-  retend-server@https://pkg.pr.new/retend-server@2ff5b72:
-    resolution: {integrity: sha512-91WxgRRBWmL6dRgPZmS1ZBOnP2V4/n+lnLoFH1hD7UhWtIEwWbH/UsIXOVWCGzWshqNGH9lxeST+Ldk8Gu3XZA==, tarball: https://pkg.pr.new/retend-server@2ff5b72}
+  retend-server@https://pkg.pr.new/retend-server@a2c69bb:
+    resolution: {integrity: sha512-75xM7suOrBWey7lxfffDOPXYTIV88IIVwigfCK+Xv1JNksDdtjKh3KT5DJK+JiaJHAdpYGpLh2/uwiwKMTxpEw==, tarball: https://pkg.pr.new/retend-server@a2c69bb}
     version: 0.0.37
     peerDependencies:
       retend: '*'
       retend-web: '*'
       vite: '*'
 
-  retend-utils@https://pkg.pr.new/retend-utils@2ff5b72:
-    resolution: {integrity: sha512-jySDdevK0RKHVZNfTcYSJ4DM0xkX9a6TsmY4OE05j7HEhf5kwlRZj/N2yMKwX+xw/T5Gtwfy+fqpyReg86jULA==, tarball: https://pkg.pr.new/retend-utils@2ff5b72}
+  retend-utils@https://pkg.pr.new/retend-utils@a2c69bb:
+    resolution: {integrity: sha512-9CRVSlHiNbhYZJM1IoHBNqghQDriBns4bDu/ZbCz0YIran5lr99qHm7cIT7Iavda1B92dIdtlTpRmCtq9KUZtQ==, tarball: https://pkg.pr.new/retend-utils@a2c69bb}
     version: 0.0.37
     peerDependencies:
       retend: '*'
       retend-web: '*'
 
-  retend-web-devtools@https://pkg.pr.new/retend-web-devtools@2ff5b72:
-    resolution: {integrity: sha512-/EmENJYykbKmO7CehPc0JmF+zT9/moGLj2lZcPBr8Vu2VLSHIoP7ZrGy/ZPQGzDLiQNbwoBGnZuxAbqdJpNvGg==, tarball: https://pkg.pr.new/retend-web-devtools@2ff5b72}
+  retend-web-devtools@https://pkg.pr.new/retend-web-devtools@a2c69bb:
+    resolution: {integrity: sha512-C+RvFMEHJY8iVoS8IfbOmlDTLnvxZo++hkhKQPN9lrb8BxEet6yPBVotVRuHlXjV2tFpyujVHAaZhnaK7XlYNw==, tarball: https://pkg.pr.new/retend-web-devtools@a2c69bb}
     version: 0.0.37
     peerDependencies:
       retend: '*'
       retend-web: '*'
 
-  retend-web@https://pkg.pr.new/retend-web@2ff5b72:
-    resolution: {integrity: sha512-Tj14+AqTD+jDuckajoB9kkdmSJtRmH3uVc2nUE7sw5TNyIIF3q2Yovy5f1nCJkkbWpMaGd/nMX818sBTvcVrVA==, tarball: https://pkg.pr.new/retend-web@2ff5b72}
+  retend-web@https://pkg.pr.new/retend-web@a2c69bb:
+    resolution: {integrity: sha512-dvpk74+Fqcygzq8p45mfEMcFZo6PXTsUi2Ok79Rh8IWuz+xZYeY8Ut3cPUHMwGi2HMBYKxVz00r0E9v8AF5jrA==, tarball: https://pkg.pr.new/retend-web@a2c69bb}
     version: 0.0.37
     peerDependencies:
       retend: '*'
 
-  retend@https://pkg.pr.new/retend@2ff5b72:
-    resolution: {integrity: sha512-CHGLwm6CAKz9eV7uX9KHAD6Hc8A5mvmpR5yJDm8myGVI34CXCDbHFP6vnXxYOE7yrSNpH2kMrQMNsvuVihjT3A==, tarball: https://pkg.pr.new/retend@2ff5b72}
+  retend@https://pkg.pr.new/retend@a2c69bb:
+    resolution: {integrity: sha512-AIGWKfOdrtDgG9Emm/VWzwYsXd7IzPa2EPyD5UWftI9jOPy1QhK9X8fO3onXtXpfgdRTMaNL3uAdAXUiEVTx/A==, tarball: https://pkg.pr.new/retend@a2c69bb}
     version: 0.0.37
 
   rolldown@1.0.0-rc.11:
@@ -4080,11 +4080,11 @@ snapshots:
       unified: 11.0.5
       vfile: 6.0.3
 
-  retend-oxlint-plugin@https://pkg.pr.new/retend-oxlint-plugin@2ff5b72:
+  retend-oxlint-plugin@https://pkg.pr.new/retend-oxlint-plugin@a2c69bb:
     dependencies:
       '@oxlint/plugins': 1.70.0
 
-  retend-server@https://pkg.pr.new/retend-server@2ff5b72(retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72))(retend@https://pkg.pr.new/retend@2ff5b72)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
+  retend-server@https://pkg.pr.new/retend-server@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
     dependencies:
       acorn: 8.16.0
       domhandler: 5.0.3
@@ -4093,31 +4093,31 @@ snapshots:
       magic-string: 0.30.21
       oxc-parser: 0.115.0
       oxc-walker: 0.2.5(oxc-parser@0.115.0)
-      retend: https://pkg.pr.new/retend@2ff5b72
-      retend-web: https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72)
+      retend: https://pkg.pr.new/retend@a2c69bb
+      retend-web: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
       vite: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
 
-  retend-utils@https://pkg.pr.new/retend-utils@2ff5b72(retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72))(retend@https://pkg.pr.new/retend@2ff5b72):
+  retend-utils@https://pkg.pr.new/retend-utils@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb):
     dependencies:
-      retend: https://pkg.pr.new/retend@2ff5b72
-      retend-web: https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72)
+      retend: https://pkg.pr.new/retend@a2c69bb
+      retend-web: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
 
-  retend-web-devtools@https://pkg.pr.new/retend-web-devtools@2ff5b72(retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72))(retend@https://pkg.pr.new/retend@2ff5b72)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
+  retend-web-devtools@https://pkg.pr.new/retend-web-devtools@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
     dependencies:
       html-to-image: 1.11.13
-      retend: https://pkg.pr.new/retend@2ff5b72
-      retend-web: https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72)
+      retend: https://pkg.pr.new/retend@a2c69bb
+      retend-web: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
       vite-plugin-css-injected-by-js: 4.0.1(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
     transitivePeerDependencies:
       - vite
 
-  retend-web@https://pkg.pr.new/retend-web@2ff5b72(retend@https://pkg.pr.new/retend@2ff5b72):
+  retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb):
     dependencies:
       csstype: 3.2.3
       oxc-parser: 0.115.0
-      retend: https://pkg.pr.new/retend@2ff5b72
+      retend: https://pkg.pr.new/retend@a2c69bb
 
-  retend@https://pkg.pr.new/retend@2ff5b72:
+  retend@https://pkg.pr.new/retend@a2c69bb:
     dependencies:
       '@adbl/cells': https://pkg.pr.new/adebola-io/cells/@adbl/cells@4425733
       csstype: 3.2.3
