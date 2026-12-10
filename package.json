@@ -17,12 +17,12 @@
     "@mdx-js/rollup": "^3.1.0",
     "@types/mdx": "^2.0.13",
     "hono": "^4.10.2",
-    "retend": "^0.0.33",
-    "retend-oxlint-plugin": "^0.0.33",
-    "retend-server": "^0.0.33",
-    "retend-utils": "^0.0.33",
-    "retend-web": "^0.0.33",
-    "retend-web-devtools": "^0.0.33"
+    "retend": "https://pkg.pr.new/retend@2ff5b72",
+    "retend-oxlint-plugin": "https://pkg.pr.new/retend-oxlint-plugin@2ff5b72",
+    "retend-server": "https://pkg.pr.new/retend-server@2ff5b72",
+    "retend-utils": "https://pkg.pr.new/retend-utils@2ff5b72",
+    "retend-web": "https://pkg.pr.new/retend-web@2ff5b72",
+    "retend-web-devtools": "https://pkg.pr.new/retend-web-devtools@2ff5b72"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.12.2",
