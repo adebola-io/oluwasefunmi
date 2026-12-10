@@ -1,14 +1,15 @@
 .trackList {
   display: grid;
+  /* Header stays put; the song list below it is what scrolls when a record
+     holds more songs than the panel has room for. */
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
   min-height: 0;
   max-height: 100%;
   padding-block: 4px 10px;
-  overflow: auto;
+  overflow: hidden;
   color: color-mix(in srgb, var(--cover-color) 18%, white);
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--cover-color) 42%, black) transparent;
 
   @media (min-width: 1024px) {
     animation: slide-right 600ms var(--ease-spring) 300ms backwards;
@@ -48,11 +49,16 @@
 
 .tracks {
   display: grid;
+  align-content: start;
   gap: 2px;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   margin: 0;
   list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--cover-color) 42%, black) transparent;
 }
 
 .track {
