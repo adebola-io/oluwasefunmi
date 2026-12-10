@@ -20,10 +20,10 @@ export function StudentAtmCard() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
       <img
-        class="size-full"
         src={studentCardImage}
         alt="Student ATM card"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

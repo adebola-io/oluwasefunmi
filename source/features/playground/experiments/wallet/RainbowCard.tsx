@@ -20,10 +20,10 @@ export function RainbowCard() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto in-data-wallet:rotate-1">
       <img
-        class="size-full"
         src={cardImage}
         alt="Rainbow card"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

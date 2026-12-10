@@ -16,12 +16,12 @@ export const PanelToggleButton = (props: PanelToggleButtonProps) => {
   return (
     <button
       type="button"
+      title="Toggle Controls"
       class={[
         classes.iconButton,
         { [classes.active]: isOpen, [classes.pulsing]: pulse },
       ]}
       onClick={onToggle}
-      title="Toggle Controls"
     >
       <SettingsIcon />
     </button>

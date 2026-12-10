@@ -69,8 +69,8 @@ export function Wallet(props: WalletProps) {
       <div
         ref={walletRef}
         data-wallet
-        class={classes.wallet}
         data-open={isOpen}
+        class={classes.wallet}
         style={{
           "--wallet-color": color,
           "--wallet-texture": textureVar,

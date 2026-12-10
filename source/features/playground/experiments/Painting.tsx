@@ -64,6 +64,8 @@ export function PaintingFrame(props: PaintingFrameProps) {
     >
       <img
         draggable={false}
+        src={imageSrc}
+        alt={data.title}
         class={[
           "size-full pointer-events-none object-cover transition-opacity duration-300",
           {
@@ -71,8 +73,6 @@ export function PaintingFrame(props: PaintingFrameProps) {
             "opacity-100": imageVisible,
           },
         ]}
-        src={imageSrc}
-        alt={data.title}
         onLoad={() => loaded.set(true)}
       />
     </div>
@@ -121,8 +121,8 @@ export const PaintingImage = (props: PaintingImageProps) => {
           "opacity-0": isNotSelected,
         },
       ]}
-      style={{ "--offset-distance-end": offsetDistanceEnd, offsetDistance }}
       onAnimationEnd={handleAnimationEnd}
+      style={{ "--offset-distance-end": offsetDistanceEnd, offsetDistance }}
     >
       <PaintingFrame
         id={`painting-frame-${data.id}`}

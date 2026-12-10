@@ -12,8 +12,8 @@ export const NavigationHeader = (props: NavigationHeaderProps) => {
     <div class="fixed top-0 left-0 w-full p-6 md:p-10 z-50 pointer-events-none flex items-center justify-between">
       <button
         type="button"
-        onClick={onBack}
         class="pointer-events-auto group flex items-center gap-3 text-[0.85rem] font-semibold text-white/70 bg-black/40 px-5 py-2.5 rounded-full border border-white/10 backdrop-blur-xl hover:border-white/30 hover:text-white hover:bg-black/60 transition-all duration-300 active:scale-95"
+        onClick={onBack}
       >
         <ArrowLeftIcon class="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
         <span>Exit Exhibition</span>

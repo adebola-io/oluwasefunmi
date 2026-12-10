@@ -36,8 +36,8 @@ export function WalletContainer(props: WalletContainerProps) {
 
   return (
     <button
-      class="size-full touch-manipulation not-has-data-open:cursor-pointer transition-transform duration-500"
       type="button"
+      class="size-full touch-manipulation not-has-data-open:cursor-pointer transition-transform duration-500"
       onDblClick={openWallet}
       onClick={handleClick}
       onTouchEnd={handleDoubleTap}

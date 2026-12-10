@@ -6,10 +6,10 @@ export function CreditCard() {
   return (
     <WalletCard class="in-data-wallet:mt-[3%]">
       <svg
-        class="size-full"
         viewBox="0 0 770 440"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        class="size-full"
       >
         <g filter="url(#filter0_i_431_908)">
           <rect

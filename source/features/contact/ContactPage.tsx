@@ -19,10 +19,10 @@ const Contact: RouteComponent = () => {
 
         <Link
           href="/oluwasefunmi-akomolafe.pdf"
-          class={classes.resume}
           data-pill-link
           target="_blank"
           rel="noopener noreferrer"
+          class={classes.resume}
         >
           read my resume →
         </Link>
@@ -30,33 +30,33 @@ const Contact: RouteComponent = () => {
         <div class={classes.socials}>
           <a
             href="https://www.twitter.com/adebola_io"
-            class={classes.socialLink}
             target="_blank"
             rel="noopener noreferrer"
+            class={classes.socialLink}
           >
             twitter
           </a>
           <a
             href="https://www.linkedin.com/in/oluwasefunmi-akomolafe-3a6a42214/"
-            class={classes.socialLink}
             target="_blank"
             rel="noopener noreferrer"
+            class={classes.socialLink}
           >
             linkedin
           </a>
           <a
             href="https://bsky.app/profile/oluwasefunmi.com"
-            class={classes.socialLink}
             target="_blank"
             rel="noopener noreferrer"
+            class={classes.socialLink}
           >
             bluesky
           </a>
           <a
             href="https://www.github.com/adebola-io"
-            class={classes.socialLink}
             target="_blank"
             rel="noopener noreferrer"
+            class={classes.socialLink}
           >
             github
           </a>

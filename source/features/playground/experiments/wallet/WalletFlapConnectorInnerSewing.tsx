@@ -3,10 +3,10 @@ import classes from "./Wallet.module.css";
 export function WalletFlapConnectorInnerSewing() {
   return (
     <svg
-      class={classes.flapConnectorInnerSewing}
       viewBox="0 0 133 828"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      class={classes.flapConnectorInnerSewing}
     >
       <line
         y1="821"

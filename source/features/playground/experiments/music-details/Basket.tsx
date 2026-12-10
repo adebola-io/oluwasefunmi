@@ -12,8 +12,8 @@ export function Basket(props: BasketProps) {
 
   return (
     <div
-      class={classes.basket}
       data-selected={selected}
+      class={classes.basket}
       style={{ "--base-color": color }}
     >
       <div class={classes.content}>{children}</div>

@@ -1,15 +1,18 @@
 import type { Glassview } from "@/features/playground/data/glassViews";
-import { Cell, For, type SourceCell } from "retend";
+import { Cell, For } from "retend";
 import { glassViews } from "../../data/glassViews";
 import { Glass } from "./Glass";
 import classes from "./Glass.module.css";
 
 interface GlassesCarouselProps {
   expanded: Cell<boolean>;
-  selected: SourceCell<Glassview>;
-  programmaticScrollTarget: SourceCell<number | null>;
+  selected: Cell<Glassview>;
+  programmaticScrollTarget: Cell<number | null>;
   ref: Cell<HTMLOListElement | null>;
   getSelectedIndex: () => number;
+  onSelect: (glassView: Glassview) => void;
+  /** Called once a programmatic scroll has reached its target. */
+  onProgrammaticScrollEnd: () => void;
 }
 
 export function GlassesCarousel(props: GlassesCarouselProps) {
@@ -19,6 +22,8 @@ export function GlassesCarousel(props: GlassesCarouselProps) {
     programmaticScrollTarget,
     ref,
     getSelectedIndex,
+    onSelect,
+    onProgrammaticScrollEnd,
   } = props;
   const handleScroll = (event: Event) => {
     const container = event.currentTarget as HTMLOListElement;
@@ -29,7 +34,7 @@ export function GlassesCarousel(props: GlassesCarouselProps) {
     const scrollTarget = programmaticScrollTarget.peek();
     if (scrollTarget !== null) {
       if (closestIndex === scrollTarget) {
-        programmaticScrollTarget.set(null);
+        onProgrammaticScrollEnd();
       }
 
       return;
@@ -38,7 +43,7 @@ export function GlassesCarousel(props: GlassesCarouselProps) {
     const closestGlassView = glassViews[closestIndex];
 
     if (closestGlassView.id !== selected.peek().id) {
-      selected.set(closestGlassView);
+      onSelect(closestGlassView);
     }
   };
 
@@ -56,8 +61,8 @@ export function GlassesCarousel(props: GlassesCarouselProps) {
       {For(glassViews, (glassView, index) => {
         return (
           <li
-            class={["snap-center", classes.carouselItem]}
             data-glass-view-index={index}
+            class={["snap-center", classes.carouselItem]}
             style={{ "--glass-item-index": index }}
           >
             <Glass

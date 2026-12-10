@@ -74,6 +74,7 @@ const WalletCards: RouteComponent<PageMeta> = () => {
     return (
       <button
         type="button"
+        aria-pressed={isSelected}
         class={[
           walletButtonClass,
           {
@@ -83,7 +84,6 @@ const WalletCards: RouteComponent<PageMeta> = () => {
               selectedAndOpen,
           },
         ]}
-        aria-pressed={isSelected}
         onClick={() => switchToWallet(wallet.id)}
       >
         <span class={["size-2.5 rounded-full", wallet.badgeClass]} />

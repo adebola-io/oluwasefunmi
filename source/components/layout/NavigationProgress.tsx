@@ -88,10 +88,10 @@ export function NavigationProgress() {
 
   return (
     <div
-      class={classes.bar}
       data-visible={visible}
-      style={style}
       aria-hidden="true"
+      class={classes.bar}
+      style={style}
     />
   );
 }

@@ -19,7 +19,7 @@ if (typeof window !== "undefined") {
 export function IdCard() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
-      <img class="size-full" src={cardImage} alt="ID card" draggable={false} />
+      <img src={cardImage} alt="ID card" draggable={false} class="size-full" />
     </WalletCard>
   );
 }

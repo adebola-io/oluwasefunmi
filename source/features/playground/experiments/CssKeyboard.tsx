@@ -60,19 +60,30 @@ const CssKeyboard = () => {
   const isCreamActive = Cell.derived(() => theme.get() === "cream");
   const isViewMode = Cell.derived(() => mode.get() === "view");
 
+  const handleModeChange = (value: string) => {
+    if (value === "view" || value === "type") mode.set(value);
+  };
+  const handleSoundProfileSelect = (profile: SoundProfile) => {
+    soundProfile.set(profile);
+  };
+
   soundProfile.listen((p) => setSoundProfile(p));
 
   return (
     <div class={classes.app}>
       <PlaygroundLayout title="CSS Keyboard">
         <div class={classes.immersiveContainer}>
-          <Viewer class="animate-fade-in" initialRx={9} isEnabled={isViewMode}>
+          <Viewer initialRx={9} isEnabled={isViewMode} class="animate-fade-in">
             <Keyboard colors={colors} mode={mode} />
           </Viewer>
 
           <WPMCounter show={showWPM} />
 
-          <InteractionPanel mode={mode} modeOptions={MODE_OPTIONS}>
+          <InteractionPanel
+            mode={mode}
+            modeOptions={MODE_OPTIONS}
+            onModeChange={handleModeChange}
+          >
             <div class={classes.section}>
               <h3>Features</h3>
               <div class={classes.featureGrid}>
@@ -96,6 +107,7 @@ const CssKeyboard = () => {
                   <SoundOptionButton
                     option={option}
                     soundProfile={soundProfile}
+                    onSelect={handleSoundProfileSelect}
                   />
                 ))}
               </div>

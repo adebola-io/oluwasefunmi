@@ -8,10 +8,6 @@ import { ClientOnly } from "retend-server";
 
 export const PaintingStage = createUnique(() => {
   const query = useRouteQuery();
-  const rx = Cell.source(0);
-  const ry = Cell.source(0);
-  const rz = Cell.source(0);
-  const scale = Cell.source(1);
   const animateTo = Cell.source<ViewerAnimation | null>(null);
   const paintingId = query.get("paintingId");
   const selectedPainting = Cell.derived(() => {
@@ -31,16 +27,15 @@ export const PaintingStage = createUnique(() => {
     }
   });
 
+  const handleAnimationEnd = () => animateTo.set(null);
+
   return (
     <ClientOnly>
       <UniqueTransition transitionDuration="500ms">
         <Viewer
-          rx={rx}
-          ry={ry}
-          rz={rz}
-          scale={scale}
           animateTo={animateTo}
           isEnabled={noPaintingSelected}
+          onAnimationEnd={handleAnimationEnd}
         >
           <Wheel selectedPainting={selectedPainting} />
         </Viewer>

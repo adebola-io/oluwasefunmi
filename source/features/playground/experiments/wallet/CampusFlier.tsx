@@ -20,10 +20,10 @@ export function CampusFlier() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
       <img
-        class="size-full"
         src={flierImage}
         alt="Campus club fair flier"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

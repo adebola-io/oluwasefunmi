@@ -16,11 +16,11 @@ export const NotesPreviewList = (props: NotesPreviewListProps) => {
       {For(previewNotes, (note) => (
         <li class={listClasses.item}>
           <Link
-            class={listClasses.itemContent}
             href={`/random-notes/${note.id}`}
             title={note.title}
+            class={listClasses.itemContent}
           >
-            <h3 class={listClasses.itemTitle} title={note.title}>
+            <h3 title={note.title} class={listClasses.itemTitle}>
               {note.title}
             </h3>
             <div class={listClasses.itemSubtitle}>

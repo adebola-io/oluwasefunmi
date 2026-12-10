@@ -17,9 +17,9 @@ function TransportButton(props: TransportButtonProps) {
   return (
     <button
       type="button"
+      aria-label={label}
       class={{ [classes.playButton]: variant === "primary" }}
       onClick={action}
-      aria-label={label}
     >
       <span aria-hidden="true">{symbol}</span>
     </button>
@@ -46,7 +46,7 @@ export function AlbumPlaybackControls() {
   );
 
   return (
-    <section class={classes.controls} aria-label="Album playback controls">
+    <section aria-label="Album playback controls" class={classes.controls}>
       <p class={classes.eyebrow}>Now playing</p>
       <div class={classes.currentTrack}>
         <strong>{trackName}</strong>

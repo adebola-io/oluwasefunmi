@@ -49,11 +49,11 @@ export function AlbumVinylPlayer() {
         <div class={classes.recordContainer}>
           <AlbumRecord
             id={recordId}
-            class={classes.record}
             containerClass={classes.recordWrapper}
             themeColor={albumData.themeColor}
             imageUrl={recordImage}
             playing={player.isPlaying}
+            class={classes.record}
           />
         </div>
         <div class={classes.tonearm}>
@@ -62,13 +62,13 @@ export function AlbumVinylPlayer() {
           </div>
           <div class={classes.pivot} />
         </div>
-        <div class={classes.powerControl} aria-hidden="true">
+        <div aria-hidden="true" class={classes.powerControl}>
           <span class={classes.powerLight} />
           <span class={classes.powerKnob} />
           <small>Off</small>
           <small>On</small>
         </div>
-        <div class={classes.speedControl} aria-hidden="true">
+        <div aria-hidden="true" class={classes.speedControl}>
           <span>33</span>
           <span class={classes.speedSlot}>
             <span />

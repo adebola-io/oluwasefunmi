@@ -5,10 +5,10 @@ import classes from "./AlbumVinylPlayer.module.css";
 export function AlbumToneArm() {
   return (
     <svg
-      class={classes.armSvg}
       viewBox="0 0 135 448"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      class={classes.armSvg}
     >
       <g filter="url(#filter0_d_155_1049)">
         <path

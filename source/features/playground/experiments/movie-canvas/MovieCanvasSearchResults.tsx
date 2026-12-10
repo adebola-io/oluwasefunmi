@@ -1,10 +1,10 @@
-import { Cell, For, If, type SourceCell } from "retend";
+import { Cell, For, If } from "retend";
 import type { MovieCanvasMovie } from "./movies";
 import { getOptionId } from "./MovieCanvasSearch";
 import classes from "./MovieCanvasSearch.module.css";
 
 interface MovieCanvasSearchResultsProps {
-  activeIndex: SourceCell<number>;
+  activeIndex: Cell<number>;
   matches: Cell<MovieCanvasMovie[]>;
   showMatches: Cell<boolean>;
   onSelect: (movie: MovieCanvasMovie) => void;
@@ -14,7 +14,7 @@ export function MovieCanvasSearchResults(props: MovieCanvasSearchResultsProps) {
   const { activeIndex, matches, showMatches, onSelect } = props;
 
   return If(showMatches, () => (
-    <div id="movie-search-results" class={classes.results} role="listbox">
+    <div id="movie-search-results" role="listbox" class={classes.results}>
       {For(matches, (movie, index) => (
         <MovieCanvasSearchResult
           activeIndex={activeIndex}
@@ -28,7 +28,7 @@ export function MovieCanvasSearchResults(props: MovieCanvasSearchResultsProps) {
 }
 
 interface MovieCanvasSearchResultProps {
-  activeIndex: SourceCell<number>;
+  activeIndex: Cell<number>;
   index: Cell<number>;
   movie: MovieCanvasMovie;
   onSelect: (movie: MovieCanvasMovie) => void;
@@ -46,10 +46,10 @@ function MovieCanvasSearchResult(props: MovieCanvasSearchResultProps) {
     <button
       id={getOptionId(movie)}
       type="button"
-      class={classes.result}
       data-active={active}
       role="option"
       aria-selected={active}
+      class={classes.result}
       onPointerDown={handlePointerDown}
     >
       {movie.title}

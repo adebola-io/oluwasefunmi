@@ -38,7 +38,7 @@ const PortfolioHome: RouteComponent<PageMeta> = () => {
                 class={listClasses.avatar}
               />
             </span>
-            <h1 id="page-title" class={listClasses.title} title="oluwasefunmi.">
+            <h1 id="page-title" title="oluwasefunmi." class={listClasses.title}>
               oluwasefunmi.
             </h1>
           </div>

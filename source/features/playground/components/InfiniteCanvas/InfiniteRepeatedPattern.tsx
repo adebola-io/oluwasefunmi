@@ -114,7 +114,7 @@ function RepeatedPatternTile(props: RepeatedPatternTileProps) {
   });
 
   return (
-    <div style={{ transform }} class={classes.repeatedPatternItem}>
+    <div class={classes.repeatedPatternItem} style={{ transform }}>
       <Template row={row} col={col} />
     </div>
   );

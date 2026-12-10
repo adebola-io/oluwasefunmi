@@ -1,10 +1,10 @@
 export function WalletFlapConnectorSmallerSewing() {
   return (
     <svg
-      style={{ display: "grid", gridArea: "1/1" }}
       viewBox="0 0 131 824"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      style={{ display: "grid", gridArea: "1/1" }}
     >
       <line
         y1="7"

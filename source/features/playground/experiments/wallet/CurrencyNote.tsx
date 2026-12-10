@@ -20,10 +20,10 @@ export function CurrencyNote() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto in-data-wallet:rotate-4">
       <img
-        class="size-full object-cover"
         src={noteImage}
         alt="Reserve note card"
         draggable={false}
+        class="size-full object-cover"
       />
     </WalletCard>
   );

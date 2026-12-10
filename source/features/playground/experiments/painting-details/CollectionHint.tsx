@@ -95,12 +95,12 @@ export function CollectionHint(props: CollectionHintProps) {
   });
 
   return (
-    <div class={classes.hint} data-hidden={isHidden} aria-hidden="true">
+    <div data-hidden={isHidden} aria-hidden="true" class={classes.hint}>
       <svg
-        class={classes.arrow}
         data-drawn={arrowDrawn}
         viewBox="0 0 40 44"
         aria-hidden="true"
+        class={classes.arrow}
       >
         {/* Curves up from the text and arrives pointing straight up at
             (30, 3), which the CSS lines up under the button's centre. */}

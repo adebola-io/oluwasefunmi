@@ -6,6 +6,10 @@ import { WalletContainer } from "./WalletContainer";
 
 export function SecondWalletShowcase() {
   const selectedWalletItem = Cell.source<WalletItemType | null>(null);
+  const selectWalletItem = (item: WalletItemType) => {
+    selectedWalletItem.set(item);
+  };
+  const closeSpotlight = () => selectedWalletItem.set(null);
 
   return (
     <div class="grid place-items-center">
@@ -22,6 +26,7 @@ export function SecondWalletShowcase() {
                 id="pokemon-card"
                 item="pokemon-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={1}>
@@ -29,6 +34,7 @@ export function SecondWalletShowcase() {
                 id="transit-ticket"
                 item="transit-ticket"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={2}>
@@ -36,6 +42,7 @@ export function SecondWalletShowcase() {
                 id="currency-note"
                 item="currency-note"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
           </Wallet.LeftFlap>
@@ -45,6 +52,7 @@ export function SecondWalletShowcase() {
                 id="gift-card"
                 item="gift-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={1}>
@@ -52,13 +60,18 @@ export function SecondWalletShowcase() {
                 id="sticker-sheet"
                 item="sticker-sheet"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
           </Wallet.RightFlap>
         </WalletContainer>
       </div>
 
-      <WalletContentSpotlightView item={selectedWalletItem} />
+      <WalletContentSpotlightView
+        item={selectedWalletItem}
+        onSelect={selectWalletItem}
+        onClose={closeSpotlight}
+      />
     </div>
   );
 }

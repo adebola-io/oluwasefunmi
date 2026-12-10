@@ -22,7 +22,7 @@ const ThreeDimensionalMarquee: RouteComponent = () => {
           initialRy={-27.3133}
           class="animate-fade-in"
         >
-          <CircularPath class="m-auto" style={{ color }} text={text} />
+          <CircularPath text={text} class="m-auto" style={{ color }} />
         </Viewer>
 
         <div class="absolute inset-0 pointer-events-none p-6 flex flex-col justify-end items-end">

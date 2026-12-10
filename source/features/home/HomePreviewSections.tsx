@@ -10,26 +10,26 @@ export const HomePreviewSections = () => {
   return (
     <div class={classes.previewSections}>
       <section
-        class={classes.previewSection}
         aria-labelledby="playground-preview"
+        class={classes.previewSection}
       >
-        <div class={uiClasses.sectionHeading} id="playground-preview">
+        <div id="playground-preview" class={uiClasses.sectionHeading}>
           <h2 class={uiClasses.sectionHeadingContent}>
             <PlaygroundHeading />
           </h2>
-          <Link href="/playground" class={classes.viewAllLink} data-pill-link>
+          <Link href="/playground" data-pill-link class={classes.viewAllLink}>
             View all
           </Link>
         </div>
         <PlaygroundPreviewList />
       </section>
 
-      <section class={classes.previewSection} aria-labelledby="works-preview">
-        <div class={uiClasses.sectionHeading} id="works-preview">
+      <section aria-labelledby="works-preview" class={classes.previewSection}>
+        <div id="works-preview" class={uiClasses.sectionHeading}>
           <h2 class={uiClasses.sectionHeadingContent}>
             <SelectedWorksHeading />
           </h2>
-          <Link href="/works" class={classes.viewAllLink} data-pill-link>
+          <Link href="/works" data-pill-link class={classes.viewAllLink}>
             View all
           </Link>
         </div>

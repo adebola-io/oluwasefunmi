@@ -27,7 +27,6 @@ export function WalletHoverable(props: WalletHoverableProps) {
       <button
         ref={buttonRef}
         type="button"
-        onClick--stop={handleClick}
         class={[
           "w-full pointer-events-none *:pointer-events-auto ease-in-out",
           {
@@ -36,6 +35,7 @@ export function WalletHoverable(props: WalletHoverableProps) {
           },
           { "in-data-wallet:translate-y-[-90%] duration-400": pulled },
         ]}
+        onClick--stop={handleClick}
       >
         {children}
       </button>

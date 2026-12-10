@@ -107,8 +107,8 @@ export function HomeCelebrationCanvas() {
   return If(showBirthday, () => (
     <canvas
       ref={canvasRef}
-      class={classes.celebrationCanvas}
       aria-hidden="true"
+      class={classes.celebrationCanvas}
     />
   ));
 }

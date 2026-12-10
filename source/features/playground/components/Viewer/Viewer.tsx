@@ -1,19 +1,33 @@
-import { Cell, type SourceCell } from "retend";
+import { Cell } from "retend";
 import type { JSX } from "retend/jsx-runtime";
 import classes from "./Viewer.module.css";
-import { useViewerControls, type ViewerAnimation } from "./useViewerControls";
+import {
+  useViewerControls,
+  type ViewerAnimation,
+  type ViewerTransform,
+} from "./useViewerControls";
+import { useViewerTransform } from "./useViewerTransform";
 
-export type { ViewerAnimation };
+export type { ViewerAnimation, ViewerTransform };
 
 export interface ViewerProps {
   children?: JSX.Element;
-  rx?: SourceCell<number>;
-  ry?: SourceCell<number>;
-  rz?: SourceCell<number>;
-  scale?: SourceCell<number>;
-  animateTo?: SourceCell<ViewerAnimation | null>;
-  isDragging?: SourceCell<boolean>;
-  isAutoRotating?: SourceCell<boolean>;
+  /**
+   * The transform, when the caller owns it. Each one left out is kept by the
+   * viewer itself, starting from its `initial*` value.
+   */
+  rx?: Cell<number>;
+  ry?: Cell<number>;
+  rz?: Cell<number>;
+  scale?: Cell<number>;
+  /** Called with the whole transform whenever dragging, zooming, momentum,
+   * auto-rotation or an animation moves it. */
+  onTransformChange?: (transform: ViewerTransform) => void;
+  /** A transform to ease towards. */
+  animateTo?: Cell<ViewerAnimation | null>;
+  /** Called when `animateTo` is reached, or a drag cuts it short. */
+  onAnimationEnd?: () => void;
+  isAutoRotating?: Cell<boolean>;
   isEnabled?: Cell<boolean>;
   class?: unknown;
   sceneClass?: unknown;
@@ -29,40 +43,30 @@ export interface ViewerProps {
 export function Viewer(props: ViewerProps) {
   const {
     children,
-    rx: propsRx,
-    ry: propsRy,
-    rz: propsRz,
-    scale: propsScale,
     animateTo: propsAnimateTo,
-    isDragging: propsIsDragging,
+    onAnimationEnd,
     isAutoRotating: propsIsAutoRotating,
     isEnabled: propsIsEnabled,
     class: propsClass,
     sceneClass,
-    initialRx = 0,
-    initialRy = 0,
-    initialRz = 0,
-    initialScale = 1,
     sensitivity = 0.4,
     zoomSensitivity = 0.001,
     damping = 0.92,
   } = props;
 
-  const rx = propsRx || Cell.source(initialRx);
-  const ry = propsRy || Cell.source(initialRy);
-  const rz = propsRz || Cell.source(initialRz);
-  const scale = propsScale || Cell.source(initialScale);
+  const { rx, ry, rz, scale, setTransform } = useViewerTransform(props);
   const animateTo = propsAnimateTo ?? Cell.source<ViewerAnimation | null>(null);
-  const isDragging = propsIsDragging || Cell.source(false);
-  const isAutoRotating = propsIsAutoRotating || Cell.source(false);
-  const isEnabled = propsIsEnabled || Cell.source(true);
-
+  const isAutoRotating = propsIsAutoRotating ?? Cell.source(false);
+  const isEnabled = propsIsEnabled ?? Cell.source(true);
+  const isDragging = Cell.source(false);
   const vx = Cell.source(0);
   const vy = Cell.source(0);
 
   const transform = Cell.derived(() => {
     return `scale(${scale.get()}) rotateX(${rx.get()}deg) rotateY(${ry.get()}deg) rotateZ(${rz.get()}deg)`;
   });
+
+  const handleAnimationEnd = () => onAnimationEnd?.();
 
   const {
     handlePointerDown,
@@ -75,10 +79,12 @@ export function Viewer(props: ViewerProps) {
     ry,
     rz,
     scale,
+    setTransform,
     vx,
     vy,
     isDragging,
     animateTo,
+    onAnimationEnd: handleAnimationEnd,
     isAutoRotating,
     isEnabled,
     sensitivity,

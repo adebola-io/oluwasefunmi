@@ -20,11 +20,11 @@ function ExternalLink(props: ExternalLinkProps) {
   const { url, children } = props;
   return (
     <a
-      onClick--stop={handleExternalLinkClick}
       href={url}
       target="_blank"
       rel="noopener noreferrer"
       class="hover:underline"
+      onClick--stop={handleExternalLinkClick}
     >
       {children}
     </a>

@@ -46,20 +46,20 @@ const pageLinks = [
 
 export function HomeSocialLinks() {
   return (
-    <nav class={classes.socialLinks} aria-label="Home links">
-      <ul class={classes.socialLinkGroup} aria-label="Social links">
+    <nav aria-label="Home links" class={classes.socialLinks}>
+      <ul aria-label="Social links" class={classes.socialLinkGroup}>
         {For(socialLinks, (link) => {
           const Icon = link.icon;
 
           return (
             <li>
               <a
-                class={classes.socialLink}
                 href={link.href}
                 title={link.label}
                 aria-label={link.label}
                 target="_blank"
                 rel="noopener noreferrer"
+                class={classes.socialLink}
               >
                 <Icon />
               </a>
@@ -68,17 +68,17 @@ export function HomeSocialLinks() {
         })}
       </ul>
 
-      <ul class={classes.socialLinkGroup} aria-label="Page links">
+      <ul aria-label="Page links" class={classes.socialLinkGroup}>
         {For(pageLinks, (link) => {
           const Icon = link.icon;
 
           return (
             <li>
               <Link
-                class={classes.socialLink}
                 href={link.href}
                 title={link.label}
                 aria-label={link.label}
+                class={classes.socialLink}
               >
                 <Icon />
               </Link>

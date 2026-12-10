@@ -3,10 +3,10 @@ import classes from "./WalletFlapInnerSide.module.css";
 export function WalletPocketSewing() {
   return (
     <svg
-      class={classes.pocketSewing}
       viewBox="0 0 831 664"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      class={classes.pocketSewing}
     >
       <path
         d="M824 7V590C824 627.003 794.003 657 757 657H7V7H824Z"

@@ -63,11 +63,11 @@ export const HistoricalContent = (props: HistoricalContentProps) => {
           <div class="p-6 rounded-2xl bg-white/2 border border-white/5 space-y-3 group hover:bg-white/4 transition-colors duration-500">
             <div class="flex items-center gap-2 text-white/60">
               <svg
-                class="w-4 h-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                class="w-4 h-4"
               >
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>

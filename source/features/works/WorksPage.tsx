@@ -13,7 +13,7 @@ const Works = () => {
     <SimpleListPageLayout>
       <SimpleListBackLink href="/" label="back to home" />
       <header class={listClasses.header}>
-        <h1 id="page-title" class={listClasses.title} title="Selected Works">
+        <h1 id="page-title" title="Selected Works" class={listClasses.title}>
           <SelectedWorksHeading />
         </h1>
         <div class={listClasses.subtitle}>
@@ -24,13 +24,13 @@ const Works = () => {
         {For(projects, (project) => (
           <li class={listClasses.item}>
             <a
-              class={listClasses.itemContent}
               href={project.link}
               title={project.name}
               target="_blank"
               rel="noopener noreferrer"
+              class={listClasses.itemContent}
             >
-              <h2 class={listClasses.itemTitle} title={project.name}>
+              <h2 title={project.name} class={listClasses.itemTitle}>
                 {project.name}
               </h2>
               <div class={listClasses.itemSubtitle}>{project.description}</div>

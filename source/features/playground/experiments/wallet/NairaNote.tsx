@@ -20,10 +20,10 @@ export function NairaNote() {
   return (
     <WalletCard class="aspect-[1.9] w-full h-auto rounded-[3%]">
       <img
-        class="size-full"
         src={noteImage}
         alt="Nigerian naira note"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

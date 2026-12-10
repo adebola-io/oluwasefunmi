@@ -6,9 +6,17 @@ import { PlaygroundLayout } from "@/features/playground/components/PlaygroundLay
 import { RotateIcon } from "@/components/icons/rotate";
 import { SITE_URL } from "@/shared/constants";
 import classes from "./CurvedCssSolid.module.css";
-import { Viewer } from "@/features/playground/components/Viewer/Viewer";
+import {
+  Viewer,
+  type ViewerTransform,
+} from "@/features/playground/components/Viewer/Viewer";
 import { InteractionPanel } from "@/features/playground/components/InteractionPanel/InteractionPanel";
-import { DimensionsSection, RotationSection } from "./CurvedCssSolidSections";
+import {
+  DimensionsSection,
+  RotationSection,
+  type Dimension,
+  type RotationAxis,
+} from "./CurvedCssSolidSections";
 
 const PRESETS = {
   cube: { height: 200, width: 200, depth: 200, curve: 0 },
@@ -39,18 +47,17 @@ const renderQuickPresets = (applyPreset: (preset: PresetKey) => void) => (
   </div>
 );
 
-const CurvedCssSolid: RouteComponent = () => {
-  const rx = Cell.source(25);
-  const ry = Cell.source(-35);
-  const rz = Cell.source(-0.5);
-  const scale = Cell.source(1);
-  const isDragging = Cell.source(false);
-  const isAutoRotating = Cell.source(false);
+/** The box's dimensions, with the presets and sliders that change them. */
+function useBoxShape() {
   const height = Cell.source(354);
   const width = Cell.source(354);
   const depth = Cell.source(110);
   const curve = Cell.source(30);
-  const color = Cell.source("#6074dd");
+  const dimensions = { height, width, depth, curve };
+
+  const handleDimensionChange = (dimension: Dimension, value: number) => {
+    dimensions[dimension].set(value);
+  };
 
   const applyPreset = (preset: PresetKey) => {
     const p = PRESETS[preset];
@@ -59,6 +66,33 @@ const CurvedCssSolid: RouteComponent = () => {
       width.set(p.width);
       depth.set(p.depth);
       curve.set(p.curve);
+    });
+  };
+
+  return { ...dimensions, applyPreset, handleDimensionChange };
+}
+
+const CurvedCssSolid: RouteComponent = () => {
+  const rx = Cell.source(25);
+  const ry = Cell.source(-35);
+  const rz = Cell.source(-0.5);
+  const scale = Cell.source(1);
+  const isAutoRotating = Cell.source(false);
+  const color = Cell.source("#6074dd");
+  const rotation = { rx, ry, rz };
+  const { height, width, depth, curve, applyPreset, handleDimensionChange } =
+    useBoxShape();
+
+  const handleRotationChange = (axis: RotationAxis, value: number) => {
+    rotation[axis].set(value);
+  };
+
+  const handleTransformChange = (transform: ViewerTransform) => {
+    Cell.batch(() => {
+      rx.set(transform.rx);
+      ry.set(transform.ry);
+      rz.set(transform.rz);
+      scale.set(transform.scale);
     });
   };
 
@@ -83,8 +117,8 @@ const CurvedCssSolid: RouteComponent = () => {
             ry={ry}
             rz={rz}
             scale={scale}
-            isDragging={isDragging}
             isAutoRotating={isAutoRotating}
+            onTransformChange={handleTransformChange}
           >
             <Box
               height={height}
@@ -103,6 +137,7 @@ const CurvedCssSolid: RouteComponent = () => {
               width={width}
               depth={depth}
               curve={curve}
+              onDimensionChange={handleDimensionChange}
             />
 
             <div class={classes.section}>
@@ -118,7 +153,12 @@ const CurvedCssSolid: RouteComponent = () => {
               </div>
             </div>
 
-            <RotationSection rx={rx} ry={ry} rz={rz} />
+            <RotationSection
+              rx={rx}
+              ry={ry}
+              rz={rz}
+              onRotationChange={handleRotationChange}
+            />
           </InteractionPanel>
         </div>
       </PlaygroundLayout>

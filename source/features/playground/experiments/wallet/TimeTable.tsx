@@ -20,10 +20,10 @@ export function TimeTable() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
       <img
-        class="size-full"
         src={timeTableImage}
         alt="Student timetable card"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

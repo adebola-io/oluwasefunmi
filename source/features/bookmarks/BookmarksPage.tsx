@@ -12,7 +12,7 @@ const Bookmarks = () => {
     <SimpleListPageLayout>
       <SimpleListBackLink href="/" label="back to home" />
       <header class={listClasses.header}>
-        <h1 id="page-title" class={listClasses.title} title="Bookmarks">
+        <h1 id="page-title" title="Bookmarks" class={listClasses.title}>
           Bookmarks
         </h1>
         <div class={listClasses.subtitle}>
@@ -28,13 +28,13 @@ const Bookmarks = () => {
           return (
             <li class={listClasses.item}>
               <a
-                class={listClasses.itemContent}
                 href={bookmark.link}
                 title={title}
                 target="_blank"
                 rel="noopener noreferrer"
+                class={listClasses.itemContent}
               >
-                <h2 class={listClasses.itemTitle} title={title}>
+                <h2 title={title} class={listClasses.itemTitle}>
                   {title}
                 </h2>
                 <div class={listClasses.itemSubtitle}>{description}</div>

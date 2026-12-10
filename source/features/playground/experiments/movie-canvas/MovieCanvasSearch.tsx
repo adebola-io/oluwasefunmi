@@ -24,10 +24,11 @@ export function MovieCanvasSearch() {
       />
       <MovieCanvasSearchField
         activeOptionId={search.activeOptionId}
-        focused={search.focused}
         inputRef={search.inputRef}
         query={search.query}
         showMatches={search.showMatches}
+        onFocusChange={search.setFocused}
+        onQueryChange={search.setQuery}
         onKeyDown={search.handleKeyDown}
         onSubmit={search.handleSubmit}
       />
@@ -119,6 +120,8 @@ function useMovieCanvasSearch() {
     }
   };
 
+  const setFocused = (value: boolean) => focused.set(value);
+  const setQuery = (value: string) => query.set(value);
   const handlePointerDown = (event: PointerEvent) => event.stopPropagation();
   const handleWheel = (event: WheelEvent) => event.stopPropagation();
 
@@ -127,7 +130,6 @@ function useMovieCanvasSearch() {
   return {
     activeIndex,
     activeOptionId,
-    focused,
     handleKeyDown,
     handlePointerDown,
     handleSubmit,
@@ -136,6 +138,8 @@ function useMovieCanvasSearch() {
     matches,
     query,
     selectMovie,
+    setFocused,
+    setQuery,
     showMatches,
   };
 }

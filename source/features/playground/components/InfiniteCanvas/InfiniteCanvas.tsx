@@ -1,18 +1,18 @@
 import type { JSX } from "retend/jsx-runtime";
-import { Cell, onConnected, type SourceCell } from "retend";
+import { Cell, onConnected } from "retend";
 import classes from "./InfiniteCanvas.module.css";
 import { InfiniteCanvasScope } from "./InfiniteCanvasScope";
 import { normalizeWheelDelta } from "./infiniteCanvasUtils";
 import { usePointerDrag } from "./usePointerDrag";
 
 interface InfiniteCanvasProps extends JSX.BaseContainerProps {
-  ref?: SourceCell<HTMLElement | null>;
+  ref?: Cell<HTMLElement | null>;
 }
 
 export function InfiniteCanvas(props: InfiniteCanvasProps) {
   const {
     children,
-    ref = Cell.source(null),
+    ref = Cell.source<HTMLElement | null>(null),
     class: className,
     ...rest
   } = props;

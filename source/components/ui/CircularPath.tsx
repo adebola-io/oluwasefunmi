@@ -32,8 +32,8 @@ const Letter = (props: LetterProps) => {
   return (
     <div
       ref={ref}
-      style={{ "--i": index, "--letter": `'${part}'` }}
       class={classes.letter}
+      style={{ "--i": index, "--letter": `'${part}'` }}
     >
       <div class={classes.letterMain}>{part}</div>
     </div>
@@ -69,9 +69,9 @@ export const CircularPath = (props: CircularPathProps) => {
   return (
     <div
       {...rest}
-      style={style}
       title={text}
       class={[classes.container, rest.class]}
+      style={style}
     >
       {For(parts, (part, i) => (
         <Letter part={part} index={i} text={text} />

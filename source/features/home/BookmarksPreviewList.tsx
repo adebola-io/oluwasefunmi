@@ -13,13 +13,13 @@ export const BookmarksPreviewList = () => {
         return (
           <li class={listClasses.item}>
             <a
-              class={listClasses.itemContent}
               href={bookmark.link}
               title={title}
               target="_blank"
               rel="noopener noreferrer"
+              class={listClasses.itemContent}
             >
-              <h3 class={listClasses.itemTitle} title={title}>
+              <h3 title={title} class={listClasses.itemTitle}>
                 {title}
               </h3>
               <div class={listClasses.itemSubtitle}>{description}</div>

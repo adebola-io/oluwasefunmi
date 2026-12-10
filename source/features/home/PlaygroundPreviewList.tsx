@@ -12,11 +12,11 @@ export const PlaygroundPreviewList = () => {
         return (
           <li class={listClasses.item}>
             <div class={listClasses.itemContent}>
-              <h3 class={listClasses.itemTitle} title={item.title}>
+              <h3 title={item.title} class={listClasses.itemTitle}>
                 <Link
-                  class={listClasses.itemTitleLink}
                   href={item.path}
                   title={item.title}
+                  class={listClasses.itemTitleLink}
                 >
                   {item.title}
                 </Link>

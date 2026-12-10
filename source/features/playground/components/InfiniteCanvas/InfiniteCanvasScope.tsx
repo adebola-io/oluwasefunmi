@@ -3,7 +3,7 @@ import { Cell, createScope, type SourceCell } from "retend";
 interface InfiniteCanvasCtx {
   cameraX: SourceCell<number>;
   cameraY: SourceCell<number>;
-  viewportRef: SourceCell<HTMLElement | null>;
+  viewportRef: Cell<HTMLElement | null>;
   width: Cell<number>;
   height: Cell<number>;
 }

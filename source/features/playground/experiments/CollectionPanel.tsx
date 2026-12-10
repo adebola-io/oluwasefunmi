@@ -21,6 +21,7 @@ export const CollectionPanel = () => {
 
   const dismissHint = () => hintDismissed.set(true);
   const handleHintWritten = () => hintWritten.set(true);
+  const handleOpenChange = (open: boolean) => isOpen.set(open);
 
   hasSelectedPainting.listen((value) => {
     queueMicrotask(() => isOpen.set(!value));
@@ -37,18 +38,19 @@ export const CollectionPanel = () => {
         modeTitle="Collection"
         isOpen={isOpen}
         pulseToggle={pulseToggle}
+        onOpenChange={handleOpenChange}
       >
         <div class="flex flex-col min-h-0">
           <div class="overflow-y-auto pr-2 flex-1 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.1)_transparent]">
             {For(paintings, (painting) => (
               <button
                 type="button"
+                class="w-full text-left min-h-[6ch] relative cursor-pointer"
                 onClick={() =>
                   router.navigate(
                     `/playground/painting-wheel?paintingId=${painting.id}`
                   )
                 }
-                class="w-full text-left min-h-[6ch] relative cursor-pointer"
               >
                 {If(hasSelectedPainting, {
                   false: () => (

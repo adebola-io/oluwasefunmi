@@ -6,6 +6,10 @@ import { WalletItem, WalletItemType } from "./WalletItem";
 
 export function ThirdWalletShowcase() {
   const selectedWalletItem = Cell.source<WalletItemType | null>(null);
+  const selectWalletItem = (item: WalletItemType) => {
+    selectedWalletItem.set(item);
+  };
+  const closeSpotlight = () => selectedWalletItem.set(null);
 
   return (
     <div class="grid place-items-center">
@@ -22,6 +26,7 @@ export function ThirdWalletShowcase() {
                 id="time-table"
                 item="time-table"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={1}>
@@ -29,6 +34,7 @@ export function ThirdWalletShowcase() {
                 id="library-card"
                 item="library-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
           </Wallet.LeftFlap>
@@ -38,6 +44,7 @@ export function ThirdWalletShowcase() {
                 id="student-atm-card"
                 item="student-atm-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={1}>
@@ -45,13 +52,18 @@ export function ThirdWalletShowcase() {
                 id="campus-flier"
                 item="campus-flier"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
           </Wallet.RightFlap>
         </WalletContainer>
       </div>
 
-      <WalletContentSpotlightView item={selectedWalletItem} />
+      <WalletContentSpotlightView
+        item={selectedWalletItem}
+        onSelect={selectWalletItem}
+        onClose={closeSpotlight}
+      />
     </div>
   );
 }

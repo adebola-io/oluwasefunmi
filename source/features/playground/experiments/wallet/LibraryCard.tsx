@@ -20,10 +20,10 @@ export function LibraryCard() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
       <img
-        class="size-full"
         src={libraryCardImage}
         alt="University library card"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

@@ -50,9 +50,9 @@ export function FadeScrollView(props: FadeListProps) {
 
   const content = (
     <>
-      <div data-fade-scroll-sentinel ref={topRef} />
+      <div ref={topRef} data-fade-scroll-sentinel />
       {children}
-      <div data-fade-scroll-sentinel ref={bottomRef} />
+      <div ref={bottomRef} data-fade-scroll-sentinel />
     </>
   );
 

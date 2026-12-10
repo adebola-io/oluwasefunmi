@@ -21,6 +21,12 @@ export function GlassesList() {
   const moveSelection = (direction: -1 | 1) => {
     selectIndex(clampIndex(getSelectedIndex() + direction));
   };
+  const handleCarouselSelect = (glassView: Glassview) => {
+    selected.set(glassView);
+  };
+  const handleProgrammaticScrollEnd = () => {
+    programmaticScrollTarget.set(null);
+  };
   const toggleWear = () => {
     isExpanded.set(!isExpanded.peek());
   };
@@ -28,11 +34,13 @@ export function GlassesList() {
   return (
     <>
       <GlassesCarousel
+        ref={scrollContainer}
         expanded={isExpanded}
         selected={selected}
         programmaticScrollTarget={programmaticScrollTarget}
-        ref={scrollContainer}
         getSelectedIndex={getSelectedIndex}
+        onSelect={handleCarouselSelect}
+        onProgrammaticScrollEnd={handleProgrammaticScrollEnd}
       />
       <GlassesControls
         name={selectedGlassviewName}

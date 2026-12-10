@@ -1,21 +1,20 @@
-import { For, If, SourceCell } from "retend";
+import { Cell, For, If } from "retend";
 import { JSX } from "retend/jsx-runtime";
 import { Teleport } from "retend-web";
 import { WalletItem, WalletItemType } from "./WalletItem";
 import classes from "./WalletContentSpotlightView.module.css";
 
 interface WalletContentSpotlightViewProps {
-  item: SourceCell<WalletItemType | null>;
+  item: Cell<WalletItemType | null>;
   children?: JSX.Children;
+  onSelect: (item: WalletItemType) => void;
+  onClose: () => void;
 }
 
 export function WalletContentSpotlightView(
   props: WalletContentSpotlightViewProps
 ) {
-  const { item } = props;
-  const handleClick = () => {
-    item.set(null);
-  };
+  const { item, onSelect, onClose } = props;
 
   // The Teleport must stay mounted for as long as the showcase is, with only
   // its contents toggling. If the Teleport itself were conditional, its
@@ -25,11 +24,16 @@ export function WalletContentSpotlightView(
   return (
     <Teleport to="body">
       {If(item, () => (
-        <div class={classes.overlay} onClick--self={handleClick}>
+        <div class={classes.overlay} onClick--self={onClose}>
           <div data-wallet-spotlight class={classes.spotlight}>
             <div class={classes.itemContainer}>
               {If(item, (i) => (
-                <WalletItem id={i} item={i} selectedWalletItem={item} />
+                <WalletItem
+                  id={i}
+                  item={i}
+                  selectedWalletItem={item}
+                  onSelect={onSelect}
+                />
               ))}
             </div>
             <div class={classes.hoverTarget}>

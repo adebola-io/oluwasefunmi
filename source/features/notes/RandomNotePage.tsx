@@ -17,9 +17,9 @@ const RandomNote: RouteComponent<PageMeta<Note>> = () => {
         <div class={classes.container}>
           <Link
             href="/random-notes"
-            class={classes.backLink}
             title="back to notes"
             data-pill-link
+            class={classes.backLink}
           >
             ← back to notes
           </Link>
@@ -37,9 +37,9 @@ const RandomNote: RouteComponent<PageMeta<Note>> = () => {
       <div class={classes.container}>
         <Link
           href="/random-notes"
-          class={classes.backLink}
           title="back to notes"
           data-pill-link
+          class={classes.backLink}
         >
           ← back to notes
         </Link>

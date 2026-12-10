@@ -67,9 +67,9 @@ const RippleButton = (props: BoxProps) => {
     <button
       ref={buttonRef}
       type="button"
-      style={{ backgroundColor: colors[0] }}
       class={classes.rippleButtonContainer}
       onPointerDown={handleClick}
+      style={{ backgroundColor: colors[0] }}
     />
   );
 };

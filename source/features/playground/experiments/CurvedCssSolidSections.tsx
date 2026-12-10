@@ -1,119 +1,113 @@
-import { type SourceCell } from "retend";
-import { Input } from "retend-utils/components";
+import type { Cell } from "retend";
 import classes from "./CurvedCssSolid.module.css";
+import { RangeControl } from "./RangeControl";
+
+export type Dimension = "height" | "width" | "depth" | "curve";
+export type RotationAxis = "rx" | "ry" | "rz";
 
 interface DimensionsSectionProps {
-  height: SourceCell<number>;
-  width: SourceCell<number>;
-  depth: SourceCell<number>;
-  curve: SourceCell<number>;
+  height: Cell<number>;
+  width: Cell<number>;
+  depth: Cell<number>;
+  curve: Cell<number>;
+  onDimensionChange: (dimension: Dimension, value: number) => void;
 }
 
 export const DimensionsSection = (props: DimensionsSectionProps) => {
-  const { height, width, depth, curve } = props;
+  const { height, width, depth, curve, onDimensionChange } = props;
+  const handleHeightChange = (value: number) => {
+    onDimensionChange("height", value);
+  };
+  const handleWidthChange = (value: number) => {
+    onDimensionChange("width", value);
+  };
+  const handleDepthChange = (value: number) => {
+    onDimensionChange("depth", value);
+  };
+  const handleCurveChange = (value: number) => {
+    onDimensionChange("curve", value);
+  };
+
   return (
     <div class={classes.section}>
       <h3>Dimensions</h3>
-      <div class={classes.controlRow}>
-        <label for="input-height">H</label>
-        <Input
-          id="input-height"
-          type="range"
-          min="0"
-          max="600"
-          model={height}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{height}</span>
-      </div>
-      <div class={classes.controlRow}>
-        <label for="input-width">W</label>
-        <Input
-          id="input-width"
-          type="range"
-          min="0"
-          max="600"
-          model={width}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{width}</span>
-      </div>
-      <div class={classes.controlRow}>
-        <label for="input-depth">D</label>
-        <Input
-          id="input-depth"
-          type="range"
-          min="0"
-          max="600"
-          model={depth}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{depth}</span>
-      </div>
-      <div class={classes.controlRow}>
-        <label for="input-curve">Curve</label>
-        <Input
-          id="input-curve"
-          type="range"
-          min="0"
-          max="100"
-          step="0.1"
-          model={curve}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{curve}</span>
-      </div>
+      <RangeControl
+        id="input-height"
+        label="H"
+        min="0"
+        max="600"
+        value={height}
+        onChange={handleHeightChange}
+      />
+      <RangeControl
+        id="input-width"
+        label="W"
+        min="0"
+        max="600"
+        value={width}
+        onChange={handleWidthChange}
+      />
+      <RangeControl
+        id="input-depth"
+        label="D"
+        min="0"
+        max="600"
+        value={depth}
+        onChange={handleDepthChange}
+      />
+      <RangeControl
+        id="input-curve"
+        label="Curve"
+        min="0"
+        max="100"
+        step="0.1"
+        value={curve}
+        onChange={handleCurveChange}
+      />
     </div>
   );
 };
 
 interface RotationSectionProps {
-  rx: SourceCell<number>;
-  ry: SourceCell<number>;
-  rz: SourceCell<number>;
+  rx: Cell<number>;
+  ry: Cell<number>;
+  rz: Cell<number>;
+  onRotationChange: (axis: RotationAxis, value: number) => void;
 }
 
 export const RotationSection = (props: RotationSectionProps) => {
-  const { rx, ry, rz } = props;
+  const { rx, ry, rz, onRotationChange } = props;
+  const handleRxChange = (value: number) => onRotationChange("rx", value);
+  const handleRyChange = (value: number) => onRotationChange("ry", value);
+  const handleRzChange = (value: number) => onRotationChange("rz", value);
+
   return (
     <div class={classes.section}>
       <h3>Rotation</h3>
-      <div class={classes.controlRow}>
-        <label for="input-rx">X</label>
-        <Input
-          id="input-rx"
-          type="range"
-          min="-180"
-          max="180"
-          model={rx}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{rx}</span>
-      </div>
-      <div class={classes.controlRow}>
-        <label for="input-ry">Y</label>
-        <Input
-          id="input-ry"
-          type="range"
-          min="-180"
-          max="180"
-          model={ry}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{ry}</span>
-      </div>
-      <div class={classes.controlRow}>
-        <label for="input-rz">Z</label>
-        <Input
-          id="input-rz"
-          type="range"
-          min="-180"
-          max="180"
-          model={rz}
-          class={classes.slider}
-        />
-        <span class={classes.valueDisplay}>{rz}</span>
-      </div>
+      <RangeControl
+        id="input-rx"
+        label="X"
+        min="-180"
+        max="180"
+        value={rx}
+        onChange={handleRxChange}
+      />
+      <RangeControl
+        id="input-ry"
+        label="Y"
+        min="-180"
+        max="180"
+        value={ry}
+        onChange={handleRyChange}
+      />
+      <RangeControl
+        id="input-rz"
+        label="Z"
+        min="-180"
+        max="180"
+        value={rz}
+        onChange={handleRzChange}
+      />
     </div>
   );
 };

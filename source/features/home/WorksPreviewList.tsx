@@ -8,13 +8,13 @@ export const WorksPreviewList = () => {
       {For(projects.slice(0, 3), (project) => (
         <li class={listClasses.item}>
           <a
-            class={listClasses.itemContent}
             href={project.link}
             title={project.name}
             target="_blank"
             rel="noopener noreferrer"
+            class={listClasses.itemContent}
           >
-            <h3 class={listClasses.itemTitle} title={project.name}>
+            <h3 title={project.name} class={listClasses.itemTitle}>
               {project.name}
             </h3>
             <div class={listClasses.itemSubtitle}>{project.description}</div>

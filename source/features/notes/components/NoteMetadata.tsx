@@ -12,13 +12,13 @@ export function NoteMetadata(props: NoteMetadataProps) {
   const { date, dateTime, category = "General", ...rest } = props;
   return (
     <div {...rest} class={["note-metadata", rest.class]}>
-      <span class="note-meta-category" title={category}>
+      <span title={category} class="note-meta-category">
         {category}
       </span>
-      <span class="note-meta-separator" aria-hidden="true">
+      <span aria-hidden="true" class="note-meta-separator">
         •
       </span>
-      <time class="note-meta-date" dateTime={dateTime} title={date}>
+      <time dateTime={dateTime} title={date} class="note-meta-date">
         {date}
       </time>
     </div>

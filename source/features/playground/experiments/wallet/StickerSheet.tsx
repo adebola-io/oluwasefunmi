@@ -20,10 +20,10 @@ export function StickerSheet() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
       <img
-        class="size-full"
         src={sheetImage}
         alt="Sticker sheet card"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

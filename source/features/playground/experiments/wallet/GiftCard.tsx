@@ -20,10 +20,10 @@ export function GiftCard() {
   return (
     <WalletCard class="aspect-[1.75] w-full h-auto">
       <img
-        class="size-full"
         src={cardImage}
         alt="Arcade credit card"
         draggable={false}
+        class="size-full"
       />
     </WalletCard>
   );

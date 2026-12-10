@@ -1,4 +1,4 @@
-import { Cell, SourceCell } from "retend";
+import { Cell } from "retend";
 import type { SoundProfile } from "@/features/playground/components/KeyboardSounds";
 import classes from "./CssKeyboard.module.css";
 
@@ -10,18 +10,19 @@ export const SOUND_OPTIONS = [
 
 interface SoundOptionButtonProps {
   option: (typeof SOUND_OPTIONS)[number];
-  soundProfile: SourceCell<SoundProfile>;
+  soundProfile: Cell<SoundProfile>;
+  onSelect: (profile: SoundProfile) => void;
 }
 
 export const SoundOptionButton = (props: SoundOptionButtonProps) => {
-  const { option, soundProfile } = props;
+  const { option, soundProfile, onSelect } = props;
   const isActive = Cell.derived(() => soundProfile.get() === option.value);
 
   return (
     <button
       type="button"
       class={[classes.segmentButton, { [classes.activeSegment]: isActive }]}
-      onClick={() => soundProfile.set(option.value as SoundProfile)}
+      onClick={() => onSelect(option.value as SoundProfile)}
     >
       {option.label}
     </button>

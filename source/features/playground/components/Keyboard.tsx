@@ -283,14 +283,14 @@ const Key = (props: KeyProps) => {
         curve={curve}
         color={keyColor}
         secondaryColor={secondaryKeyColor}
+        renderBack={false}
+        backBehindClass={classes.keyBackBehind}
+        frontClass={classes.keyFront}
         style={{
           transform: keyTransform,
           transition:
             "transform 0.05s ease-out, background-color 0.05s ease-out",
         }}
-        renderBack={false}
-        backBehindClass={classes.keyBackBehind}
-        frontClass={classes.keyFront}
       >
         <div
           class="flex flex-col justify-center items-center h-full w-full px-0.5 py-1 font-medium select-none leading-none border border-[#00000025]"
@@ -409,11 +409,11 @@ const Keyboard = (props: KeyboardProps) => {
         height={keyboardHeight}
         color={bodyColor}
         secondaryColor={secondaryBodyColor}
-        class={classes.keyboardSolid}
         frontClass={classes.keyboardSolidFront}
+        class={classes.keyboardSolid}
         back={() => (
           <div class={classes.keyboardBack}>
-            <div style={{ gridArea: "c" }} class={classes.backInfo}>
+            <div class={classes.backInfo} style={{ gridArea: "c" }}>
               <p>RETEND KEYBOARD</p>
               <p>Designed in Neverland</p>
               <p>Model A1234</p>

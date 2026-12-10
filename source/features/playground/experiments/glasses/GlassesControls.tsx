@@ -54,20 +54,20 @@ function CarouselButton(props: CarouselButtonProps) {
 
   return (
     <button
-      class="size-10 grid place-items-center border border-[#ffffff80] cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-40"
       disabled={disabled}
-      onClick={onClick}
       aria-label={ariaLabel}
+      class="size-10 grid place-items-center border border-[#ffffff80] cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-40"
+      onClick={onClick}
     >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        class="size-5"
         fill="none"
         stroke="currentColor"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        class="size-5"
       >
         <path d={iconPath} />
       </svg>

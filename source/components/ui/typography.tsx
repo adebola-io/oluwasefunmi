@@ -15,7 +15,7 @@ export const NoteHeading = createUnique<NoteProps>((props) => {
       transitionDuration="var(--motion-duration-medium)"
       respectParentTransform={false}
     >
-      <h1 class={[className, "note-heading"]} title={title}>
+      <h1 title={title} class={[className, "note-heading"]}>
         {title}
       </h1>
     </UniqueTransition>

@@ -154,21 +154,21 @@ function Poster(props: PosterProps) {
   return (
     <button
       type="button"
-      class={classes.poster}
       data-odd-column={isOddColumn}
       data-row={posterRow}
       data-col={posterCol}
-      style={{ "--poster-theme": themeColor }}
+      class={classes.poster}
       onClick={handleClick}
       onAnimationEnd--once={handleAnimationEnd}
+      style={{ "--poster-theme": themeColor }}
     >
       <img
         src={src}
         alt={alt}
-        class={classes.image}
         loading="lazy"
-        style={{ opacity }}
+        class={classes.image}
         onLoad={handleLoad}
+        style={{ opacity }}
       />
     </button>
   );

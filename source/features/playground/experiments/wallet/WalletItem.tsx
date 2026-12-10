@@ -1,4 +1,4 @@
-import { Cell, createUnique, If, SourceCell, Switch } from "retend";
+import { Cell, createUnique, If, Switch } from "retend";
 import { WalletHoverable } from "./WalletHoverable";
 import { UniqueTransition } from "retend-utils/components";
 import { RainbowCard } from "./RainbowCard";
@@ -50,12 +50,13 @@ export type WalletItemType =
 
 export interface WalletItemProps {
   item: WalletItemType;
-  selectedWalletItem: SourceCell<WalletItemType | null>;
+  selectedWalletItem: Cell<WalletItemType | null>;
+  onSelect: (item: WalletItemType) => void;
 }
 
 export const WalletItem = createUnique<WalletItemProps>((props) => {
   const item = Cell.derived(() => props.get().item);
-  const selectedWalletItem = props.get().selectedWalletItem;
+  const { selectedWalletItem, onSelect } = props.get();
   const pulled = Cell.source(false);
 
   const handlePull = () => {
@@ -69,7 +70,7 @@ export const WalletItem = createUnique<WalletItemProps>((props) => {
   };
 
   const handleSelect = () => {
-    selectedWalletItem.set(item.get());
+    onSelect(item.get());
   };
 
   return (

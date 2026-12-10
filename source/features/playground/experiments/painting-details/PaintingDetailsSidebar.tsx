@@ -29,8 +29,8 @@ export const SidebarHeader = (props: SidebarHeaderProps) => {
 
       <button
         type="button"
-        onClick={onBack}
         class="w-full py-4 bg-white text-black text-[13px] font-bold rounded-full hover:bg-[#e0ebfd] transition-all active:scale-[0.98] shadow-xl shadow-white/5"
+        onClick={onBack}
       >
         Return to Gallery
       </button>

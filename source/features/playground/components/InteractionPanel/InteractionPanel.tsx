@@ -1,28 +1,8 @@
-import { Cell, For, If, type SourceCell } from "retend";
+import { Cell, For, If } from "retend";
+import { ModeSection } from "./ModeSection";
 import type { JSX } from "retend/jsx-runtime";
 import classes from "./InteractionPanel.module.css";
 import { PanelToggleButton } from "./PanelToggleButton";
-
-interface ModeOptionButtonProps {
-  option: ModeOption;
-  mode?: SourceCell<string>;
-}
-
-const ModeOptionButton = (props: ModeOptionButtonProps) => {
-  const { option, mode } = props;
-  const isActive = Cell.derived(() => mode?.get() === option.value);
-  const handleClick = () => mode?.set(option.value);
-
-  return (
-    <button
-      type="button"
-      class={[classes.segmentButton, { [classes.activeSegment]: isActive }]}
-      onClick={handleClick}
-    >
-      {option.label}
-    </button>
-  );
-};
 
 export interface ModeOption {
   value: string;
@@ -30,16 +10,20 @@ export interface ModeOption {
   hint?: string;
 }
 
+export type HeaderActionIconProps = { class?: unknown };
+
 export interface HeaderAction {
-  icon: (props: { class?: unknown }) => JSX.Element;
+  icon: (props: HeaderActionIconProps) => JSX.Element;
   title: string;
   isActive?: Cell<boolean>;
   onClick: () => void;
 }
 
 export interface InteractionPanelProps {
-  /** Controlled mode state - if not provided, mode section is hidden */
-  mode?: SourceCell<string>;
+  /** Current mode - if not provided, mode section is hidden */
+  mode?: Cell<string>;
+  /** Called with the mode the user picks */
+  onModeChange?: (mode: string) => void;
   /** Available mode options */
   modeOptions?: ModeOption[];
   /** Optional title for the mode section */
@@ -47,7 +31,9 @@ export interface InteractionPanelProps {
   /** Optional initial open state (defaults to true) */
   initialOpen?: boolean;
   /** Optional controlled open state */
-  isOpen?: SourceCell<boolean>;
+  isOpen?: Cell<boolean>;
+  /** Called with the new open state when the toggle is pressed, if `isOpen` is controlled */
+  onOpenChange?: (isOpen: boolean) => void;
   /** Additional header action buttons (besides settings toggle) */
   headerActions?: HeaderAction[];
   /** Optional additional content rendered below the mode selector */
@@ -63,10 +49,12 @@ export interface InteractionPanelProps {
 export const InteractionPanel = (props: InteractionPanelProps) => {
   const {
     mode,
+    onModeChange,
     modeOptions = [],
     modeTitle = "Interaction Mode",
     initialOpen = true,
     isOpen: controlledIsOpen,
+    onOpenChange,
     headerActions = [],
     children,
     dimmed,
@@ -78,22 +66,17 @@ export const InteractionPanel = (props: InteractionPanelProps) => {
   const isOpen = controlledIsOpen ?? internalIsOpen;
   const isHidden = Cell.derived(() => !isOpen.get());
 
-  const currentHint = Cell.derived(() => {
-    if (!mode || !modeOptions) return null;
-    const currentMode = mode.get();
-    const option = modeOptions.find((opt) => opt.value === currentMode);
-    return option?.hint ?? null;
-  });
-
   const toggleOpen = () => {
     if (controlledIsOpen) {
-      controlledIsOpen.set(!controlledIsOpen.get());
+      onOpenChange?.(!controlledIsOpen.get());
     } else {
       internalIsOpen.set(!internalIsOpen.get());
     }
   };
 
-  const hasModeSection = mode && modeOptions.length > 0;
+  const modeSection = mode && modeOptions.length > 0 ? { mode } : null;
+
+  const handleModeSelect = (value: string) => onModeChange?.(value);
 
   return (
     <div class={[classes.uiLayer, className]}>
@@ -103,12 +86,12 @@ export const InteractionPanel = (props: InteractionPanelProps) => {
           return (
             <button
               type="button"
+              title={action.title}
               class={[
                 classes.iconButton,
                 { [classes.active]: action.isActive },
               ]}
               onClick={action.onClick}
-              title={action.title}
             >
               <Icon />
             </button>
@@ -131,23 +114,14 @@ export const InteractionPanel = (props: InteractionPanelProps) => {
         ]}
       >
         <div class={classes.scrollableContent}>
-          {If(hasModeSection ?? false, {
-            true: () => (
-              <div class={classes.section}>
-                <h3>{modeTitle}</h3>
-                <div class={classes.segmentedControl}>
-                  {For(modeOptions, (option) => (
-                    <ModeOptionButton option={option} mode={mode} />
-                  ))}
-                </div>
-                {If(currentHint, {
-                  true: (hint) => <p class={classes.modeHint}>{hint}</p>,
-                  false: () => null,
-                })}
-              </div>
-            ),
-            false: () => null,
-          })}
+          {If(modeSection, (section) => (
+            <ModeSection
+              title={modeTitle}
+              mode={section.mode}
+              modeOptions={modeOptions}
+              onModeChange={handleModeSelect}
+            />
+          ))}
 
           {children}
         </div>

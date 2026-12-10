@@ -14,7 +14,7 @@ const Playground: RouteComponent = () => {
     <SimpleListPageLayout>
       <SimpleListBackLink href="/" label="back to home" />
       <header class={listClasses.header}>
-        <h1 id="page-title" class={listClasses.title} title="Playground">
+        <h1 id="page-title" title="Playground" class={listClasses.title}>
           <PlaygroundHeading />
         </h1>
         <div class={listClasses.subtitle}>
@@ -39,11 +39,11 @@ const Playground: RouteComponent = () => {
                 </span>
               ))}
               <div class={listClasses.itemContent}>
-                <h2 class={listClasses.itemTitle} title={item.title}>
+                <h2 title={item.title} class={listClasses.itemTitle}>
                   <Link
-                    class={listClasses.itemTitleLink}
                     href={item.path}
                     title={item.title}
+                    class={listClasses.itemTitleLink}
                   >
                     {item.title}
                   </Link>

@@ -81,16 +81,16 @@ export const AlbumCover = createUnique<AlbumCoverProps>((props) => {
             [classes.hasSelected]: selectedAlbum,
           },
         ]}
-        style={{ "--cover-color": themeColor }}
         onClick={handleClick}
+        style={{ "--cover-color": themeColor }}
       >
         <AlbumRecord
           id={recordId}
           containerClass={classes.recordWrapper}
-          class={classes.record}
           themeColor={themeColor}
           imageUrl={recordImage}
           playing
+          class={classes.record}
         />
         <img
           ref={imageRef}

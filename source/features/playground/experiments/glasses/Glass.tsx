@@ -33,7 +33,7 @@ export function Glass(props: GlassProps) {
       <div class={classes.scale}>
         <div class={classes.rotate}>
           <div class={classes.container}>
-            <div class={classes.front} data-front>
+            <div data-front class={classes.front}>
               <div class={classes.view}>
                 <div class={classes.img} />
                 {If(isExpanded, () => {
@@ -50,10 +50,10 @@ export function Glass(props: GlassProps) {
                 })}
               </div>
             </div>
-            <div class={[classes.temple, classes.left]} data-left>
+            <div data-left class={[classes.temple, classes.left]}>
               <GlassMarks />
             </div>
-            <div class={[classes.temple, classes.right]} data-right>
+            <div data-right class={[classes.temple, classes.right]}>
               <GlassMarks />
             </div>
           </div>

@@ -38,7 +38,7 @@ export function InfiniteCanvasNode(props: InfiniteCanvasNodeProps) {
   }
 
   return (
-    <div {...rest} style={style} class={[classes.node, rest.class]}>
+    <div {...rest} class={[classes.node, rest.class]} style={style}>
       {children}
     </div>
   );

@@ -43,7 +43,7 @@ const RandomNotes: RouteComponent<PageMeta<NotePreviewProps[]>> = (props) => {
     <SimpleListPageLayout>
       <SimpleListBackLink href="/" label="back to home" />
       <header class={listClasses.header}>
-        <h1 id="page-title" class={listClasses.title} title="Random Notes">
+        <h1 id="page-title" title="Random Notes" class={listClasses.title}>
           Random Notes
         </h1>
         <div class={listClasses.subtitle}>
@@ -55,9 +55,9 @@ const RandomNotes: RouteComponent<PageMeta<NotePreviewProps[]>> = (props) => {
           return (
             <li class={listClasses.item}>
               <Link
-                class={listClasses.itemContent}
                 href={`/random-notes/${note.id}`}
                 title={note.title}
+                class={listClasses.itemContent}
               >
                 <NoteHeading
                   id={`random-note-heading-${note.id}`}

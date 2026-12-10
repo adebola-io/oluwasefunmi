@@ -72,8 +72,8 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
 
   return (
     <button
-      type="button"
       ref={basketContainer}
+      type="button"
       ariaHidden={isHidden}
       class={[
         "grid place-items-center place-content-center transform-3d text-center cursor-pointer",
@@ -84,8 +84,8 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
             isHidden,
         },
       ]}
-      style={{ "--color": color }}
       onClick={handleClick}
+      style={{ "--color": color }}
     >
       {If(isGridState, () => (
         <AlbumGridOverlay albums={albums} />

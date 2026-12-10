@@ -64,9 +64,9 @@ export const Box = (props: BoxProps) => {
   return (
     <div
       {...rest}
-      style={style}
-      class={[classes.box, className]}
       data-has-secondary-color={hasSecondaryColor}
+      class={[classes.box, className]}
+      style={style}
     >
       <div class={[classes.front, frontClass]}>{children}</div>
       <div class={classes.frontBehind} />

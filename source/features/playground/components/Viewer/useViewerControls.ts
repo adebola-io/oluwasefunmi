@@ -1,22 +1,28 @@
 import { onSetup, type Cell, type SourceCell } from "retend";
 
-export interface ViewerAnimation {
+export interface ViewerTransform {
   rx: number;
   ry: number;
   rz: number;
   scale: number;
 }
 
+export type ViewerAnimation = ViewerTransform;
+
 interface UseViewerControlsParams {
-  rx: SourceCell<number>;
-  ry: SourceCell<number>;
-  rz: SourceCell<number>;
-  scale: SourceCell<number>;
+  rx: Cell<number>;
+  ry: Cell<number>;
+  rz: Cell<number>;
+  scale: Cell<number>;
+  /** Applies a change to the transform; the viewer's owner decides how. */
+  setTransform: (patch: Partial<ViewerTransform>) => void;
   vx: SourceCell<number>;
   vy: SourceCell<number>;
   isDragging: SourceCell<boolean>;
-  animateTo: SourceCell<ViewerAnimation | null>;
-  isAutoRotating: SourceCell<boolean>;
+  animateTo: Cell<ViewerAnimation | null>;
+  /** Called when an animation reaches its target or is cut short by a drag. */
+  onAnimationEnd: () => void;
+  isAutoRotating: Cell<boolean>;
   isEnabled: Cell<boolean>;
   sensitivity: number;
   zoomSensitivity: number;
@@ -39,10 +45,12 @@ export function useViewerControls(
     ry,
     rz,
     scale,
+    setTransform,
     vx,
     vy,
     isDragging,
     animateTo,
+    onAnimationEnd,
     isAutoRotating,
     isEnabled,
     sensitivity,
@@ -65,7 +73,7 @@ export function useViewerControls(
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     isDragging.set(true);
-    animateTo.set(null);
+    if (animateTo.get() !== null) onAnimationEnd();
     vx.set(0);
     vy.set(0);
     lastMoveTime = Date.now();
@@ -96,8 +104,7 @@ export function useViewerControls(
       const dx = deltaX * sensitivity;
       const dy = deltaY * sensitivity;
 
-      ry.set(ry.get() + dx);
-      rx.set(rx.get() - dy);
+      setTransform({ rx: rx.get() - dy, ry: ry.get() + dx });
 
       vx.set(dy);
       vy.set(dx);
@@ -113,7 +120,9 @@ export function useViewerControls(
       if (p1 && p2) {
         const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
         const delta = dist - lastPinchDist;
-        scale.set(Math.max(0.2, Math.min(3, scale.get() + delta * 0.01)));
+        setTransform({
+          scale: Math.max(0.2, Math.min(3, scale.get() + delta * 0.01)),
+        });
         lastPinchDist = dist;
       }
     }
@@ -144,9 +153,12 @@ export function useViewerControls(
   const handleWheel = (e: WheelEvent) => {
     if (!isEnabled.get()) return;
     e.preventDefault();
-    scale.set(
-      Math.max(0.2, Math.min(3, scale.get() - e.deltaY * zoomSensitivity))
-    );
+    setTransform({
+      scale: Math.max(
+        0.2,
+        Math.min(3, scale.get() - e.deltaY * zoomSensitivity)
+      ),
+    });
   };
 
   onSetup(() => {
@@ -160,28 +172,21 @@ export function useViewerControls(
         const nextScale = scale.get() + (target.scale - scale.get()) * 0.12;
         vx.set(0);
         vy.set(0);
-        rx.set(nextRx);
-        ry.set(nextRy);
-        rz.set(nextRz);
-        scale.set(nextScale);
+        setTransform({ rx: nextRx, ry: nextRy, rz: nextRz, scale: nextScale });
         if (
           Math.abs(target.rx - nextRx) < 0.1 &&
           Math.abs(target.ry - nextRy) < 0.1 &&
           Math.abs(target.rz - nextRz) < 0.1 &&
           Math.abs(target.scale - nextScale) < 0.001
         ) {
-          rx.set(target.rx);
-          ry.set(target.ry);
-          rz.set(target.rz);
-          scale.set(target.scale);
-          animateTo.set(null);
+          setTransform(target);
+          onAnimationEnd();
         }
       } else if (isAutoRotating.get()) {
-        ry.set(ry.get() + 0.5);
+        setTransform({ ry: ry.get() + 0.5 });
       } else if (!isDragging.get()) {
         if (Math.abs(vx.get()) > 0.01 || Math.abs(vy.get()) > 0.01) {
-          rx.set(rx.get() - vx.get());
-          ry.set(ry.get() + vy.get());
+          setTransform({ rx: rx.get() - vx.get(), ry: ry.get() + vy.get() });
           vx.set(vx.get() * damping);
           vy.set(vy.get() * damping);
         }

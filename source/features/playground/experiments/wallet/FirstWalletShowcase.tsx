@@ -6,6 +6,10 @@ import { WalletContainer } from "./WalletContainer";
 
 export function FirstWalletShowcase() {
   const selectedWalletItem = Cell.source<WalletItemType | null>(null);
+  const selectWalletItem = (item: WalletItemType) => {
+    selectedWalletItem.set(item);
+  };
+  const closeSpotlight = () => selectedWalletItem.set(null);
 
   return (
     <div class="grid place-items-center">
@@ -22,6 +26,7 @@ export function FirstWalletShowcase() {
                 id="serene-card"
                 item="serene-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={1}>
@@ -29,6 +34,7 @@ export function FirstWalletShowcase() {
                 id="qr-code-card"
                 item="qr-code-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={2}>
@@ -36,6 +42,7 @@ export function FirstWalletShowcase() {
                 id="credit-card"
                 item="credit-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
           </Wallet.LeftFlap>
@@ -45,6 +52,7 @@ export function FirstWalletShowcase() {
                 id="id-card"
                 item="id-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={1}>
@@ -52,6 +60,7 @@ export function FirstWalletShowcase() {
                 id="rainbow-card"
                 item="rainbow-card"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
             <Wallet.SubPocket index={2}>
@@ -59,13 +68,18 @@ export function FirstWalletShowcase() {
                 id="naira-note"
                 item="naira-note"
                 selectedWalletItem={selectedWalletItem}
+                onSelect={selectWalletItem}
               />
             </Wallet.SubPocket>
           </Wallet.RightFlap>
         </WalletContainer>
       </div>
 
-      <WalletContentSpotlightView item={selectedWalletItem} />
+      <WalletContentSpotlightView
+        item={selectedWalletItem}
+        onSelect={selectWalletItem}
+        onClose={closeSpotlight}
+      />
     </div>
   );
 }

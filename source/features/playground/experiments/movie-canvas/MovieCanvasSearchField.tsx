@@ -1,13 +1,13 @@
-import { type Cell, type SourceCell } from "retend";
-import { Input } from "retend-utils/components";
+import type { Cell } from "retend";
 import classes from "./MovieCanvasSearch.module.css";
 
 interface MovieCanvasSearchFieldProps {
   activeOptionId: Cell<string | undefined>;
-  focused: SourceCell<boolean>;
-  inputRef: SourceCell<HTMLInputElement | null>;
-  query: SourceCell<string>;
+  inputRef: Cell<HTMLInputElement | null>;
+  query: Cell<string>;
   showMatches: Cell<boolean>;
+  onFocusChange: (focused: boolean) => void;
+  onQueryChange: (query: string) => void;
   onKeyDown: (event: KeyboardEvent) => void;
   onSubmit: () => void;
 }
@@ -15,20 +15,27 @@ interface MovieCanvasSearchFieldProps {
 export function MovieCanvasSearchField(props: MovieCanvasSearchFieldProps) {
   const {
     activeOptionId,
-    focused,
     inputRef,
     query,
     showMatches,
+    onFocusChange,
+    onQueryChange,
     onKeyDown,
     onSubmit,
   } = props;
+
+  const handleInput = (event: Event) => {
+    onQueryChange((event.currentTarget as HTMLInputElement).value);
+  };
+  const handleFocus = () => onFocusChange(true);
+  const handleBlur = () => onFocusChange(false);
 
   return (
     <form class={classes.field} onSubmit--prevent={onSubmit}>
       <button
         type="submit"
-        class={classes.iconButton}
         aria-label="Search movies"
+        class={classes.iconButton}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" class={classes.icon}>
           <path
@@ -41,20 +48,21 @@ export function MovieCanvasSearchField(props: MovieCanvasSearchFieldProps) {
           />
         </svg>
       </button>
-      <Input
+      <input
         ref={inputRef}
         type="search"
-        model={query}
+        value={query}
         placeholder="Search movies"
         aria-label="Search movies"
         aria-autocomplete="list"
         aria-controls="movie-search-results"
         aria-activedescendant={activeOptionId}
         aria-expanded={showMatches}
-        class={classes.input}
         role="combobox"
-        onFocus={() => focused.set(true)}
-        onBlur={() => focused.set(false)}
+        class={classes.input}
+        onInput={handleInput}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         onKeyDown={onKeyDown}
       />
     </form>
