@@ -32,6 +32,9 @@ const pages = [
 ];
 
 export default defineConfig({
+  server: {
+    allowedHosts: ["portfolio-test.exe.xyz", ".exe.xyz"],
+  },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./source") },
   },
