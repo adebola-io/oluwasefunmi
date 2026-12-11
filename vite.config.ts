@@ -39,6 +39,12 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(__dirname, "./source") },
   },
+  // Retend's static build renders pages with a dev ("serve") environment,
+  // where Vite names CSS-module classes differently than in the client build.
+  // One fixed pattern keeps the prerendered HTML matching the shipped CSS.
+  css: {
+    modules: { generateScopedName: "[name]_[local]_[hash:base64:5]" },
+  },
   plugins: [
     tailwindcss(),
     { enforce: "pre", ...mdx({ jsxImportSource: "retend" }) },
