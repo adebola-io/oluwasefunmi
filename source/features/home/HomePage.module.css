@@ -93,6 +93,8 @@
 
 .nameWrap {
   position: relative;
+  /* Pen size is in ems off this, so the pen scales with the name. */
+  font-size: 50px;
 }
 
 .name {
@@ -130,10 +132,10 @@
   opacity: 0;
   transition: opacity 0.3s ease;
   position: absolute;
-  top: -40px;
-  left: -6px;
-  width: 352px;
-  height: 116px;
+  top: -0.8em;
+  left: -0.12em;
+  width: 7.04em;
+  height: 2.32em;
   overflow: visible;
   pointer-events: none;
 }
@@ -466,9 +468,32 @@
   }
 }
 
-/* Below desktop width the split columns would squeeze the cards skinny;
-   stack hero over tabs instead (the phone layout). */
-@media (max-width: 1240px) {
+/* Between phone and desktop widths: keep the split, but narrower
+   columns so the cards stay card-shaped instead of skinny. */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .layout {
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    gap: 44px;
+    padding: 190px 36px 80px 44px;
+  }
+
+  .nameWrap {
+    font-size: 42px;
+  }
+
+  .name {
+    font-size: 42px;
+    line-height: 54.25px;
+  }
+
+  .socials {
+    right: 36px;
+  }
+}
+
+/* Below 1024px the split no longer fits: stack hero over tabs
+   (the phone layout). */
+@media (max-width: 1023px) {
   /* The mobile design sets body text at 15px, not the desktop 16px. */
   .page {
     font-size: 15px;
@@ -502,11 +527,8 @@
     line-height: 49.08px;
   }
 
-  .pen {
-    top: -30px;
-    left: -4px;
-    width: 268px;
-    height: 88px;
+  .nameWrap {
+    font-size: 38px;
   }
 
   .intro {
@@ -561,5 +583,16 @@
 
   .shot {
     height: 165px;
+  }
+}
+
+/* Stacked but roomy (tablets): three card columns, full-height cards. */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .shot {
+    height: 180px;
   }
 }
