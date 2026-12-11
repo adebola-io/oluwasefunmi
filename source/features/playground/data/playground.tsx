@@ -8,6 +8,7 @@ import { HaloIcon } from "@/components/icons/halo";
 import { KeyboardIcon } from "@/components/icons/keyboard";
 import { MusicIcon } from "@/components/icons/music";
 import { WalletCardsIcon } from "@/components/icons/wallet-cards";
+import { PostcardsIcon } from "@/components/icons/postcards";
 
 interface ExternalLinkProps {
   url: string;
@@ -32,6 +33,14 @@ function ExternalLink(props: ExternalLinkProps) {
 }
 
 export const playgroundItems: PlaygroundItem[] = [
+  {
+    path: "/playground/postcards",
+    title: "postcards",
+    description: () => (
+      <>Draggable and peelable stickers scattered across the page.</>
+    ),
+    icon: () => <PostcardsIcon />,
+  },
   {
     path: "/playground/movie-canvas",
     title: "movie-canvas",

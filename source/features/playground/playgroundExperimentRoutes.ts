@@ -2,6 +2,12 @@ import { lazy } from "retend/router";
 
 export const playgroundExperimentRoutes = [
   {
+    path: "/postcards",
+    component: lazy(
+      () => import("@/features/playground/experiments/Postcards")
+    ),
+  },
+  {
     path: "/movie-canvas",
     component: lazy(
       () => import("@/features/playground/experiments/MovieCanvas")

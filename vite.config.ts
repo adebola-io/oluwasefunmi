@@ -25,6 +25,7 @@ const pages = [
   "/playground/painting-wheel",
   "/playground/glasses",
   "/playground/movie-canvas",
+  "/playground/postcards",
   "/random-notes",
   "/works",
   "/bookmarks",
