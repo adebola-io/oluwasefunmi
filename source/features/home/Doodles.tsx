@@ -1,7 +1,8 @@
-import { Cell, For, onConnected } from "retend";
+import { For } from "retend";
 
-// Faint background doodles from the doop home design (1280x832 stage,
-// sliced to cover any viewport). Paths copied from the design frame.
+// Faint background doodles from the doop home design (1280x832 stage).
+// Paths copied from the design frame; the stage keeps the art board's own
+// aspect ratio (see .doodles), so nothing stretches.
 interface DoodlePath {
   t: string;
   d: string;
@@ -105,16 +106,8 @@ const DOODLES: DoodlePath[] = [
 ];
 
 export function Doodles() {
-  const svgRef = Cell.source<SVGSVGElement | null>(null);
-
-  // Retend's SVG types have no preserveAspectRatio prop; set it directly.
-  onConnected(svgRef, (element) => {
-    element.setAttribute("preserveAspectRatio", "xMidYMid slice");
-  });
-
   return (
     <svg
-      ref={svgRef}
       aria-hidden="true"
       viewBox="0 0 1280 832"
       fill="none"
@@ -171,15 +164,8 @@ const MOBILE_DOODLES: DoodlePath[] = [
 ];
 
 export function MobileDoodles() {
-  const svgRef = Cell.source<SVGSVGElement | null>(null);
-
-  onConnected(svgRef, (element) => {
-    element.setAttribute("preserveAspectRatio", "xMidYMid slice");
-  });
-
   return (
     <svg
-      ref={svgRef}
       aria-hidden="true"
       viewBox="0 0 390 1109"
       fill="none"

@@ -14,9 +14,18 @@ interface HomeCardProps {
 function CardShot(props: CardShotProps) {
   const { card } = props;
   const centered = card.image.kind === "logo" || card.image.kind === "mask";
+  const dashed = card.image.kind === "none";
 
   return (
-    <span class={[classes.shot, { [classes.shotCentered]: centered }]}>
+    <span
+      class={[
+        classes.shot,
+        {
+          [classes.shotCentered]: centered,
+          [classes.shotDashed]: dashed,
+        },
+      ]}
+    >
       <CardImage card={card} />
       <CardLabel card={card} />
     </span>
@@ -34,7 +43,6 @@ export function HomeCard(props: HomeCardProps) {
         target="_blank"
         rel="noopener noreferrer"
         title={card.title}
-        aria-label={card.title}
       >
         <CardShot card={card} />
       </a>
@@ -42,12 +50,7 @@ export function HomeCard(props: HomeCardProps) {
   }
 
   return (
-    <Link
-      class={classes.tile}
-      href={card.href}
-      title={card.title}
-      aria-label={card.title}
-    >
+    <Link class={classes.tile} href={card.href} title={card.title}>
       <CardShot card={card} />
     </Link>
   );

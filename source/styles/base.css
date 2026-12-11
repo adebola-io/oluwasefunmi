@@ -24,16 +24,29 @@
   --border-width-hairline: 1px;
   --border-width-strong: 2px;
 
+  /* Spacing: one 4px-based scale. Every gap, padding and inset uses it. */
   --space-0: 0;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-16: 4rem;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-7: 1.75rem; /* 28 */
+  --space-8: 2rem; /* 32 */
+  --space-9: 2.25rem; /* 36 */
+  --space-10: 2.5rem; /* 40 */
+  --space-11: 2.75rem; /* 44 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+  --space-24: 6rem; /* 96 */
+  --space-25: 6.25rem; /* 100 */
+
+  --icon-sm: 1rem; /* 16 */
+  --icon-md: 1.125rem; /* 18 */
+
+  --prose-max: 65ch;
 
   --layout-main-max: 75rem;
   --layout-page-max: 40rem;
@@ -52,6 +65,7 @@
   --letter-spacing-tight: -0.02em;
   --letter-spacing-heading: -0.04em;
 
+  --radius-sm: 0.25rem;
   --radius-pill: 999rem;
   --radius-card: 0.75rem;
   --radius-control: 0.5rem;
@@ -109,8 +123,10 @@
   --duration: var(--motion-duration-fast);
   --tw-duration: var(--duration);
 
-  /* Home page (doop v3 design) tokens. Values are the design's exact
-     values; the home component CSS consumes these instead of raw values. */
+  /* Home page (doop v3 design) tokens. The split's values interpolate
+     between 64rem and 80rem so the design's 1280 frame is met exactly
+     without a second breakpoint; below 64rem, or in a portrait window, the
+     stacked layout takes over and stops growing at --home-stacked-max. */
   --color-v3-ground: #000;
   --color-v3-pen: #7c9bf2;
   /* 0.46 white on --bg-dark is the lowest alpha that keeps inactive
@@ -125,8 +141,11 @@
   --color-work-quizwiz: #6b917e;
   --font-v3-body: "Poppins", sans-serif;
   --font-v3-hand: "Busayomi", cursive;
-  --text-name: 3.125rem;
-  --text-name-md: 2.625rem;
+  --text-name: clamp(
+    2.625rem,
+    calc(2.625rem + (100vw - 64rem) * 0.03125),
+    3.125rem
+  );
   --text-name-sm: 2.375rem;
   --text-label: 0.875rem;
   --text-caption: 0.75rem;
@@ -136,40 +155,53 @@
   --leading-intro: 1.625rem;
   --leading-card: 1.25rem;
   --leading-caption: 1.125rem;
-  --space-2-5: 0.625rem;
-  --space-3-5: 0.875rem;
-  --space-4-5: 1.125rem;
-  --space-5-5: 1.375rem;
-  --space-6-5: 1.625rem;
-  --space-7: 1.75rem;
-  --space-9: 2.25rem;
-  --space-11: 2.75rem;
-  --space-12: 3rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
-  --space-25: 6.25rem;
-  --chip-gap: 0.125rem;
   --chip-h: 1.125rem;
   --chip-toggle-w: 1.875rem;
   --chip-keys-w: 2.375rem;
   --radius-card-sm: 0.625rem;
   --control-lg: 2.75rem;
+
   --home-max: 80rem;
-  --home-hero-w: 28.75rem;
-  --home-hero-compact-w: 23.75rem;
+  --home-hero-w: clamp(
+    23.75rem,
+    calc(23.75rem + (100vw - 64rem) * 0.3125),
+    28.75rem
+  );
   --home-section-w: 39.5rem;
-  --home-gap: 4.75rem;
-  --home-pad-top: 13rem;
-  --home-pad-top-compact: 11.875rem;
+  --home-stacked-max: 40rem;
+  --home-gap: clamp(2.75rem, calc(2.75rem + (100vw - 64rem) * 0.125), 4.75rem);
+  --home-pad-top: clamp(
+    11.875rem,
+    calc(11.875rem + (100vw - 64rem) * 0.0703),
+    13rem
+  );
+  --home-gutter-start: clamp(
+    2.75rem,
+    calc(2.75rem + (100vw - 64rem) * 0.0781),
+    4rem
+  );
+  --home-gutter-end: clamp(
+    2.25rem,
+    calc(2.25rem + (100vw - 64rem) * 0.0469),
+    3rem
+  );
   --home-card-h: 11.25rem;
   --home-card-h-sm: 10.3125rem;
+  --home-card-h-list: 11.875rem;
   --home-card-pad: 0.625rem;
-  --home-intro-max: 21.875rem;
+  --home-card-label-pad-inline: 0.875rem;
+  --home-intro-gap: 1.625rem;
+  --home-intro-gap-sm: 1.375rem;
   --home-btn-pad-end: 1.375rem;
   --home-btn-pad-start: 1.125rem;
-  --logo-indigo-w: 9.375rem;
-  --logo-indigo-h: 2.3125rem;
-  --logo-quizwiz: 6.75rem;
+}
+
+/* Past the design's 1280 frame the gutters even out, so the content column
+   stays centred instead of leaning right by the 1rem difference. */
+@media (min-width: 90rem) {
+  :root {
+    --home-gutter-end: var(--home-gutter-start);
+  }
 }
 
 body {

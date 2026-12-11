@@ -1,13 +1,10 @@
-/* New home page, built from the doop "Portfolio" canvas
-   (Split: home + mobile home frames). All values come from tokens
-   in source/styles/base.css (the --color-v3-*, --space-*, --text-*
-   and --home-* tokens); the only raw px left are 1-3px hairlines /
-   focus outlines, icon sizes, the 13px tap-target padding, and
-   media-query breakpoints, which cannot be variables. */
+/* Home page, built from the doop "Portfolio" canvas (Split: home /
+   mobile home frames). Colours, spacing, type, radii and sizes come from
+   the tokens in source/styles/base.css; the only raw values left are
+   hairlines, icon sizes and media-query breakpoints. */
 .page {
   position: relative;
   min-height: 100dvh;
-  overflow-x: clip;
   background: var(--bg-dark);
   color: var(--text-primary);
   font-family: var(--font-v3-body);
@@ -15,76 +12,118 @@
   line-height: var(--leading-md);
 }
 
+/* Doodles, socials and the content column share one axis, so decoration
+   and links stay attached to the content instead of to the window. */
+.frame {
+  position: relative;
+  max-width: var(--home-max);
+  margin-inline: auto;
+  /* The doodle stage is taller than a short page; clip it so decoration
+     never adds empty scroll below the content. */
+  contain: paint;
+}
+
+/* The design's doodle stage: the content column's width, the art board's
+   aspect ratio, anchored to the top. Nothing stretches or rescales. */
 .doodles {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset-block-start: 0;
+  inset-inline: 0;
+  aspect-ratio: 1280 / 832;
   pointer-events: none;
 }
 
-/* Social logos, top right. The Busayomi B leads, set apart by a hairline. */
+.doodles svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doodlesDesktop,
+.doodlesMobile {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doodlesMobile {
+  display: none;
+}
+
+/* Social logos, top right, aligned to the content column's edge. The
+   Busayomi B leads, set apart by a hairline. Each link is a full tap
+   target; the nav's insets are reduced by the same amount so the icons
+   themselves sit where the design puts them. */
 .socials {
+  --social-tap: var(--control-lg);
+  --social-tap-pad: calc((var(--social-tap) - var(--icon-md)) / 2);
   position: absolute;
-  inset-block-start: var(--space-9);
-  inset-inline-end: var(--space-12);
+  inset-block-start: calc(var(--space-9) - var(--social-tap-pad));
+  inset-inline-end: calc(var(--home-gutter-end) - var(--social-tap-pad));
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: var(--space-5-5);
   color: var(--text-secondary);
 }
 
 .logo {
-  display: block;
-  /* A tap target larger than the icon, without moving the icon:
-     padding and negative margin cancel out in layout. */
-  padding: 13px;
-  margin: -13px;
+  display: grid;
+  place-items: center;
+  inline-size: var(--social-tap);
+  block-size: var(--social-tap);
   color: var(--text-secondary);
 }
 
 .logo svg {
   display: block;
   flex: none;
-  width: 18px;
-  height: 18px;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
 }
 
 .logo:hover {
   color: var(--text-primary);
 }
 
+/* The ring follows the glyph rather than the tap target, so it reads as
+   "this icon" and not "this 44px box". */
+.logo:focus-visible {
+  outline: none;
+}
+
+.logo:focus-visible svg {
+  outline: 2px solid var(--text-primary);
+  outline-offset: var(--space-1);
+}
+
 .socialDivider {
   display: block;
-  width: 1px;
-  height: var(--space-4);
+  inline-size: 1px;
+  block-size: var(--space-4);
   background: var(--color-v3-hairline);
 }
 
-/* Desktop split: hero left, tabs + card grid right. */
+/* Split: hero left, tabs + card grid right. Columns interpolate between
+   the compact and design widths, so there is no snap at a breakpoint. */
 .layout {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, var(--home-hero-w)) minmax(
-      0,
-      var(--home-section-w)
-    );
+  grid-template-columns:
+    minmax(0, var(--home-hero-w))
+    minmax(0, var(--home-section-w));
   gap: var(--home-gap);
-  max-width: var(--home-max);
-  margin-inline: auto;
   padding-block-start: var(--home-pad-top);
   padding-block-end: var(--space-24);
-  padding-inline-start: var(--space-16);
-  padding-inline-end: var(--space-12);
+  padding-inline-start: var(--home-gutter-start);
+  padding-inline-end: var(--home-gutter-end);
 }
 
 .hero {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-top: var(--space-7);
+  padding-block-start: var(--space-7);
   text-align: start;
 }
 
@@ -103,31 +142,13 @@
   letter-spacing: normal;
 }
 
-/* Blue pen underline + burst beside the name (the page's only accent). */
-.doodles svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.doodlesDesktop {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.doodlesMobile {
-  display: none;
-  width: 100%;
-  height: 100%;
-}
-
+/* Blue pen underline + burst beside the name (the page's only accent).
+   Hidden until Busayomi has loaded (see PenMark), so the pen never sits
+   wrong against fallback-font metrics. The box starts above the name so
+   the burst's highest ticks have room. */
 .pen {
-  /* Hidden until Busayomi has loaded (see PenMark), so the pen never sits
-     wrong against fallback-font metrics. The box starts above the
-     name so the burst's highest ticks have room. */
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--duration) var(--ease-spring-slower);
   position: absolute;
   inset-block-start: -0.8em;
   inset-inline-start: -0.12em;
@@ -137,11 +158,16 @@
   pointer-events: none;
 }
 
+.penShown {
+  opacity: 1;
+}
+
 .intro {
-  padding-block-start: var(--space-6-5);
+  padding-block-start: var(--home-intro-gap);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  max-inline-size: var(--prose-max);
   color: var(--text-secondary);
 }
 
@@ -150,6 +176,8 @@
   line-height: var(--leading-intro);
 }
 
+/* Inline decorations inside the intro copy: a portrait, a toggle and a
+   pair of keys, all one line-height tall. */
 .chipPhoto {
   display: inline-flex;
   align-items: center;
@@ -217,7 +245,7 @@
 .contact {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2-5);
+  gap: var(--space-3);
   height: var(--control-lg);
   padding-block: 0;
   padding-inline-start: var(--home-btn-pad-start);
@@ -230,7 +258,7 @@
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
-  transition: background-color 0.15s;
+  transition: background-color var(--duration);
 }
 
 .contact svg {
@@ -244,7 +272,7 @@
 
 .contact:focus-visible {
   outline: 2px solid var(--text-primary);
-  outline-offset: 3px;
+  outline-offset: var(--space-1);
 }
 
 /* Tabs + cards */
@@ -252,19 +280,23 @@
   min-width: 0;
 }
 
+/* The strip keeps the label's line height; the tabs themselves are a full
+   44px tall and overflow it evenly, so the target grows without pushing
+   the cards down. */
 .tabRow {
   display: flex;
   align-items: center;
   gap: var(--space-7);
+  block-size: var(--leading-md);
   font-size: var(--text-body-size);
 }
 
 .tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding-block: 11px;
-  margin-block: -11px;
+  block-size: var(--control-lg);
   border: 0;
   background: none;
   font: inherit;
@@ -274,8 +306,8 @@
 .tab svg {
   display: block;
   flex: none;
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .tab:hover {
@@ -288,50 +320,36 @@
 
 .tab:focus-visible {
   outline: 2px solid var(--text-primary);
-  outline-offset: 3px;
-  border-radius: var(--space-1);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-sm);
 }
 
 .grid {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
   list-style: none;
 }
 
-/* All tab panels are in the page (for readers and search), stacked in
-   one grid area. The container takes the tallest panel's height, so
-   switching tabs never changes the page height. Hidden panels are
-   visibility:hidden, so they leave the keyboard order and the
-   accessibility tree. Switching is instant: no fade (the design is
-   static frames; animation is Sefunmi's to add). */
+/* Only the open panel is in the flow, so each tab keeps its own height
+   instead of inheriting the tallest one's empty space. */
 .panels {
-  display: grid;
   padding-block-start: var(--space-5);
 }
 
 .panel {
-  grid-area: 1 / 1;
+  display: none;
 }
 
 .panelActive {
-  z-index: 1;
-  opacity: 1;
-  visibility: visible;
-}
-
-.panelHidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  display: block;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2-5);
   color: var(--text-primary);
   text-decoration: none;
 }
@@ -339,7 +357,7 @@
 .shot {
   position: relative;
   display: block;
-  height: var(--home-card-h);
+  block-size: var(--home-card-h);
   overflow: hidden;
   border: 1px solid var(--color-v3-card-line);
   border-radius: var(--radius-card-sm);
@@ -352,9 +370,21 @@
   justify-content: center;
 }
 
-.tile:hover .shot,
-.tile:focus-visible .shot {
+/* A note with no picture: one dashed frame, not a dashed frame inside a
+   solid one. */
+.shotDashed {
+  border-style: dashed;
+  border-color: var(--color-v3-ink-faint);
+}
+
+.tile:hover .shot {
   outline: 1px solid var(--color-v3-ink-faint);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-card-sm);
 }
 
 .shotImgContain {
@@ -372,46 +402,54 @@
   object-fit: cover;
 }
 
-.penShown {
-  opacity: 1;
-}
-
+/* Work marks are sized as a share of the card, so they scale with the
+   grid instead of overflowing it at narrow widths. */
 .workLogo {
   display: block;
+  object-fit: contain;
 }
 
-/* Project logos shown as a colour mask, per the design. */
-.maskIndigo {
-  display: block;
-  width: var(--logo-indigo-w);
-  height: var(--logo-indigo-h);
+.logoIndigo {
+  inline-size: 75%;
+  aspect-ratio: 150 / 37;
   background: var(--color-work-indigo);
   -webkit-mask: url("/images/home/indigo-mask.png") center / contain no-repeat;
   mask: url("/images/home/indigo-mask.png") center / contain no-repeat;
 }
 
-.maskQuizwiz {
-  display: block;
-  width: var(--logo-quizwiz);
-  height: var(--logo-quizwiz);
+.logoQuizwiz {
+  inline-size: 54%;
+  aspect-ratio: 1;
   background: var(--color-work-quizwiz);
   -webkit-mask: url("/images/home/quizwiz-mask.svg") center / contain no-repeat;
   mask: url("/images/home/quizwiz-mask.svg") center / contain no-repeat;
 }
 
+.logoRetend {
+  inline-size: 34%;
+  aspect-ratio: 1;
+}
+
+.logoEnjoy {
+  inline-size: 48%;
+  aspect-ratio: 1;
+  border-radius: 23%;
+}
+
+.logoWhirlwind {
+  inline-size: 32%;
+  aspect-ratio: 1;
+}
+
+/* Caption over the picture. Solid, not a gradient: every label reads at
+   4.5:1 whatever the picture behind it does. */
 .cardLabel {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding-block-start: var(--space-8);
-  padding-block-end: var(--space-3);
-  padding-inline: var(--space-3-5);
-  background: linear-gradient(
-    to top,
-    var(--color-v3-card-scrim) 35%,
-    transparent
-  );
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block: var(--space-3);
+  padding-inline: var(--home-card-label-pad-inline);
+  background: var(--color-v3-card-scrim);
   font-size: var(--text-label);
   font-weight: 500;
   line-height: var(--leading-card);
@@ -420,22 +458,19 @@
 }
 
 .cardLabelStacked {
-  padding-block-start: var(--space-9);
-  background: linear-gradient(
-    to top,
-    var(--color-v3-card-scrim) 45%,
-    transparent
-  );
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
+/* Two lines are reserved, so titles that run to one line and titles that
+   run to two still share a baseline across a row. */
 .cardTitleClamped {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-block-size: calc(var(--leading-card) * 2);
   font-size: var(--text-label);
   font-weight: 500;
   line-height: var(--leading-card);
@@ -443,9 +478,14 @@
 }
 
 .cardSubtitle {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .viewAll {
@@ -458,16 +498,14 @@
   color: var(--text-primary);
 }
 
-/* Notes card with no picture yet: dashed empty frame, per the design. */
+/* Notes card with no picture yet: the dashed frame's picture icon. */
 .noteEmpty {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: var(--space-11);
-  border: 1px dashed var(--color-v3-ink-faint);
-  border-radius: var(--radius-card-sm);
+  padding-block-end: var(--space-11);
   color: var(--color-v3-ink-faint);
 }
 
@@ -478,77 +516,42 @@
   }
 }
 
-/* Between phone and desktop widths: keep the split, but narrower
-   columns so the cards stay card-shaped instead of skinny. */
-@media (min-width: 1024px) and (max-width: 1239px) {
-  .layout {
-    grid-template-columns: minmax(0, var(--home-hero-compact-w)) minmax(0, 1fr);
-    gap: var(--space-11);
-    padding-block-start: var(--home-pad-top-compact);
-    padding-block-end: var(--space-20);
-    padding-inline-start: var(--space-11);
-    padding-inline-end: var(--space-9);
-  }
-
-  .nameWrap {
-    font-size: var(--text-name-md);
-  }
-
-  .name {
-    font-size: var(--text-name-md);
-    line-height: var(--leading-name);
-  }
-
-  .socials {
-    inset-inline-end: var(--space-9);
-  }
-}
-
-/* Below 1024px the split no longer fits: stack hero over tabs
-   (the phone layout). */
-@media (max-width: 1023px) {
+/* The split is a landscape composition: it needs 64rem of width to hold two
+   columns, and a window taller than it is wide reads better as one column.
+   Either condition gives the stacked phone layout. */
+@media (max-width: 1023px), (orientation: portrait) {
   /* The mobile design sets body text smaller than desktop. */
   .page {
     font-size: var(--text-body-sm);
   }
 
-  .doodlesDesktop {
-    display: none;
-  }
-
-  .doodlesMobile {
-    display: block;
-  }
-
   .socials {
-    inset-block-start: var(--space-5-5);
-    inset-inline-end: var(--space-5);
-    gap: var(--space-4-5);
+    inset-block-start: calc(var(--space-5) - var(--social-tap-pad));
+    inset-inline-end: calc(var(--space-5) - var(--social-tap-pad));
   }
 
+  /* Stacked does not mean stretched: the column stops growing so cards keep
+     their shape and the copy keeps a readable measure on a tall window. */
   .layout {
     display: block;
+    max-inline-size: var(--home-stacked-max);
+    margin-inline: auto;
     padding-block-start: var(--space-25);
     padding-block-end: var(--space-16);
     padding-inline: var(--space-5);
   }
 
   .hero {
-    padding-top: 0;
+    padding-block-start: 0;
   }
 
-  .name {
-    font-size: var(--text-name-sm);
-    line-height: var(--leading-name);
-  }
-
+  .name,
   .nameWrap {
     font-size: var(--text-name-sm);
   }
 
   .intro {
-    padding-block-start: var(--space-5-5);
-    width: min(var(--home-intro-max), 100%);
+    padding-block-start: var(--home-intro-gap-sm);
   }
 
   .contactWrap {
@@ -559,16 +562,18 @@
     font-size: var(--text-body-sm);
   }
 
+  /* The strip runs edge to edge, so the rule under it does too. */
   .sections {
     padding-block-start: var(--space-11);
-    margin-inline: -var(--space-5);
+    margin-inline: calc(-1 * var(--space-5));
   }
 
   .tabRow {
+    gap: 0;
+    block-size: auto;
     padding-inline: var(--space-1);
-    gap: var(--space-1);
     overflow-x: auto;
-    border-block-end: 1px solid var(--color-v3-hairline);
+    box-shadow: inset 0 -1px 0 var(--color-v3-hairline);
     scrollbar-width: none;
   }
 
@@ -578,16 +583,15 @@
 
   .tab {
     flex: none;
-    height: var(--space-12);
+    block-size: var(--space-12);
     padding: 0 var(--space-4);
-    margin-block-end: -1px;
     border-block-end: 2px solid transparent;
     font-size: var(--text-body-sm);
   }
 
   .tab svg {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-md);
+    height: var(--icon-md);
   }
 
   .tabCurrent {
@@ -596,22 +600,64 @@
 
   .grid {
     padding-inline: var(--space-5);
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
 
   .shot {
-    height: var(--home-card-h-sm);
+    block-size: var(--home-card-h-sm);
+  }
+
+  .logoEnjoy {
+    inline-size: 40%;
   }
 }
 
-/* Stacked but roomy (tablets): three card columns, full-height cards. */
-@media (min-width: 700px) and (max-width: 1023px) {
+/* Stacked but roomy (tablets and portrait windows): three card columns,
+   full-height cards. Above 64rem in landscape the split's own grid already
+   asks for three, so the rule needs no upper bound. */
+@media (min-width: 700px) {
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .shot {
-    height: var(--home-card-h);
+    block-size: var(--home-card-h);
+  }
+}
+
+/* On a phone the layout and the doodle stage both come from the phone
+   frames; from 700 up the desktop stage is used, so the texture keeps one
+   scale from tablet to desktop instead of being blown up. */
+@media (max-width: 699px) {
+  .doodles {
+    aspect-ratio: 390 / 1109;
+  }
+
+  .doodlesDesktop {
+    display: none;
+  }
+
+  .doodlesMobile {
+    display: block;
+  }
+
+  /* Notes and bookmarks read as a list here: one wide card each, with a
+     slim "View all" row under them, as the mobile frames do. */
+  .gridList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gridList .shot {
+    block-size: var(--home-card-h-list);
+  }
+
+  .gridList .viewAllRow {
+    block-size: var(--space-16);
+  }
+
+  /* Full-width titles do not wrap, so they need no second line reserved. */
+  .gridList .cardTitleClamped {
+    min-block-size: 0;
   }
 }

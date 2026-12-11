@@ -1,8 +1,5 @@
-import type { JSX } from "retend/jsx-runtime";
-import type { HomeCard } from "./data";
+import type { HomeCard, LogoSize } from "./data";
 import classes from "./HomePage.module.css";
-
-type ImgStyle = NonNullable<JSX.IntrinsicElements["img"]["style"]>;
 
 interface CardImageProps {
   card: HomeCard;
@@ -11,6 +8,14 @@ interface CardImageProps {
 interface CardLabelProps {
   card: HomeCard;
 }
+
+const LOGO_CLASSES: Record<LogoSize, string> = {
+  indigo: classes.logoIndigo,
+  quizwiz: classes.logoQuizwiz,
+  retend: classes.logoRetend,
+  enjoy: classes.logoEnjoy,
+  whirlwind: classes.logoWhirlwind,
+};
 
 export function CardImage(props: CardImageProps) {
   const { card } = props;
@@ -38,29 +43,27 @@ export function CardImage(props: CardImageProps) {
     );
   }
 
+  if (image.kind === "mask") {
+    const maskClass = LOGO_CLASSES[image.size];
+    return (
+      <span
+        role="img"
+        aria-label={image.alt}
+        class={[classes.workLogo, maskClass]}
+      />
+    );
+  }
+
   if (image.kind === "logo") {
-    const style: ImgStyle = {
-      width: `${image.width}px`,
-      height: `${image.height}px`,
-    };
-    if (image.radius) {
-      style.borderRadius = `${image.radius}px`;
-    }
+    const logoClass = LOGO_CLASSES[image.size];
     return (
       <img
         src={image.src}
         alt={image.alt}
         loading="lazy"
-        class={classes.workLogo}
-        style={style}
+        class={[classes.workLogo, logoClass]}
       />
     );
-  }
-
-  if (image.kind === "mask") {
-    const maskClass =
-      image.alt === "Indigo logo" ? classes.maskIndigo : classes.maskQuizwiz;
-    return <span role="img" aria-label={image.alt} class={maskClass} />;
   }
 
   // No picture for this post yet: the design's dashed frame with a
@@ -89,14 +92,22 @@ export function CardImage(props: CardImageProps) {
 export function CardLabel(props: CardLabelProps) {
   const { card } = props;
 
-  if (card.subtitle) {
-    return (
-      <span class={[classes.cardLabel, classes.cardLabelStacked]}>
-        <span class={classes.cardTitleClamped}>{card.title}</span>
-        <span class={classes.cardSubtitle}>{card.subtitle}</span>
-      </span>
-    );
+  if (!card.subtitle) {
+    return <span class={classes.cardLabel}>{card.title}</span>;
   }
 
-  return <span class={classes.cardLabel}>{card.title}</span>;
+  const subtitle = card.date ? (
+    <time class={classes.cardSubtitle} dateTime={card.date}>
+      {card.subtitle}
+    </time>
+  ) : (
+    <span class={classes.cardSubtitle}>{card.subtitle}</span>
+  );
+
+  return (
+    <span class={[classes.cardLabel, classes.cardLabelStacked]}>
+      <span class={classes.cardTitleClamped}>{card.title}</span>
+      {subtitle}
+    </span>
+  );
 }

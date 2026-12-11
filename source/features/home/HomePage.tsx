@@ -1,4 +1,4 @@
-import { Cell } from "retend";
+import { Cell, onSetup } from "retend";
 import type { RouteComponent } from "retend/router";
 import type { PageMeta } from "retend-server/client";
 import { SITE_URL } from "@/shared/constants";
@@ -8,31 +8,44 @@ import { HomeTabs } from "./HomeTabs";
 import { Socials } from "./Socials";
 import { TabPanels } from "./TabPanels";
 import type { TabId } from "./data";
+import { readTabFromUrl } from "./tabUrl";
 import classes from "./HomePage.module.css";
 
 const HomePage: RouteComponent<PageMeta> = () => {
   const activeTab = Cell.source<TabId>("playground");
 
+  // A shared or refreshed link should open the same panel. This runs after
+  // hydration, so the server-rendered markup and the client agree.
+  onSetup(() => {
+    const tab = readTabFromUrl();
+    if (tab) {
+      activeTab.set(tab);
+    }
+  });
+
   return (
     <div class={classes.page}>
-      <div class={classes.doodles}>
-        <span class={classes.doodlesDesktop}>
-          <Doodles />
-        </span>
-        <span class={classes.doodlesMobile}>
-          <MobileDoodles />
-        </span>
-      </div>
+      <div class={classes.frame}>
+        <div class={classes.doodles}>
+          <span class={classes.doodlesDesktop}>
+            <Doodles />
+          </span>
+          <span class={classes.doodlesMobile}>
+            <MobileDoodles />
+          </span>
+        </div>
 
-      <Socials />
+        {/* Inside the layout, so the icons follow the content column when it
+            is capped on a portrait window. */}
+        <div class={classes.layout}>
+          <Socials />
+          <HomeHero />
 
-      <div class={classes.layout}>
-        <HomeHero />
-
-        <section class={classes.sections} aria-label="Sections">
-          <HomeTabs activeTab={activeTab} />
-          <TabPanels activeTab={activeTab} />
-        </section>
+          <section class={classes.sections} aria-label="Sections">
+            <HomeTabs activeTab={activeTab} />
+            <TabPanels activeTab={activeTab} />
+          </section>
+        </div>
       </div>
     </div>
   );

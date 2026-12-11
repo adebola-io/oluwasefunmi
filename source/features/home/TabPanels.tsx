@@ -16,17 +16,13 @@ interface TabPanelsProps {
 function TabPanel(props: TabPanelProps) {
   const { tab, activeTab } = props;
   const isActive = Cell.derived(() => activeTab.get() === tab.id);
-  const isHidden = Cell.derived(() => activeTab.get() !== tab.id);
 
   return (
     <div
       id={`home-tabpanel-${tab.id}`}
       role="tabpanel"
       aria-labelledby={`home-tab-${tab.id}`}
-      class={[
-        classes.panel,
-        { [classes.panelActive]: isActive, [classes.panelHidden]: isHidden },
-      ]}
+      class={[classes.panel, { [classes.panelActive]: isActive }]}
     >
       <TabGrid tab={tab} />
     </div>

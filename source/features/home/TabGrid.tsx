@@ -10,14 +10,22 @@ interface TabGridProps {
 
 interface ViewAllCardProps {
   href: string;
+  label: string;
 }
 
 function ViewAllCard(props: ViewAllCardProps) {
-  const { href } = props;
+  const { href, label } = props;
 
   return (
-    <Link class={classes.tile} href={href}>
-      <span class={[classes.shot, classes.shotCentered, classes.viewAll]}>
+    <Link class={classes.tile} href={href} aria-label={label} title={label}>
+      <span
+        class={[
+          classes.shot,
+          classes.shotCentered,
+          classes.viewAll,
+          classes.viewAllRow,
+        ]}
+      >
         View all
         <svg
           width="18"
@@ -40,16 +48,17 @@ function ViewAllCard(props: ViewAllCardProps) {
 
 export function TabGrid(props: TabGridProps) {
   const { tab } = props;
+  const isList = tab.layout === "list";
 
   return (
-    <ul class={classes.grid}>
+    <ul class={[classes.grid, { [classes.gridList]: isList }]}>
       {For(tab.cards, (card) => (
         <li>
           <HomeCard card={card} />
         </li>
       ))}
       <li>
-        <ViewAllCard href={tab.viewAllHref} />
+        <ViewAllCard href={tab.viewAllHref} label={tab.viewAllLabel} />
       </li>
     </ul>
   );

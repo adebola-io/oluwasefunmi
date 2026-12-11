@@ -1,28 +1,22 @@
 export type TabId = "playground" | "works" | "notes" | "bookmarks";
 
+/** Phones show notes and bookmarks as one wide card per row. */
+export type TabLayout = "grid" | "list";
+
+/** Each mark's size and colour live in HomePage.module.css. */
+export type LogoSize = "indigo" | "quizwiz" | "retend" | "enjoy" | "whirlwind";
+
 export type CardImage =
   | { kind: "photo"; src: string; alt: string; fit: "contain" | "cover" }
-  | {
-      kind: "logo";
-      src: string;
-      alt: string;
-      width: number;
-      height: number;
-      radius?: number;
-    }
-  | {
-      kind: "mask";
-      src: string;
-      alt: string;
-      color: string;
-      width: number;
-      height: number;
-    }
+  | { kind: "logo"; src: string; alt: string; size: LogoSize }
+  | { kind: "mask"; alt: string; size: LogoSize }
   | { kind: "none"; alt: string };
 
 export interface HomeCard {
   title: string;
   subtitle?: string;
+  /** Machine-readable form of the date shown as the subtitle. */
+  date?: string;
   href: string;
   external?: boolean;
   image: CardImage;
@@ -31,7 +25,9 @@ export interface HomeCard {
 export interface HomeTab {
   id: TabId;
   label: string;
+  layout: TabLayout;
   viewAllHref: string;
+  viewAllLabel: string;
   cards: HomeCard[];
 }
 
@@ -41,7 +37,9 @@ export const HOME_TABS: HomeTab[] = [
   {
     id: "playground",
     label: "Playground",
+    layout: "grid",
     viewAllHref: "/playground",
+    viewAllLabel: "View all playground experiments",
     cards: [
       {
         title: "vinyl-player",
@@ -98,20 +96,15 @@ export const HOME_TABS: HomeTab[] = [
   {
     id: "works",
     label: "Works",
+    layout: "grid",
     viewAllHref: "/works",
+    viewAllLabel: "View all works",
     cards: [
       {
         title: "Indigo",
         href: "https://indigoemr.com",
         external: true,
-        image: {
-          kind: "mask",
-          src: "/images/home/indigo-mask.png",
-          alt: "Indigo logo",
-          color: "#6a69e4",
-          width: 150,
-          height: 37,
-        },
+        image: { kind: "mask", alt: "Indigo logo", size: "indigo" },
       },
       {
         title: "retend",
@@ -121,8 +114,7 @@ export const HOME_TABS: HomeTab[] = [
           kind: "logo",
           src: "/images/home/retend-logo.svg",
           alt: "retend logo",
-          width: 68,
-          height: 68,
+          size: "retend",
         },
       },
       {
@@ -133,23 +125,14 @@ export const HOME_TABS: HomeTab[] = [
           kind: "logo",
           src: "/images/home/enjoy-your-day.png",
           alt: "enjoy your day logo",
-          width: 96,
-          height: 96,
-          radius: 22,
+          size: "enjoy",
         },
       },
       {
         title: "quizwiz",
         href: "https://quizwiz-game.vercel.app",
         external: true,
-        image: {
-          kind: "mask",
-          src: "/images/home/quizwiz-mask.svg",
-          alt: "quizwiz logo",
-          color: "#6b917e",
-          width: 108,
-          height: 108,
-        },
+        image: { kind: "mask", alt: "quizwiz logo", size: "quizwiz" },
       },
       {
         title: "whirlwind",
@@ -159,8 +142,7 @@ export const HOME_TABS: HomeTab[] = [
           kind: "logo",
           src: "/images/home/whirlwind-logo.svg",
           alt: "whirlwind logo",
-          width: 64,
-          height: 64,
+          size: "whirlwind",
         },
       },
     ],
@@ -168,11 +150,14 @@ export const HOME_TABS: HomeTab[] = [
   {
     id: "notes",
     label: "Notes",
+    layout: "list",
     viewAllHref: "/random-notes",
+    viewAllLabel: "View all notes",
     cards: [
       {
         title: "#1: sefunmi makes a blog.",
         subtitle: "March 22, 2025",
+        date: "2025-03-22",
         href: "/random-notes/1-sefunmi-makes-a-blog",
         image: { kind: "none", alt: "" },
       },
@@ -181,7 +166,9 @@ export const HOME_TABS: HomeTab[] = [
   {
     id: "bookmarks",
     label: "Bookmarks",
+    layout: "list",
     viewAllHref: "/bookmarks",
+    viewAllLabel: "View all bookmarks",
     cards: [
       {
         title: "Rebuilding Linear’s delta sync read path",
