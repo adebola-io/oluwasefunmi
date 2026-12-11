@@ -32,7 +32,7 @@ function PenMark() {
       class={[classes.pen, { [classes.penShown]: shown }]}
       viewBox="0 0 352 116"
       fill="none"
-      stroke="var(--v3-pen)"
+      style={{ stroke: "var(--color-v3-pen)" }}
       stroke-width="5.4"
       stroke-linecap="round"
       stroke-linejoin="round"
@@ -78,7 +78,7 @@ export function HomeHero() {
               height="11"
               viewBox="0 0 32 14"
               fill="none"
-              stroke="var(--v3-ink-soft)"
+              style={{ stroke: "var(--text-secondary)" }}
               stroke-width="1.4"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -92,7 +92,7 @@ export function HomeHero() {
                 width="10"
                 height="4.4"
                 rx="1.5"
-                fill="var(--v3-ink-soft)"
+                style={{ fill: "var(--text-secondary)" }}
               />
             </svg>
           </span>{" "}

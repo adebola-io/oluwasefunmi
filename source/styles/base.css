@@ -29,6 +29,7 @@
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
@@ -107,6 +108,68 @@
 
   --duration: var(--motion-duration-fast);
   --tw-duration: var(--duration);
+
+  /* Home page (doop v3 design) tokens. Values are the design's exact
+     values; the home component CSS consumes these instead of raw values. */
+  --color-v3-ground: #000;
+  --color-v3-pen: #7c9bf2;
+  /* 0.46 white on --bg-dark is the lowest alpha that keeps inactive
+     tab text at 4.5:1 (the design token was 0.38, which fails). */
+  --color-v3-ink-faint: rgb(255 255 255 / 0.46);
+  --color-v3-hairline: rgb(255 255 255 / 0.12);
+  --color-v3-card-line: rgb(255 255 255 / 0.24);
+  --color-v3-card-scrim: rgb(0 0 0 / 0.82);
+  --color-v3-chip: #18181d;
+  --color-v3-chip-line: rgb(255 255 255 / 0.22);
+  --color-work-indigo: #6a69e4;
+  --color-work-quizwiz: #6b917e;
+  --font-v3-body: "Poppins", sans-serif;
+  --font-v3-hand: "Busayomi", cursive;
+  --text-name: 3.125rem;
+  --text-name-md: 2.625rem;
+  --text-name-sm: 2.375rem;
+  --text-label: 0.875rem;
+  --text-caption: 0.75rem;
+  --text-body-sm: 0.9375rem;
+  --leading-name: 1.2916;
+  --leading-md: 1.375rem;
+  --leading-intro: 1.625rem;
+  --leading-card: 1.25rem;
+  --leading-caption: 1.125rem;
+  --space-2-5: 0.625rem;
+  --space-3-5: 0.875rem;
+  --space-4-5: 1.125rem;
+  --space-5-5: 1.375rem;
+  --space-6-5: 1.625rem;
+  --space-7: 1.75rem;
+  --space-9: 2.25rem;
+  --space-11: 2.75rem;
+  --space-12: 3rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-25: 6.25rem;
+  --chip-gap: 0.125rem;
+  --chip-h: 1.125rem;
+  --chip-toggle-w: 1.875rem;
+  --chip-keys-w: 2.375rem;
+  --radius-card-sm: 0.625rem;
+  --control-lg: 2.75rem;
+  --home-max: 80rem;
+  --home-hero-w: 28.75rem;
+  --home-hero-compact-w: 23.75rem;
+  --home-section-w: 39.5rem;
+  --home-gap: 4.75rem;
+  --home-pad-top: 13rem;
+  --home-pad-top-compact: 11.875rem;
+  --home-card-h: 11.25rem;
+  --home-card-h-sm: 10.3125rem;
+  --home-card-pad: 0.625rem;
+  --home-intro-max: 21.875rem;
+  --home-btn-pad-end: 1.375rem;
+  --home-btn-pad-start: 1.125rem;
+  --logo-indigo-w: 9.375rem;
+  --logo-indigo-h: 2.3125rem;
+  --logo-quizwiz: 6.75rem;
 }
 
 body {

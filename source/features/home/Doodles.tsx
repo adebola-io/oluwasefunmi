@@ -121,7 +121,10 @@ export function Doodles() {
       stroke-linecap="round"
       stroke-linejoin="round"
     >
-      <g stroke="var(--v3-ink)" stroke-width="2.5" style="opacity:0.11">
+      <g
+        stroke-width="2.5"
+        style={{ stroke: "var(--text-primary)", opacity: "0.11" }}
+      >
         {For(DOODLES, (doodle) => (
           <path
             transform={doodle.t}
@@ -183,7 +186,10 @@ export function MobileDoodles() {
       stroke-linecap="round"
       stroke-linejoin="round"
     >
-      <g stroke="var(--v3-ink)" stroke-width="2.5" style="opacity:0.11">
+      <g
+        stroke-width="2.5"
+        style={{ stroke: "var(--text-primary)", opacity: "0.11" }}
+      >
         {For(MOBILE_DOODLES, (doodle) => (
           <path
             transform={doodle.t}
