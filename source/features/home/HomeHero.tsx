@@ -30,18 +30,18 @@ function PenMark() {
     <svg
       ref={svgRef}
       class={[classes.pen, { [classes.penShown]: shown }]}
-      viewBox="0 0 352 76"
+      viewBox="0 0 352 116"
       fill="none"
       stroke="var(--v3-pen)"
-      stroke-width="5"
+      stroke-width="5.4"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <path d="M1 53 C 79 48, 173 44, 248 45 C 204 47, 142 51, 95 58 C 118 58, 141 59, 145 62 C 146 64, 144 65, 142 66" />
-      <path d="M266 19 L262 33" />
-      <path d="M280 26 L268 38" />
-      <path d="M282 48 L269 51" />
+      <path d="M1 93 C 75 88, 169 84, 248 85 C 200 87, 138 91, 94 98 C 117 98, 138 99, 141 102 C 142 104, 140 105, 138 106" />
+      <path d="M266 21 L261 34" />
+      <path d="M284 27 L272 38" />
+      <path d="M289 49 L276 52" />
     </svg>
   );
 }

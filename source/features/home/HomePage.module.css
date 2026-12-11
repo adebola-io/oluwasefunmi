@@ -125,14 +125,15 @@
 
 .pen {
   /* Hidden until Busayomi has loaded (see PenMark), so the pen never sits
-     wrong against fallback-font metrics. */
+     wrong against fallback-font metrics. The box starts 40px above the
+     name so the burst's highest ticks have room. */
   opacity: 0;
   transition: opacity 0.3s ease;
   position: absolute;
-  top: 0;
+  top: -40px;
   left: -6px;
   width: 352px;
-  height: 76px;
+  height: 116px;
   overflow: visible;
   pointer-events: none;
 }
@@ -299,38 +300,30 @@
   list-style: none;
 }
 
-/* All tab panels are in the page (for readers and search); only the active
-   one takes up height. Hidden panels are visibility:hidden, so they leave
-   the keyboard order and the accessibility tree. */
+/* All tab panels are in the page (for readers and search), stacked in
+   one grid area. The container takes the tallest panel's height, so
+   switching tabs never changes the page height. Hidden panels are
+   visibility:hidden, so they leave the keyboard order and the
+   accessibility tree. Switching is instant: no fade (the design is
+   static frames; animation is Sefunmi's to add). */
 .panels {
-  position: relative;
+  display: grid;
 }
 
 .panel {
-  transition:
-    opacity 0.25s ease,
-    visibility 0s;
+  grid-area: 1 / 1;
 }
 
 .panelActive {
-  position: relative;
   z-index: 1;
   opacity: 1;
   visibility: visible;
 }
 
 .panelHidden {
-  position: absolute;
-  inset: 0;
-  /* Clip the hidden panel's grid: its rows are taller than the active
-     panel, and would otherwise stretch the page's scroll height. */
-  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity 0.25s ease,
-    visibility 0s 0.25s;
 }
 
 .tile {
@@ -467,8 +460,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
-  .panelHidden,
   .pen,
   .contact {
     transition: none;
@@ -512,10 +503,10 @@
   }
 
   .pen {
-    top: 0;
+    top: -30px;
     left: -4px;
     width: 268px;
-    height: 64px;
+    height: 88px;
   }
 
   .intro {
