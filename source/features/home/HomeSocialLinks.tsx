@@ -1,6 +1,7 @@
 import { BlueskyIcon } from "@/components/icons/bluesky";
 import { GitHubIcon } from "@/components/icons/github";
 import { PaperIcon } from "@/components/icons/paper";
+import { BusayomiIcon } from "@/components/icons/busayomi";
 import { PinIcon } from "@/components/icons/pin";
 import { ThreadsIcon } from "@/components/icons/threads";
 import { XIcon } from "@/components/icons/x";
@@ -41,6 +42,11 @@ const pageLinks = [
     label: "Bookmarks",
     href: "/bookmarks",
     icon: PinIcon,
+  },
+  {
+    label: "Busayomi",
+    href: "/font",
+    icon: BusayomiIcon,
   },
 ];
 

@@ -46,6 +46,8 @@
   --letter-spacing-heading: -0.04em;
 
   --radius-pill: 999rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
 
   --control-pill-padding-block: var(--space-2);
   --control-pill-padding-inline: var(--space-4);

@@ -38,12 +38,35 @@ export interface BusayomiPen {
   readonly element: SVGSVGElement | HTMLCanvasElement;
 }
 
+export interface BusayomiGlyphInfo {
+  name: string;
+  adv: number;
+  d: string;
+  strokes: number;
+}
+
+export interface BusayomiData {
+  unitsPerEm: number;
+  ascent: number;
+  descent: number;
+  xHeight: number;
+  capHeight: number;
+  names: string[];
+  cmap: Record<string, string>;
+  glyph(name: string): BusayomiGlyphInfo | null;
+}
+
 export interface BusayomiWriterApi {
   write(
     target: string | Element,
     text: string | string[],
     options?: BusayomiWriterOptions
   ): BusayomiPen;
+  shape(
+    text: string,
+    options?: { ligatures?: boolean; variations?: boolean }
+  ): (string | null)[];
+  data: BusayomiData;
   version: string;
 }
 

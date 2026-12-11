@@ -30,6 +30,10 @@ const routes = defineRoutes([
         path: "/bookmarks",
         component: lazy(() => import("@/features/bookmarks/BookmarksPage")),
       },
+      {
+        path: "/font",
+        component: lazy(() => import("@/features/font/FontPage")),
+      },
     ],
   },
 ]);

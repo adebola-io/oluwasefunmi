@@ -28,6 +28,7 @@ const pages = [
   "/random-notes",
   "/works",
   "/bookmarks",
+  "/font",
   ...notes,
 ];
 
