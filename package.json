@@ -3,7 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "vp dev --port 5229",
     "build": "vp build",
@@ -35,5 +34,6 @@
     "vite": "^8.0.2",
     "vite-plus": "^0.1.13",
     "wrangler": "^4.38.0"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }

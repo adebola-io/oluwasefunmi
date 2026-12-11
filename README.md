@@ -11,16 +11,12 @@ bun run dev
 
 ## Structure
 
-- `source/app/` - App bootstrap and route registration
+- `source/app/` - App bootstrap and route registration (blank slate: a single empty home page)
 - `source/api/` - API endpoint registration and endpoint modules
-- `source/features/home/` - Home page feature
-- `source/features/bookmarks/` - Bookmarks page, hooks, and components
-- `source/features/notes/` - Notes index and note detail pages
-- `source/features/works/` - Works listing page
-- `source/features/contact/` - Contact page
-- `source/features/playground/` - Playground page, lazy experiment routes, and experiment implementations
+- `source/features/playground/` - Preserved playground projects, off-route until rewired
+- `source/features/notes/components/` - Preserved blog support component (`NoteMetadata`)
 - `source/components/` - Shared UI and layout primitives
-- `source/content/` - MDX notes
+- `source/content/` - Preserved blog post MDX
 - `source/data/` - Static datasets and media mappings
 
 ## Scripts

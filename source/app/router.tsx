@@ -1,9 +1,13 @@
-import { defineRoutes, lazy, Router } from "retend/router";
-
-import PortfolioHome from "@/features/home/HomePage";
-import Works from "@/features/works/WorksPage";
+import { defineRoutes, Router, type RouteComponent } from "retend/router";
 
 import { RootLayout } from "@/components/layout/RootLayout";
+
+// Blank slate: all pages were cleared for a rebuild from scratch.
+// The individual playground projects and the blog post are preserved
+// off-route — add new page routes here as they are built.
+const BlankPage: RouteComponent = () => {
+  return <></>;
+};
 
 const routes = defineRoutes([
   {
@@ -15,26 +19,7 @@ const routes = defineRoutes([
       twitterSite: "@adebola_io",
       twitterCreator: "@adebola_io",
     },
-    children: [
-      { path: "/", component: PortfolioHome },
-      {
-        path: "/playground",
-        subtree: lazy(() => import("@/features/playground/playgroundRoutes")),
-      },
-      {
-        path: "/random-notes",
-        subtree: lazy(() => import("@/features/notes/notesRoutes")),
-      },
-      { path: "/works", component: Works },
-      {
-        path: "/bookmarks",
-        component: lazy(() => import("@/features/bookmarks/BookmarksPage")),
-      },
-      {
-        path: "/font",
-        component: lazy(() => import("@/features/font/FontPage")),
-      },
-    ],
+    children: [{ path: "/", component: BlankPage }],
   },
 ]);
 
