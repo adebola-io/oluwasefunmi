@@ -1,0 +1,574 @@
+/* New home page, built from the doop "Portfolio" canvas
+   (Split: home + mobile home frames). Colours/type below are the
+   canvas tokens: night ground, ink text, one blue pen accent. */
+.page {
+  --v3-night: #070708;
+  --v3-ground: #000;
+  --v3-ink: #e0ebfd;
+  --v3-ink-soft: #94a3b8;
+  --v3-ink-faint: rgb(255 255 255 / 0.38);
+  --v3-pen: #7c9bf2;
+  --v3-hairline: rgb(255 255 255 / 0.12);
+  --v3-card-line: rgb(255 255 255 / 0.24);
+  --v3-card-scrim: rgb(0 0 0 / 0.82);
+  --v3-chip: #18181d;
+  --v3-chip-line: rgb(255 255 255 / 0.22);
+
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--v3-night);
+  color: var(--v3-ink);
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.doodles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Social logos, top right. The Busayomi B leads, set apart by a hairline. */
+.socials {
+  position: absolute;
+  top: 36px;
+  right: 48px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: var(--v3-ink-soft);
+}
+
+.logo {
+  display: block;
+  /* 36px tap target around the 18px icon, without moving the icon:
+     padding and negative margin cancel out in layout. */
+  padding: 9px;
+  margin: -9px;
+  color: var(--v3-ink-soft);
+}
+
+.logo svg {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.logo:hover {
+  color: var(--v3-ink);
+}
+
+.socialDivider {
+  display: block;
+  width: 1px;
+  height: 16px;
+  background: var(--v3-hairline);
+}
+
+/* Desktop split: hero left, tabs + card grid right. */
+.layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 632px);
+  gap: 76px;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 208px 48px 96px 64px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 28px;
+  text-align: left;
+}
+
+.nameWrap {
+  position: relative;
+}
+
+.name {
+  margin: 0;
+  font-family: "Busayomi", cursive;
+  font-size: 50px;
+  font-weight: 400;
+  line-height: 64.58px;
+  letter-spacing: normal;
+}
+
+/* Blue pen underline + burst beside the name (the page's only accent). */
+.doodles svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doodlesDesktop {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doodlesMobile {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.pen {
+  /* Hidden until Busayomi has loaded (see PenMark), so the pen never sits
+     wrong against fallback-font metrics. */
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 352px;
+  height: 76px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.intro {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--v3-ink-soft);
+}
+
+.intro p {
+  margin: 0;
+  line-height: 26px;
+}
+
+.chipPhoto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 18px;
+  margin: 0 2px;
+  overflow: hidden;
+  border: 1px solid var(--v3-chip-line);
+  border-radius: 999px;
+  background: var(--v3-chip);
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+.chipPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chipToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 30px;
+  height: 16px;
+  margin: 0 2px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: var(--v3-ink-soft);
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+.chipToggle span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--v3-night);
+}
+
+.chipKeys {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 18px;
+  margin: 0 2px;
+  border: 1px solid var(--v3-chip-line);
+  border-radius: 999px;
+  background: var(--v3-chip);
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+.contactWrap {
+  margin-top: 28px;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 22px 0 18px;
+  border-radius: 999px;
+  background: var(--v3-ink);
+  color: var(--v3-night);
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.contact svg {
+  display: block;
+  flex: none;
+}
+
+.contact:hover {
+  background: var(--v3-ink-soft);
+}
+
+.contact:focus-visible {
+  outline: 2px solid var(--v3-ink);
+  outline-offset: 3px;
+}
+
+/* Tabs + cards */
+.sections {
+  min-width: 0;
+}
+
+.tabRow {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 15px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--v3-ink-faint);
+  cursor: pointer;
+}
+
+.tab svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.tab:hover {
+  color: var(--v3-ink);
+}
+
+.tabCurrent {
+  color: var(--v3-ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--v3-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.grid {
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  list-style: none;
+}
+
+/* All tab panels are in the page (for readers and search); only the active
+   one takes up height. Hidden panels are visibility:hidden, so they leave
+   the keyboard order and the accessibility tree. */
+.panels {
+  position: relative;
+}
+
+.panel {
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+}
+
+.panelActive {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+}
+
+.panelHidden {
+  position: absolute;
+  inset: 0;
+  /* Clip the hidden panel's grid: its rows are taller than the active
+     panel, and would otherwise stretch the page's scroll height. */
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--v3-ink);
+  text-decoration: none;
+}
+
+.shot {
+  position: relative;
+  display: block;
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--v3-card-line);
+  border-radius: 10px;
+  background: var(--v3-ground);
+}
+
+.shotCentered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile:hover .shot,
+.tile:focus-visible .shot {
+  outline: 1px solid var(--v3-ink-faint);
+}
+
+.shotImgContain {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  object-fit: contain;
+}
+
+.shotImgCover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.penShown {
+  opacity: 1;
+}
+
+.workLogo {
+  display: block;
+}
+
+/* Project logos shown as a colour mask, per the design. */
+.maskIndigo {
+  display: block;
+  width: 150px;
+  height: 37px;
+  background: #6a69e4;
+  -webkit-mask: url("/images/home/indigo-mask.png") center / contain no-repeat;
+  mask: url("/images/home/indigo-mask.png") center / contain no-repeat;
+}
+
+.maskQuizwiz {
+  display: block;
+  width: 108px;
+  height: 108px;
+  background: #6b917e;
+  -webkit-mask: url("/images/home/quizwiz-mask.svg") center / contain no-repeat;
+  mask: url("/images/home/quizwiz-mask.svg") center / contain no-repeat;
+}
+
+.cardLabel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 32px 14px 12px;
+  background: linear-gradient(to top, var(--v3-card-scrim) 35%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--v3-ink);
+  text-align: left;
+}
+
+.cardLabelStacked {
+  padding-top: 36px;
+  background: linear-gradient(to top, var(--v3-card-scrim) 45%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardTitleClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--v3-ink);
+}
+
+.cardSubtitle {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--v3-ink-soft);
+}
+
+.viewAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--v3-ink);
+}
+
+/* Notes card with no picture yet: dashed empty frame, per the design. */
+.noteEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 44px;
+  border: 1px dashed var(--v3-ink-faint);
+  border-radius: 10px;
+  color: var(--v3-ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panelHidden,
+  .pen,
+  .contact {
+    transition: none;
+  }
+}
+
+/* Below desktop width the split columns would squeeze the cards skinny;
+   stack hero over tabs instead (the phone layout). */
+@media (max-width: 1240px) {
+  /* The mobile design sets body text at 15px, not the desktop 16px. */
+  .page {
+    font-size: 15px;
+  }
+
+  .doodlesDesktop {
+    display: none;
+  }
+
+  .doodlesMobile {
+    display: block;
+  }
+
+  .socials {
+    top: 22px;
+    right: 20px;
+    gap: 18px;
+  }
+
+  .layout {
+    display: block;
+    padding: 100px 20px 64px;
+  }
+
+  .hero {
+    padding-top: 0;
+  }
+
+  .name {
+    font-size: 38px;
+    line-height: 49.08px;
+  }
+
+  .pen {
+    top: 0;
+    left: -4px;
+    width: 268px;
+    height: 64px;
+  }
+
+  .intro {
+    margin-top: 22px;
+    width: min(350px, 100%);
+  }
+
+  .contactWrap {
+    margin-top: 24px;
+  }
+
+  .sections {
+    margin-top: 44px;
+    margin-inline: -20px;
+  }
+
+  .tabRow {
+    padding: 0 4px;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--v3-hairline);
+    scrollbar-width: none;
+  }
+
+  .tabRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: none;
+    height: 48px;
+    padding: 0 16px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    font-size: 15px;
+  }
+
+  .tab svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tabCurrent {
+    border-bottom-color: var(--v3-ink);
+  }
+
+  .grid {
+    padding-inline: 20px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .shot {
+    height: 165px;
+  }
+}

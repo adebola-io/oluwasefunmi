@@ -11,13 +11,18 @@ bun run dev
 
 ## Structure
 
-- `source/app/` - App bootstrap and route registration (blank slate: a single empty home page)
+- `source/app/` - App bootstrap and route registration
 - `source/api/` - API endpoint registration and endpoint modules
-- `source/features/playground/` - Preserved playground projects, off-route until rewired
-- `source/features/notes/components/` - Preserved blog support component (`NoteMetadata`)
+- `source/features/home/` - Home page (built from the doop "Portfolio" canvas): split hero, Playground/Works/Notes/Bookmarks tabs
+- `source/features/playground/` - Playground list page and the individual experiment projects
+- `source/features/works/` - Works listing page
+- `source/features/bookmarks/` - Bookmarks page and data
+- `source/features/font/` - Busayomi font page
+- `source/features/notes/` - Notes index and note detail pages
 - `source/components/` - Shared UI and layout primitives
-- `source/content/` - Preserved blog post MDX
+- `source/content/` - MDX notes (blog posts)
 - `source/data/` - Static datasets and media mappings
+- `public/images/home/` - Home page card pictures and logos
 
 ## Scripts
 

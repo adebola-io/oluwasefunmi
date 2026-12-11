@@ -1,0 +1,285 @@
+/* The Busayomi @font-face itself lives site-wide in source/styles/base.css. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.title {
+  margin: var(--space-0);
+}
+
+/* Reserves the written title's height (ascent + descent at the pen's 60px,
+   48px on small screens) so the page does not shift when the pen starts. The
+   font settings only show when the title falls back to plain text. */
+.writtenTitle {
+  min-height: 81px;
+  font-family: "Busayomi", var(--font-family);
+  font-size: 3.75rem;
+  line-height: 1.35;
+  color: var(--text-primary);
+
+  @media (max-width: 40rem) {
+    min-height: 65px;
+    font-size: 3rem;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  justify-self: stretch;
+}
+
+.download {
+  color: var(--text-primary);
+  border-color: var(--border-muted);
+
+  svg {
+    width: var(--space-4);
+    height: var(--space-4);
+    display: block;
+  }
+
+  /* On phones the title and a labelled button don't fit on one row. */
+  @media (max-width: 40rem) {
+    padding-inline: var(--control-pill-padding-block);
+
+    .downloadLabel {
+      display: none;
+    }
+  }
+}
+
+.section {
+  width: 100%;
+  display: grid;
+  row-gap: var(--space-4);
+}
+
+.inputRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-block-end: var(--border-width-hairline) solid var(--border-muted);
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  padding-inline: var(--space-4);
+  border: 0;
+  /* Sits in the box's top corner, so it shares the corner's curve. */
+  border-start-end-radius: calc(
+    var(--radius-card) - var(--border-width-hairline)
+  );
+  background: transparent;
+  color: var(--text-secondary);
+
+  svg {
+    width: var(--space-4);
+    height: var(--space-4);
+    display: block;
+  }
+
+  &:hover {
+    color: var(--text-primary);
+    background: var(--surface-hover);
+  }
+
+  &:active svg {
+    transform: translateY(var(--motion-distance-press));
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
+.card {
+  display: grid;
+  border: var(--border-width-hairline) solid var(--border-muted);
+  margin: var(--space-0);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+
+  /* The ring goes round the whole box when the text field has focus: an
+     outline on the field itself would be cut off by the box's rounded corners. */
+  &:has(.input:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-body-size);
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.output {
+  min-height: 9.5rem;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  box-sizing: border-box;
+  /* Used only when the pen is unavailable: matches the pen's size. */
+  font-family: "Busayomi", var(--font-family);
+  font-size: 2.375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  @media (max-width: 40rem) {
+    font-size: 1.875rem;
+  }
+}
+
+.specimen {
+  display: grid;
+  row-gap: var(--space-4);
+  margin: var(--space-0);
+  color: var(--text-primary);
+  font-family: "Busayomi", var(--font-family);
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1;
+  letter-spacing: 0;
+
+  p {
+    margin: var(--space-0);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sizeL {
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+}
+
+.sizeM {
+  font-size: 1.5rem;
+  color: var(--text-secondary);
+}
+
+.sizeS {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+}
+
+.stage {
+  min-height: 11rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--border-muted);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  /* Used only when the pen is unavailable. */
+  color: var(--text-primary);
+  font-family: "Busayomi", var(--font-family);
+  font-size: 8rem;
+  line-height: 1.35;
+
+  @media (max-width: 40rem) {
+    font-size: 6rem;
+  }
+}
+
+.stageCell {
+  display: flex;
+}
+
+.group {
+  display: grid;
+  row-gap: var(--space-2);
+}
+
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  svg {
+    width: var(--space-4);
+    height: var(--space-4);
+    display: block;
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: var(--space-1);
+}
+
+.tile {
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: var(--space-0);
+  border: var(--border-width-hairline) solid var(--border-muted);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: "Busayomi", var(--font-family);
+  font-size: 1.35rem;
+  line-height: 1;
+  transition:
+    background-color var(--motion-duration-fast),
+    border-color var(--motion-duration-fast);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: var(--motion-duration-none);
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--accent-color);
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    /* Half the usual offset: the tiles sit only --space-1 apart. */
+    outline-offset: calc(var(--focus-ring-offset) / 2);
+  }
+}
+
+.inlineLink {
+  color: var(--text-secondary);
+  font-size: var(--text-small-size);
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+}
+
+.legal {
+  margin: var(--space-0);
+  color: var(--text-muted);
+  font-size: var(--text-small-size);
+  line-height: 1.6;
+}
