@@ -1,30 +1,28 @@
-import { Cell, For, type SourceCell } from "retend";
+import { Cell, For } from "retend";
 import type { HomeTab, TabId } from "./data";
 import { HOME_TABS } from "./data";
-import { writeTabToUrl } from "./tabUrl";
 import { TabIcon } from "./TabIcon";
 import classes from "./HomePage.module.css";
 
 interface TabButtonProps {
   tab: HomeTab;
-  activeTab: SourceCell<TabId>;
-  onSelect: (tab: HomeTab) => void;
+  activeTab: Cell<TabId>;
+  onSelect: (tab: TabId) => void;
 }
 
 interface HomeTabsProps {
-  activeTab: SourceCell<TabId>;
+  activeTab: Cell<TabId>;
+  onSelect: (tab: TabId) => void;
 }
 
 function TabButton(props: TabButtonProps) {
   const { tab, activeTab, onSelect } = props;
   const isCurrent = Cell.derived(() => activeTab.get() === tab.id);
-  const isSelected = Cell.derived(() =>
-    activeTab.get() === tab.id ? "true" : "false"
-  );
+  const isSelected = Cell.derived(() => String(isCurrent.get()));
   // One stop in the tab order: the selected tab. Arrow keys move between
   // them, as the tab pattern expects.
-  const tabIndex = Cell.derived(() => (activeTab.get() === tab.id ? 0 : -1));
-  const handleSelect = () => onSelect(tab);
+  const tabIndex = Cell.derived(() => (isCurrent.get() ? 0 : -1));
+  const handleSelect = () => onSelect(tab.id);
 
   return (
     <button
@@ -44,12 +42,7 @@ function TabButton(props: TabButtonProps) {
 }
 
 export function HomeTabs(props: HomeTabsProps) {
-  const { activeTab } = props;
-
-  const select = (tab: HomeTab) => {
-    activeTab.set(tab.id);
-    writeTabToUrl(tab.id);
-  };
+  const { activeTab, onSelect } = props;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     const index = HOME_TABS.findIndex((tab) => tab.id === activeTab.get());
@@ -71,22 +64,22 @@ export function HomeTabs(props: HomeTabsProps) {
     // The arrow keys would otherwise scroll the page.
     event.preventDefault();
     const next = HOME_TABS[nextIndex];
-    select(next);
+    onSelect(next.id);
     document.getElementById(`home-tab-${next.id}`)?.focus();
   };
 
-  const tabButtons = For(HOME_TABS, (tab) => (
-    <TabButton tab={tab} activeTab={activeTab} onSelect={select} />
-  ));
-
   return (
-    <div
-      class={classes.tabRow}
-      role="tablist"
-      aria-label="Home sections"
-      onKeyDown={handleKeyDown}
-    >
-      {tabButtons}
+    <div class={classes.tabBar}>
+      <div
+        class={classes.tabRow}
+        role="tablist"
+        aria-label="Home sections"
+        onKeyDown={handleKeyDown}
+      >
+        {For(HOME_TABS, (tab) => (
+          <TabButton tab={tab} activeTab={activeTab} onSelect={onSelect} />
+        ))}
+      </div>
     </div>
   );
 }

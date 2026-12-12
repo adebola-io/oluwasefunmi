@@ -1,4 +1,5 @@
-import { useRouter, type RouteComponent } from "retend/router";
+import type { RouteComponent } from "retend/router";
+import { useBackNavigation } from "@/components/layout/useBackNavigation";
 import { PlaygroundLayout } from "@/features/playground/components/PlaygroundLayout";
 import { SITE_URL } from "@/shared/constants";
 import classes from "./MusicPlayer.module.css";
@@ -17,7 +18,7 @@ import { albumGroups } from "./music-details/albumGroups";
 import { ClientOnly } from "retend-server";
 
 const MusicPlayer: RouteComponent = () => {
-  const router = useRouter();
+  const leave = useBackNavigation("/");
   const selected = Cell.source<AlbumBasketProps | null>(null);
   const selectedAlbum = Cell.source<Album | null>(null);
   const back = Cell.source<(() => void | Promise<void>) | null>(null);
@@ -31,13 +32,13 @@ const MusicPlayer: RouteComponent = () => {
       ? "back to albums"
       : selected.get()
         ? "back to collections"
-        : "back to playground"
+        : leave.label.get()
   );
   const handleBack = () => {
     const backAction = back.get();
     if (selectedAlbum.get()) selectedAlbum.set(null);
     else if (backAction) void backAction();
-    else void router.navigate("/playground");
+    else void leave.goBack();
   };
 
   return (

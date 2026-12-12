@@ -11,9 +11,11 @@ interface HomeCardProps {
   card: HomeCardData;
 }
 
+const CENTERED_KINDS = new Set(["logo", "mask", "wordmark"]);
+
 function CardShot(props: CardShotProps) {
   const { card } = props;
-  const centered = card.image.kind === "logo" || card.image.kind === "mask";
+  const centered = CENTERED_KINDS.has(card.image.kind);
   const dashed = card.image.kind === "none";
 
   return (

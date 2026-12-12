@@ -108,10 +108,11 @@ export function TryIt() {
       }
       rewrite = () => {
         pen?.destroy();
-        const small = window.matchMedia("(max-width: 40rem)").matches;
         writtenWidth = contentWidth(element);
+        // The box's own font size (set in the stylesheet per layout).
+        const fontSize = parseFloat(getComputedStyle(element).fontSize);
         pen = writer.write(element, text.get().trim() || " ", {
-          fontSize: small ? 30 : 38,
+          fontSize,
           color: penColor(),
           speed: 9,
           lineHeight: 1.45,

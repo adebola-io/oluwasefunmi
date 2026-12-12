@@ -1,62 +1,20 @@
-import { Cell, onConnected, onSetup } from "retend";
+import { Cell, type SourceCell } from "retend";
+import { BirthdayNote } from "./BirthdayNote";
+import { ExpressiveSwitch } from "./ExpressiveSwitch";
+import { HeroName, type NameState } from "./HeroName";
 import classes from "./HomePage.module.css";
 
-function PenMark() {
-  const shown = Cell.source(false);
-  const svgRef = Cell.source<SVGSVGElement | null>(null);
-
-  // The pen is positioned for Busayomi's metrics, so it only appears once
-  // that font has loaded (with a timeout fallback if it never does).
-  onSetup(() => {
-    let cancelled = false;
-    const show = () => {
-      if (!cancelled) {
-        shown.set(true);
-      }
-    };
-    document.fonts.load("50px Busayomi").then(show, show);
-    const timer = window.setTimeout(show, 700);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  });
-  // Retend's SVG types have no preserveAspectRatio prop; set it directly.
-  onConnected(svgRef, (element) => {
-    element.setAttribute("preserveAspectRatio", "none");
-  });
-
-  return (
-    <svg
-      ref={svgRef}
-      class={[classes.pen, { [classes.penShown]: shown }]}
-      viewBox="0 0 352 116"
-      fill="none"
-      style={{ stroke: "var(--color-v3-pen)" }}
-      stroke-width="5.4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1 93 C 75 88, 169 84, 248 85 C 200 87, 138 91, 94 98 C 117 98, 138 99, 141 102 C 142 104, 140 105, 138 106" />
-      <path d="M266 21 L261 34" />
-      <path d="M284 27 L272 38" />
-      <path d="M289 49 L276 52" />
-    </svg>
-  );
+interface HomeHeroProps {
+  expressive: SourceCell<boolean>;
 }
 
-export function HomeHero() {
+export function HomeHero(props: HomeHeroProps) {
+  const { expressive } = props;
+  const nameState = Cell.source<NameState>("waiting");
+
   return (
     <header class={classes.hero}>
-      <div class={classes.nameWrap}>
-        <h1 class={classes.name}>
-          Oluwasefunmi,
-          <br />
-          Software Engineer.
-        </h1>
-        <PenMark />
-      </div>
+      <HeroName state={nameState} />
 
       <div class={classes.intro}>
         <p>
@@ -64,11 +22,8 @@ export function HomeHero() {
           <span class={classes.chipPhoto} aria-hidden="true">
             <img src="/images/home/portrait.jpg" alt="" />
           </span>
-          . I work on{" "}
-          <span class={classes.chipToggle} aria-hidden="true">
-            <span />
-          </span>{" "}
-          expressive interfaces and useful web products.
+          . I work on <ExpressiveSwitch expressive={expressive} /> expressive
+          interfaces and useful web products.
         </p>
         <p>
           I am focused mostly on{" "}
@@ -118,6 +73,7 @@ export function HomeHero() {
           </svg>
           <span>Contact me</span>
         </a>
+        <BirthdayNote nameState={nameState} />
       </div>
     </header>
   );

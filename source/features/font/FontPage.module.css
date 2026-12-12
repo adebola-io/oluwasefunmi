@@ -1,4 +1,18 @@
-/* The Busayomi @font-face itself lives site-wide in source/styles/base.css. */
+/* Font page (Busayomi), built from the doop "Font page (Busayomi)" frames:
+   title, download and licence on the left; the type box, specimens and
+   letters on the right. The Busayomi @font-face itself lives site-wide in
+   source/styles/base.css. */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-v3-body);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-md);
+  overflow-x: clip;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -8,209 +22,156 @@
   white-space: nowrap;
 }
 
-.title {
-  margin: var(--space-0);
+.doodlesNarrow {
+  display: none;
 }
 
-/* Reserves the written title's height (ascent + descent at the pen's 60px,
-   48px on small screens) so the page does not shift when the pen starts. The
-   font settings only show when the title falls back to plain text. */
-.writtenTitle {
-  min-height: 81px;
-  font-family: "Busayomi", var(--font-family);
-  font-size: 3.75rem;
-  line-height: 1.35;
-  color: var(--text-primary);
+/* Two columns. The right column spans every row; the left column's items
+   take the rows they need and the last row soaks up the rest, so the left
+   stays packed at the top whatever the right column's height. */
+.layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, var(--font-aside-w)) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  /* Fixed, so the letter rows hold the design's fourteen tiles even with
+     the scrollbar's gutter taken out of the window. */
+  column-gap: var(--space-16);
+  align-items: start;
+  max-width: var(--home-max);
+  margin-inline: auto;
+  padding: var(--space-16);
+}
 
-  @media (max-width: 40rem) {
-    min-height: 65px;
-    font-size: 3rem;
+.back {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  color: var(--text-secondary);
+  font-size: var(--text-label);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: var(--space-1);
+    border-radius: var(--radius-sm);
   }
 }
 
 .header {
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  justify-self: stretch;
+  flex-direction: column;
+  align-items: flex-start;
+  /* The pen's title box runs a little taller than the font's line, so the
+     gap is smaller than the design's 28px to land the button where it is. */
+  gap: var(--space-3);
+  margin-block-start: var(--space-10);
 }
 
-.download {
+.title {
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+/* Reserves the written title's height (line height at the pen's size) so
+   the page does not shift when the pen starts. The font settings only show
+   when the title falls back to plain text. */
+.writtenTitle {
+  min-height: calc(var(--text-font-title) * 1.1);
+  font-family: var(--font-v3-hand);
+  font-size: var(--text-font-title);
+  line-height: 1.1;
   color: var(--text-primary);
-  border-color: var(--border-muted);
+}
+
+.writtenTitle svg {
+  display: block;
+  overflow: visible;
+}
+
+/* The same pill as the home page's Contact me. */
+.download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: var(--control-lg);
+  padding-block: 0;
+  padding-inline-start: var(--home-btn-pad-start);
+  padding-inline-end: var(--home-btn-pad-end);
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-dark);
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color var(--duration);
 
   svg {
-    width: var(--space-4);
-    height: var(--space-4);
     display: block;
-  }
-
-  /* On phones the title and a labelled button don't fit on one row. */
-  @media (max-width: 40rem) {
-    padding-inline: var(--control-pill-padding-block);
-
-    .downloadLabel {
-      display: none;
-    }
-  }
-}
-
-.section {
-  width: 100%;
-  display: grid;
-  row-gap: var(--space-4);
-}
-
-.inputRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  border-block-end: var(--border-width-hairline) solid var(--border-muted);
-}
-
-.iconButton {
-  display: grid;
-  place-items: center;
-  padding-inline: var(--space-4);
-  border: 0;
-  /* Sits in the box's top corner, so it shares the corner's curve. */
-  border-start-end-radius: calc(
-    var(--radius-card) - var(--border-width-hairline)
-  );
-  background: transparent;
-  color: var(--text-secondary);
-
-  svg {
-    width: var(--space-4);
-    height: var(--space-4);
-    display: block;
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
   }
 
   &:hover {
+    background: var(--text-secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: var(--space-1);
+  }
+}
+
+.licence {
+  grid-column: 1;
+  grid-row: 3;
+  margin-block-start: var(--space-14);
+}
+
+.licenceRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.licenceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-v3-hairline);
+  font-size: var(--text-label);
+
+  &:last-child {
+    border-block-end: 1px solid var(--color-v3-hairline);
+  }
+}
+
+.licenceValue {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.licenceLink {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-position: from-font;
+
+  &:hover {
     color: var(--text-primary);
-    background: var(--surface-hover);
   }
-
-  &:active svg {
-    transform: translateY(var(--motion-distance-press));
-  }
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(-1 * var(--focus-ring-width));
-  }
-}
-
-.card {
-  display: grid;
-  border: var(--border-width-hairline) solid var(--border-muted);
-  margin: var(--space-0);
-  border-radius: var(--radius-card);
-  background: var(--bg-card);
-
-  /* The ring goes round the whole box when the text field has focus: an
-     outline on the field itself would be cut off by the box's rounded corners. */
-  &:has(.input:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-}
-
-.input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--text-body-size);
-
-  &::placeholder {
-    color: var(--text-muted);
-  }
-
-  &:focus-visible {
-    outline: none;
-  }
-}
-
-.output {
-  min-height: 9.5rem;
-  padding: var(--space-4) var(--space-4) var(--space-2);
-  box-sizing: border-box;
-  /* Used only when the pen is unavailable: matches the pen's size. */
-  font-family: "Busayomi", var(--font-family);
-  font-size: 2.375rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-
-  @media (max-width: 40rem) {
-    font-size: 1.875rem;
-  }
-}
-
-.specimen {
-  display: grid;
-  row-gap: var(--space-4);
-  margin: var(--space-0);
-  color: var(--text-primary);
-  font-family: "Busayomi", var(--font-family);
-  font-feature-settings:
-    "liga" 1,
-    "calt" 1;
-  letter-spacing: 0;
-
-  p {
-    margin: var(--space-0);
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-}
-
-.sizeL {
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
-}
-
-.sizeM {
-  font-size: 1.5rem;
-  color: var(--text-secondary);
-}
-
-.sizeS {
-  font-size: 1.1rem;
-  color: var(--text-secondary);
-}
-
-.stage {
-  min-height: 11rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--space-4) var(--space-8);
-  padding: var(--space-4);
-  border: var(--border-width-hairline) solid var(--border-muted);
-  border-radius: var(--radius-card);
-  background: var(--bg-card);
-  /* Used only when the pen is unavailable. */
-  color: var(--text-primary);
-  font-family: "Busayomi", var(--font-family);
-  font-size: 8rem;
-  line-height: 1.35;
-
-  @media (max-width: 40rem) {
-    font-size: 6rem;
-  }
-}
-
-.stageCell {
-  display: flex;
-}
-
-.group {
-  display: grid;
-  row-gap: var(--space-2);
 }
 
 .withIcon {
@@ -225,61 +186,313 @@
   }
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-  gap: var(--space-1);
+.legal {
+  margin: var(--space-4) 0 0;
+  color: var(--color-v3-ink-faint);
+  font-size: var(--text-legal);
 }
 
-.tile {
-  height: 2.75rem;
+.main {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+/* ----------------------------------------------------------- type box */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.card {
   display: grid;
-  place-items: center;
-  padding: var(--space-0);
-  border: var(--border-width-hairline) solid var(--border-muted);
-  border-radius: var(--radius-control);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-v3-card-line);
+  border-radius: var(--radius-card-sm);
+  background: var(--color-v3-ground);
+
+  /* The ring goes round the whole box when the text field has focus: an
+     outline on the field itself would be cut off by the box's rounded
+     corners. */
+  &:has(.input:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: var(--space-1);
+  }
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--space-12);
+  padding-inline: var(--space-4) var(--space-1);
+  border-block-end: 1px solid var(--color-v3-hairline);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
   background: transparent;
   color: var(--text-primary);
-  font-family: "Busayomi", var(--font-family);
-  font-size: 1.35rem;
-  line-height: 1;
-  transition:
-    background-color var(--motion-duration-fast),
-    border-color var(--motion-duration-fast);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  text-overflow: ellipsis;
 
-  @media (prefers-reduced-motion: reduce) {
-    transition-duration: var(--motion-duration-none);
-  }
-
-  &:hover {
-    background: var(--surface-hover);
-  }
-
-  &[aria-pressed="true"] {
-    border-color: var(--accent-color);
-    background: var(--surface-hover);
+  &::placeholder {
+    color: var(--color-v3-ink-faint);
   }
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    /* Half the usual offset: the tiles sit only --space-1 apart. */
-    outline-offset: calc(var(--focus-ring-offset) / 2);
+    outline: none;
   }
 }
 
-.inlineLink {
+.iconButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-9);
+  height: var(--space-9);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
   color: var(--text-secondary);
-  font-size: var(--text-small-size);
-  text-decoration: underline;
+  cursor: pointer;
+
+  svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    display: block;
+  }
 
   &:hover {
     color: var(--text-primary);
+    background: var(--surface-hover);
+  }
+
+  &:active svg {
+    transform: translateY(var(--motion-distance-press));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: -2px;
   }
 }
 
-.legal {
-  margin: var(--space-0);
-  color: var(--text-muted);
-  font-size: var(--text-small-size);
-  line-height: 1.6;
+.output {
+  min-height: var(--font-output-min-h);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  box-sizing: border-box;
+  /* The pen writes at this size; it is also the fallback text's size. */
+  font-family: var(--font-v3-hand);
+  font-size: var(--text-font-try);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ specimens */
+
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-family: var(--font-v3-hand);
+  font-feature-settings:
+    "liga" 1,
+    "calt" 1;
+  letter-spacing: 0;
+
+  p {
+    margin: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sizeL {
+  font-size: var(--text-specimen-l);
+}
+
+.sizeM {
+  font-size: var(--text-specimen-m);
+  color: var(--text-secondary);
+}
+
+.sizeS {
+  font-size: var(--text-specimen-s);
+  color: var(--text-secondary);
+}
+
+.specimen .sizeS {
+  line-height: 1.4;
+}
+
+/* ----------------------------------------------------------- characters */
+
+.stage {
+  height: var(--font-stage-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  overflow: hidden;
+  border: 1px solid var(--color-v3-card-line);
+  border-radius: var(--radius-card-sm);
+  background: var(--color-v3-ground);
+  /* The pen writes at this size; it is also the fallback text's size. */
+  color: var(--text-primary);
+  font-family: var(--font-v3-hand);
+  font-size: var(--text-font-stage);
+  line-height: 1;
+}
+
+.stageCell {
+  display: flex;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.group {
+  display: block;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space-1) * 1.5);
+}
+
+.tile {
+  width: var(--font-tile);
+  height: var(--font-tile);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-v3-card-line);
+  border-radius: var(--radius-control);
+  background: var(--color-v3-ground);
+  color: var(--text-primary);
+  font-family: var(--font-v3-hand);
+  font-size: var(--text-tile);
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--motion-duration-fast);
+
+  &:hover {
+    border-color: var(--color-v3-ink-faint);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--text-primary);
+    background: var(--color-v3-chip);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download,
+  .tile {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------- phones */
+
+/* One column, as the phone frame: back, title with an icon-only download
+   beside it, the type box, specimens, letters, then the licence. */
+@media (max-width: 1023px), (orientation: portrait) {
+  .doodlesWide {
+    display: none;
+  }
+
+  .doodlesNarrow {
+    display: block;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-8);
+    max-width: var(--home-stacked-max);
+    padding: var(--space-7) var(--space-5) var(--space-12);
+  }
+
+  .back {
+    align-self: flex-start;
+  }
+
+  .header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: calc(-1 * var(--space-2));
+  }
+
+  .writtenTitle {
+    min-height: calc(var(--text-font-title-sm) * 1.1);
+    font-size: var(--text-font-title-sm);
+  }
+
+  .download {
+    width: var(--control-lg);
+    padding: 0;
+  }
+
+  .downloadLabel {
+    display: none;
+  }
+
+  .main {
+    gap: var(--space-8);
+  }
+
+  .licence {
+    margin-block-start: 0;
+  }
+
+  .output {
+    font-size: var(--text-font-try-sm);
+  }
+
+  .sizeL {
+    font-size: var(--text-specimen-l-sm);
+  }
+
+  .sizeM {
+    font-size: var(--text-specimen-m-sm);
+  }
+
+  .sizeS {
+    font-size: var(--text-specimen-s-sm);
+  }
+
+  .stage {
+    height: var(--font-stage-h-sm);
+    font-size: var(--text-font-stage-sm);
+  }
+
+  .tile {
+    width: var(--font-tile-sm);
+    height: var(--font-tile-sm);
+  }
 }

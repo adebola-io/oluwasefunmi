@@ -1,4 +1,42 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap");
+/* Poppins (latin), served from here rather than imported from Google:
+   an @import holds back every rule in this file until Google answers,
+   and Safari runs the page's script before that. */
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/font/Poppins-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/font/Poppins-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/font/Poppins-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
 
 @font-face {
   font-family: "Busayomi";
@@ -38,6 +76,7 @@
   --space-10: 2.5rem; /* 40 */
   --space-11: 2.75rem; /* 44 */
   --space-12: 3rem; /* 48 */
+  --space-14: 3.5rem; /* 56 */
   --space-16: 4rem; /* 64 */
   --space-20: 5rem; /* 80 */
   --space-24: 6rem; /* 96 */
@@ -94,7 +133,16 @@
   --motion-distance-small: 0.625rem;
   --motion-distance-medium: 0.9375rem;
   --motion-distance-large: 1.25rem;
+  --motion-duration-slow: 450ms;
+  /* Pictures condensing into place once loaded (from the Squire site). */
+  --image-reveal-scale: 1.065;
+  --image-reveal-duration: 800ms;
+  --image-reveal-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A gentle ease-out (cubic): for fades that should be seen happening. */
+  --ease-out-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  /* Starts and settles gently: for a dim or fade that should feel slow. */
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring-slower: cubic-bezier(0.5, 1, 0.3, 1);
 
   --avatar-radius: 50%;
@@ -137,6 +185,11 @@
   --color-v3-card-scrim: rgb(0 0 0 / 0.82);
   --color-v3-chip: #18181d;
   --color-v3-chip-line: rgb(255 255 255 / 0.22);
+  /* Birthday only: the two light tints from the old birthday sign's glow,
+     beside the pen blue and the ink. */
+  --color-v3-party-sky: #7ccdff;
+  --color-v3-party-lilac: #b9a8f0;
+  --opacity-v3-doodle: 0.11;
   --color-work-indigo: #6a69e4;
   --color-work-quizwiz: #6b917e;
   --font-v3-body: "Poppins", sans-serif;
@@ -148,6 +201,29 @@
   );
   --text-name-sm: 2.375rem;
   --text-label: 0.875rem;
+  --text-wordmark: 1.375rem;
+  --text-legal: 0.8125rem;
+  /* Font page (Busayomi) sizes, from its doop frames. */
+  --text-font-title: 4.5rem;
+  --text-font-title-sm: 3.25rem;
+  --text-specimen-l: 2.25rem;
+  --text-specimen-m: 1.5rem;
+  --text-specimen-s: 1rem;
+  --text-specimen-l-sm: 1.75rem;
+  --text-specimen-m-sm: 1.25rem;
+  --text-specimen-s-sm: 0.875rem;
+  --text-tile: 1.375rem;
+  --text-font-try: 2.5rem;
+  --text-font-try-sm: 1.875rem;
+  --text-font-stage: 8.75rem;
+  --text-font-stage-sm: 6.875rem;
+  --font-tile: 2.625rem;
+  --font-tile-sm: 2.75rem;
+  --font-stage-h: 13.75rem;
+  --font-stage-h-sm: 11.25rem;
+  --font-output-min-h: 7.5rem;
+  --font-aside-w: 25rem;
+  --text-note: 1.625rem;
   --text-caption: 0.75rem;
   --text-body-sm: 0.9375rem;
   --leading-name: 1.2916;
@@ -202,6 +278,12 @@
   :root {
     --home-gutter-end: var(--home-gutter-start);
   }
+}
+
+/* Room for the scrollbar is always kept, so a page (or a home tab) that is
+   short enough not to scroll sits exactly where a long one does. */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {

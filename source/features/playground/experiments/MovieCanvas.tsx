@@ -36,7 +36,7 @@ MovieCanvas.metadata = () => ({
   ogImage: `${SITE_URL}/og/movie-canvas.png`,
   twitterTitle: "Movie Canvas | Playground",
   twitterDescription: "An infinite movie-poster canvas.",
-  twitterImage: `${SITE_URL}/og/playground.png`,
+  twitterImage: `${SITE_URL}/og/movie-canvas.png`,
 });
 
 export default MovieCanvas;

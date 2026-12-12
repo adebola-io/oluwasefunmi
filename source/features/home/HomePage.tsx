@@ -1,69 +1,107 @@
-import { Cell, onSetup } from "retend";
-import type { RouteComponent } from "retend/router";
+import { Cell } from "retend";
+import { useRouteQuery, useRouter, type RouteComponent } from "retend/router";
 import type { PageMeta } from "retend-server/client";
+import { getNotesIndex } from "@/features/notes/notesIndex";
+import type { NotePreviewProps } from "@/shared/types";
 import { SITE_URL } from "@/shared/constants";
-import { Doodles, MobileDoodles } from "./Doodles";
+import { BirthdayCelebration } from "./BirthdayCelebration";
+import { HomeDoodles } from "./Doodles";
 import { HomeHero } from "./HomeHero";
 import { HomeTabs } from "./HomeTabs";
 import { Socials } from "./Socials";
 import { TabPanels } from "./TabPanels";
-import type { TabId } from "./data";
-import { readTabFromUrl } from "./tabUrl";
+import { DEFAULT_TAB, isTabId, type HomeCard, type TabId } from "./data";
 import classes from "./HomePage.module.css";
 
-const HomePage: RouteComponent<PageMeta> = () => {
-  const activeTab = Cell.source<TabId>("playground");
+interface HomeMisc {
+  notes: NotePreviewProps[];
+}
 
-  // A shared or refreshed link should open the same panel. This runs after
-  // hydration, so the server-rendered markup and the client agree.
-  onSetup(() => {
-    const tab = readTabFromUrl();
-    if (tab) {
-      activeTab.set(tab);
-    }
+function toNoteCard(note: NotePreviewProps): HomeCard {
+  return {
+    title: note.title,
+    subtitle: note.dateStr,
+    date: note.date,
+    href: `/random-notes/${note.id}`,
+    // Notes get their own pictures in time; never the generated OG image.
+    image: { kind: "none", alt: "" },
+  };
+}
+
+const HomePage: RouteComponent<PageMeta<HomeMisc>> = (props) => {
+  const { metadata } = props;
+  const router = useRouter();
+  const query = useRouteQuery();
+  const tabParam = query.get("tab");
+  const panelsRef = Cell.source<HTMLElement | null>(null);
+  const expressive = Cell.source(true);
+  const plain = Cell.derived(() => !expressive.get());
+
+  // The open tab lives in the address (?tab=works), so a refresh or a shared
+  // link opens the same one, and "back" from an experiment returns to it.
+  const activeTab = Cell.derived<TabId>(() => {
+    const value = tabParam.get();
+    return isTabId(value) ? value : DEFAULT_TAB;
   });
 
+  const notes = Cell.derived(() => {
+    const misc = metadata.get("misc") as HomeMisc | undefined;
+    return (misc?.notes ?? []).map(toNoteCard);
+  });
+
+  const selectTab = async (tab: TabId) => {
+    if (tab === activeTab.get()) return;
+    // Replaced, not pushed: a tab is a view of this page, not a step back
+    // through.
+    await router.navigate(tab === DEFAULT_TAB ? "/" : `/?tab=${tab}`, {
+      replace: true,
+    });
+    // Scrolled down past the tabs, the new tab starts at its top.
+    const panels = panelsRef.get();
+    if (panels && panels.getBoundingClientRect().top < 0) {
+      panels.scrollIntoView({ block: "start" });
+    }
+  };
+
+  const handleSelect = (tab: TabId) => {
+    void selectTab(tab);
+  };
+
   return (
-    <div class={classes.page}>
-      <div class={classes.frame}>
-        <div class={classes.doodles}>
-          <span class={classes.doodlesDesktop}>
-            <Doodles />
-          </span>
-          <span class={classes.doodlesMobile}>
-            <MobileDoodles />
-          </span>
+    <div class={[classes.page, { [classes.pagePlain]: plain }]}>
+      <HomeDoodles />
+      <BirthdayCelebration />
+
+      <div class={classes.layout}>
+        <Socials />
+        <div class={classes.heroColumn}>
+          <HomeHero expressive={expressive} />
         </div>
 
-        {/* Inside the layout, so the icons follow the content column when it
-            is capped on a portrait window. */}
-        <div class={classes.layout}>
-          <Socials />
-          <HomeHero />
-
-          <section class={classes.sections} aria-label="Sections">
-            <HomeTabs activeTab={activeTab} />
-            <TabPanels activeTab={activeTab} />
-          </section>
-        </div>
+        <section class={classes.sections} aria-label="Sections">
+          <HomeTabs activeTab={activeTab} onSelect={handleSelect} />
+          <TabPanels activeTab={activeTab} notes={notes} ref={panelsRef} />
+        </section>
       </div>
     </div>
   );
 };
 
-HomePage.metadata = () => {
+const TITLE = "Oluwasefunmi | Software Engineer";
+const DESCRIPTION =
+  "Software engineer working on expressive interfaces, frontend systems, motion, devtools and interaction-heavy experiments.";
+
+HomePage.metadata = async () => {
   return {
-    title: "Oluwasefunmi | Software Engineer",
-    description:
-      "Software engineer working on expressive interfaces, frontend systems, motion, devtools and interaction-heavy experiments.",
-    ogTitle: "Oluwasefunmi | Software Engineer",
-    ogDescription:
-      "Software engineer working on expressive interfaces, frontend systems, motion, devtools and interaction-heavy experiments.",
+    title: TITLE,
+    description: DESCRIPTION,
+    ogTitle: TITLE,
+    ogDescription: DESCRIPTION,
     ogImage: `${SITE_URL}/og/home.png`,
-    twitterTitle: "Oluwasefunmi | Software Engineer",
-    twitterDescription:
-      "Software engineer working on expressive interfaces, frontend systems, motion, devtools and interaction-heavy experiments.",
+    twitterTitle: TITLE,
+    twitterDescription: DESCRIPTION,
     twitterImage: `${SITE_URL}/og/home.png`,
+    misc: { notes: await getNotesIndex() },
   };
 };
 
