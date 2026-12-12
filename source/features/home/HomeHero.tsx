@@ -14,7 +14,10 @@ export function HomeHero(props: HomeHeroProps) {
 
   return (
     <header class={classes.hero}>
-      <HeroName state={nameState} />
+      <div class={classes.nameBlock}>
+        <BirthdayNote nameState={nameState} />
+        <HeroName state={nameState} />
+      </div>
 
       <div class={classes.intro}>
         <p>
@@ -73,7 +76,6 @@ export function HomeHero(props: HomeHeroProps) {
           </svg>
           <span>Contact me</span>
         </a>
-        <BirthdayNote nameState={nameState} />
       </div>
     </header>
   );

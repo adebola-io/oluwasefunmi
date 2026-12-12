@@ -431,8 +431,17 @@
   outline-offset: var(--space-1);
 }
 
-/* June 28 only: the pen's note beside the button. */
+/* June 28 only: the pen's note, written just above the name. It hangs off
+   the name's top edge so the name never moves when it appears. */
+.nameBlock {
+  position: relative;
+}
+
 .birthdayNote {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  margin-block-end: var(--space-2);
   display: block;
   font-family: var(--font-v3-hand);
   font-size: var(--text-note);

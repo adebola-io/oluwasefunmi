@@ -12,8 +12,8 @@ interface BirthdayNoteProps {
 }
 
 /**
- * On June 28 the pen adds a note beside the contact button, in the pen's
- * blue, once the name and its marks are done.
+ * On June 28 the pen adds a note above the name, in the pen's blue, once
+ * the name and its marks are done.
  */
 export function BirthdayNote(props: BirthdayNoteProps) {
   const { nameState } = props;

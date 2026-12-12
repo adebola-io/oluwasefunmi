@@ -105,7 +105,7 @@ function createMark(
     y: height + between(6, 30),
     vx: Math.cos(angle) * force,
     vy: Math.sin(angle) * force,
-    size: between(5, 11),
+    size: between(6, 12),
     rotation: between(0, Math.PI * 2),
     spin: between(-0.24, 0.24),
     shape: pick(SHAPES),
@@ -193,11 +193,13 @@ function drawBalloon(
 function drawMark(context: OffscreenCanvasRenderingContext2D, mark: Mark) {
   const s = mark.size;
   context.save();
-  context.globalAlpha = Math.max(1 - mark.life / mark.maxLife, 0);
+  // Full strength for most of the fall; fades out over the last quarter.
+  const left = 1 - mark.life / mark.maxLife;
+  context.globalAlpha = Math.min(Math.max(left / 0.25, 0), 1);
   context.translate(mark.x, mark.y);
   context.rotate(mark.rotation);
   context.strokeStyle = mark.color;
-  context.lineWidth = 2;
+  context.lineWidth = 2.4;
   context.lineCap = "round";
   context.lineJoin = "round";
   context.beginPath();
