@@ -145,11 +145,17 @@
   }
 }
 
+/* On phones the whole record scrolls with the page instead of in a
+   four-row box under the turntable. */
 @media (max-width: 48rem) {
   .trackList {
     width: min(100%, 680px);
-    max-height: max(150px, calc(100svh - 575px));
-    overflow: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .tracks {
+    overflow-y: visible;
   }
 }
 

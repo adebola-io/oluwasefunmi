@@ -30,6 +30,12 @@
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: #ffffff1f transparent;
+
+  /* On phones the covers and the record scroll under the fixed header (the
+     back button and title); fade them out there instead of overlapping. */
+  @media (max-width: 48rem) {
+    mask-image: linear-gradient(to bottom, transparent 64px, #000 104px);
+  }
 }
 
 .backButton {

@@ -77,7 +77,7 @@ export const AlbumBasket = (props: AlbumBasketProps) => {
       ariaHidden={isHidden}
       class={[
         "grid place-items-center place-content-center transform-3d text-center cursor-pointer",
-        "w-[calc(var(--size)*2)] min-h-(--album-row-height)",
+        "w-full md:w-[calc(var(--size)*2)] min-h-(--album-row-height)",
         "[transition:opacity_800ms,scale_800ms] ease-(--ease-spring) will-change-[opacity,scale]",
         {
           "opacity-0 invisible scale-50 pointer-events-none [transition:opacity_800ms,scale_800ms,visibility_1ms_800ms]!":
