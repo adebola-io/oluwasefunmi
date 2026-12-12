@@ -1,7 +1,51 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap");
+/* Poppins (latin), served from here rather than imported from Google:
+   an @import holds back every rule in this file until Google answers,
+   and Safari runs the page's script before that. */
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/font/Poppins-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/font/Poppins-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/font/Poppins-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Busayomi";
+  src: url("/font/Busayomi-Regular.woff2") format("woff2");
+  font-display: swap;
+}
 
 :root {
-  --bg-dark: #08090a;
+  --bg-dark: #070708;
   --bg-card: #111214;
   --surface-hover: rgba(255, 255, 255, 0.05);
   --text-primary: #e0ebfd;
@@ -11,22 +55,37 @@
   --accent-color: #c3cde1;
   --accent-hover: #ffffff;
 
-  --font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-family: "Poppins", system-ui, -apple-system, sans-serif;
 
   --border-subtle: #2a3550;
   --border-muted: rgba(255, 255, 255, 0.1);
   --border-width-hairline: 1px;
   --border-width-strong: 2px;
 
+  /* Spacing: one 4px-based scale. Every gap, padding and inset uses it. */
   --space-0: 0;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-16: 4rem;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-7: 1.75rem; /* 28 */
+  --space-8: 2rem; /* 32 */
+  --space-9: 2.25rem; /* 36 */
+  --space-10: 2.5rem; /* 40 */
+  --space-11: 2.75rem; /* 44 */
+  --space-12: 3rem; /* 48 */
+  --space-14: 3.5rem; /* 56 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+  --space-24: 6rem; /* 96 */
+  --space-25: 6.25rem; /* 100 */
+
+  --icon-sm: 1rem; /* 16 */
+  --icon-md: 1.125rem; /* 18 */
+
+  --prose-max: 65ch;
 
   --layout-main-max: 75rem;
   --layout-page-max: 40rem;
@@ -45,6 +104,7 @@
   --letter-spacing-tight: -0.02em;
   --letter-spacing-heading: -0.04em;
 
+  --radius-sm: 0.25rem;
   --radius-pill: 999rem;
   --radius-card: 0.75rem;
   --radius-control: 0.5rem;
@@ -73,7 +133,16 @@
   --motion-distance-small: 0.625rem;
   --motion-distance-medium: 0.9375rem;
   --motion-distance-large: 1.25rem;
+  --motion-duration-slow: 450ms;
+  /* Pictures condensing into place once loaded (from the Squire site). */
+  --image-reveal-scale: 1.065;
+  --image-reveal-duration: 800ms;
+  --image-reveal-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A gentle ease-out (cubic): for fades that should be seen happening. */
+  --ease-out-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  /* Starts and settles gently: for a dim or fade that should feel slow. */
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring-slower: cubic-bezier(0.5, 1, 0.3, 1);
 
   --avatar-radius: 50%;
@@ -101,6 +170,120 @@
 
   --duration: var(--motion-duration-fast);
   --tw-duration: var(--duration);
+
+  /* Home page (doop v3 design) tokens. The split's values interpolate
+     between 64rem and 80rem so the design's 1280 frame is met exactly
+     without a second breakpoint; below 64rem, or in a portrait window, the
+     stacked layout takes over and stops growing at --home-stacked-max. */
+  --color-v3-ground: #000;
+  --color-v3-pen: #7c9bf2;
+  /* 0.46 white on --bg-dark is the lowest alpha that keeps inactive
+     tab text at 4.5:1 (the design token was 0.38, which fails). */
+  --color-v3-ink-faint: rgb(255 255 255 / 0.46);
+  --color-v3-hairline: rgb(255 255 255 / 0.12);
+  --color-v3-card-line: rgb(255 255 255 / 0.24);
+  --color-v3-card-scrim: rgb(0 0 0 / 0.82);
+  --color-v3-chip: #18181d;
+  --color-v3-chip-line: rgb(255 255 255 / 0.22);
+  /* Birthday only: the two light tints from the old birthday sign's glow,
+     beside the pen blue and the ink. */
+  --color-v3-party-sky: #7ccdff;
+  --color-v3-party-lilac: #b9a8f0;
+  --opacity-v3-doodle: 0.11;
+  --color-work-indigo: #6a69e4;
+  --color-work-quizwiz: #6b917e;
+  --font-v3-body: "Poppins", sans-serif;
+  --font-v3-hand: "Busayomi", cursive;
+  --text-name: clamp(
+    2.625rem,
+    calc(2.625rem + (100vw - 64rem) * 0.03125),
+    3.125rem
+  );
+  --text-name-sm: 2.375rem;
+  --text-label: 0.875rem;
+  --text-wordmark: 1.375rem;
+  --text-legal: 0.8125rem;
+  /* Font page (Busayomi) sizes, from its doop frames. */
+  --text-font-title: 4.5rem;
+  --text-font-title-sm: 3.25rem;
+  --text-specimen-l: 2.25rem;
+  --text-specimen-m: 1.5rem;
+  --text-specimen-s: 1rem;
+  --text-specimen-l-sm: 1.75rem;
+  --text-specimen-m-sm: 1.25rem;
+  --text-specimen-s-sm: 0.875rem;
+  --text-tile: 1.375rem;
+  --text-font-try: 2.5rem;
+  --text-font-try-sm: 1.875rem;
+  --text-font-stage: 8.75rem;
+  --text-font-stage-sm: 6.875rem;
+  --font-tile: 2.625rem;
+  --font-tile-sm: 2.75rem;
+  --font-stage-h: 13.75rem;
+  --font-stage-h-sm: 11.25rem;
+  --font-output-min-h: 7.5rem;
+  --font-aside-w: 25rem;
+  --text-note: 1.625rem;
+  --text-caption: 0.75rem;
+  --text-body-sm: 0.9375rem;
+  --leading-name: 1.2916;
+  --leading-md: 1.375rem;
+  --leading-intro: 1.625rem;
+  --leading-card: 1.25rem;
+  --leading-caption: 1.125rem;
+  --chip-h: 1.125rem;
+  --chip-toggle-w: 1.875rem;
+  --chip-keys-w: 2.375rem;
+  --radius-card-sm: 0.625rem;
+  --control-lg: 2.75rem;
+
+  --home-max: 80rem;
+  --home-hero-w: clamp(
+    23.75rem,
+    calc(23.75rem + (100vw - 64rem) * 0.3125),
+    28.75rem
+  );
+  --home-section-w: 39.5rem;
+  --home-stacked-max: 40rem;
+  --home-gap: clamp(2.75rem, calc(2.75rem + (100vw - 64rem) * 0.125), 4.75rem);
+  --home-pad-top: clamp(
+    11.875rem,
+    calc(11.875rem + (100vw - 64rem) * 0.0703),
+    13rem
+  );
+  --home-gutter-start: clamp(
+    2.75rem,
+    calc(2.75rem + (100vw - 64rem) * 0.0781),
+    4rem
+  );
+  --home-gutter-end: clamp(
+    2.25rem,
+    calc(2.25rem + (100vw - 64rem) * 0.0469),
+    3rem
+  );
+  --home-card-h: 11.25rem;
+  --home-card-h-sm: 10.3125rem;
+  --home-card-h-list: 11.875rem;
+  --home-card-pad: 0.625rem;
+  --home-card-label-pad-inline: 0.875rem;
+  --home-intro-gap: 1.625rem;
+  --home-intro-gap-sm: 1.375rem;
+  --home-btn-pad-end: 1.375rem;
+  --home-btn-pad-start: 1.125rem;
+}
+
+/* Past the design's 1280 frame the gutters even out, so the content column
+   stays centred instead of leaning right by the 1rem difference. */
+@media (min-width: 90rem) {
+  :root {
+    --home-gutter-end: var(--home-gutter-start);
+  }
+}
+
+/* Room for the scrollbar is always kept, so a page (or a home tab) that is
+   short enough not to scroll sits exactly where a long one does. */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {

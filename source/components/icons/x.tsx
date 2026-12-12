@@ -1,11 +1,12 @@
 import type { JSX } from "retend/jsx-runtime";
 
+/** X logo, as drawn in the doop home design. */
 export function XIcon(): JSX.Element {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="currentColor"
-        d="M13.73 10.62 20.5 3h-1.6l-5.88 6.62L8.32 3H2.9l7.1 10-7.1 8h1.6l6.2-6.98L15.65 21h5.42l-7.34-10.38Zm-2.2 2.47-.72-1L5.08 4.2h2.47l4.62 6.42.72 1 6.02 8.36h-2.47l-4.91-6.89Z"
+        d="M14.234 10.162L22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299l-.929-1.329L3.076 1.56h3.182l5.965 8.532l.929 1.329l7.754 11.09h-3.182z"
       />
     </svg>
   );

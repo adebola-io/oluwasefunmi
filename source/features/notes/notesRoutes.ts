@@ -1,10 +1,8 @@
 import RandomNote from "@/features/notes/RandomNotePage";
-import RandomNotes from "@/features/notes/RandomNotesPage";
 
 export default {
   path: "/random-notes",
-  children: [
-    { path: "/", component: RandomNotes },
-    { path: "/:slug", component: RandomNote },
-  ],
+  // The notes are listed on the home page's Notes tab; the old list page
+  // at /random-notes is redirected there by the worker.
+  children: [{ path: "/:slug", component: RandomNote }],
 };

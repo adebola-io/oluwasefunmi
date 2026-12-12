@@ -1,12 +1,3 @@
-import type { JSX } from "retend/jsx-runtime";
-
-export interface PlaygroundItem {
-  path: string;
-  title: string;
-  description: () => JSX.Element;
-  icon: () => JSX.Element;
-}
-
 export interface Painting {
   id: number;
   title: string;

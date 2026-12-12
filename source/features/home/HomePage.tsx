@@ -1,86 +1,108 @@
-import { Cell, If, onSetup } from "retend";
-import type { RouteComponent } from "retend/router";
+import { Cell } from "retend";
+import { useRouteQuery, useRouter, type RouteComponent } from "retend/router";
 import type { PageMeta } from "retend-server/client";
-import { SimpleListPageLayout } from "@/components/layout/SimpleListPage";
-import listClasses from "@/components/layout/SimpleListPage.module.css";
+import { getNotesIndex } from "@/features/notes/notesIndex";
+import type { NotePreviewProps } from "@/shared/types";
 import { SITE_URL } from "@/shared/constants";
+import { BirthdayCelebration } from "./BirthdayCelebration";
+import { HomeDoodles } from "./Doodles";
+import { HomeHero } from "./HomeHero";
+import { HomeTabs } from "./HomeTabs";
+import { Socials } from "./Socials";
+import { TabPanels } from "./TabPanels";
+import { DEFAULT_TAB, isTabId, type HomeCard, type TabId } from "./data";
 import classes from "./HomePage.module.css";
-import { HomeCelebrationCanvas } from "./HomeCelebrationCanvas";
-import { HomePreviewSections } from "./HomePreviewSections";
-import { HomeSocialLinks } from "./HomeSocialLinks";
 
-const BIRTHDAY_DAY = 28;
-const BIRTHDAY_MONTH = 5;
+interface HomeMisc {
+  notes: NotePreviewProps[];
+}
 
-const isBirthday = () => {
-  const today = new Date();
-  return (
-    today.getDate() === BIRTHDAY_DAY && today.getMonth() === BIRTHDAY_MONTH
-  );
-};
-
-const PortfolioHome: RouteComponent<PageMeta> = () => {
-  const showBirthday = Cell.source(false);
-
-  onSetup(() => showBirthday.set(isBirthday()));
-
-  return (
-    <>
-      <HomeCelebrationCanvas />
-      <SimpleListPageLayout>
-        <header class={listClasses.header}>
-          <div class={listClasses.headingRow}>
-            <span class={listClasses.avatarWrapper}>
-              <img
-                src="https://github.com/adebola-io.png"
-                alt="oluwasefunmi."
-                title="oluwasefunmi."
-                class={listClasses.avatar}
-              />
-            </span>
-            <h1 id="page-title" title="oluwasefunmi." class={listClasses.title}>
-              oluwasefunmi.
-            </h1>
-          </div>
-          {If(showBirthday, () => (
-            <span class={classes.birthdaySign}>It&apos;s my birthday!</span>
-          ))}
-          <div class={listClasses.subtitle}>
-            <p>
-              I am Sefunmi, a software engineer focused on clear systems,
-              expressive interfaces, and useful web products.
-            </p>
-            <p>
-              I work mostly around frontend architecture, motion, local tools,
-              and interaction-heavy experiments.
-            </p>
-            <p>
-              You can <a href="oluwasefunmi-akomolafe.pdf">read my resume,</a>{" "}
-              or send me an{" "}
-              <a href="mailto:adebolaakomolafe@gmail.com">email</a>.
-            </p>
-          </div>
-        </header>
-        <HomeSocialLinks />
-        <HomePreviewSections />
-      </SimpleListPageLayout>
-    </>
-  );
-};
-PortfolioHome.metadata = () => {
+function toNoteCard(note: NotePreviewProps): HomeCard {
   return {
-    title: "Oluwasefunmi | Software Engineer",
-    description:
-      "Full-stack software engineer from Lagos, Nigeria focused on creating interactive digital experiences.",
-    ogTitle: "Oluwasefunmi | Software Engineer",
-    ogDescription:
-      "Full-stack software engineer from Lagos, Nigeria focused on creating interactive digital experiences.",
+    title: note.title,
+    subtitle: note.dateStr,
+    date: note.date,
+    href: `/random-notes/${note.id}`,
+    // Notes get their own pictures in time; never the generated OG image.
+    image: { kind: "none", alt: "" },
+  };
+}
+
+const HomePage: RouteComponent<PageMeta<HomeMisc>> = (props) => {
+  const { metadata } = props;
+  const router = useRouter();
+  const query = useRouteQuery();
+  const tabParam = query.get("tab");
+  const panelsRef = Cell.source<HTMLElement | null>(null);
+  const expressive = Cell.source(true);
+  const plain = Cell.derived(() => !expressive.get());
+
+  // The open tab lives in the address (?tab=works), so a refresh or a shared
+  // link opens the same one, and "back" from an experiment returns to it.
+  const activeTab = Cell.derived<TabId>(() => {
+    const value = tabParam.get();
+    return isTabId(value) ? value : DEFAULT_TAB;
+  });
+
+  const notes = Cell.derived(() => {
+    const misc = metadata.get("misc") as HomeMisc | undefined;
+    return (misc?.notes ?? []).map(toNoteCard);
+  });
+
+  const selectTab = async (tab: TabId) => {
+    if (tab === activeTab.get()) return;
+    // Replaced, not pushed: a tab is a view of this page, not a step back
+    // through.
+    await router.navigate(tab === DEFAULT_TAB ? "/" : `/?tab=${tab}`, {
+      replace: true,
+    });
+    // Scrolled down past the tabs, the new tab starts at its top.
+    const panels = panelsRef.get();
+    if (panels && panels.getBoundingClientRect().top < 0) {
+      panels.scrollIntoView({ block: "start" });
+    }
+  };
+
+  const handleSelect = (tab: TabId) => {
+    void selectTab(tab);
+  };
+
+  return (
+    <div class={[classes.page, { [classes.pagePlain]: plain }]}>
+      <HomeDoodles />
+      <BirthdayCelebration />
+
+      <div class={classes.layout}>
+        <Socials />
+        <div class={classes.heroColumn}>
+          <HomeHero expressive={expressive} />
+        </div>
+
+        <section class={classes.sections} aria-label="Sections">
+          <HomeTabs activeTab={activeTab} onSelect={handleSelect} />
+          <TabPanels activeTab={activeTab} notes={notes} ref={panelsRef} />
+        </section>
+      </div>
+    </div>
+  );
+};
+
+const TITLE = "Oluwasefunmi | Software Engineer";
+const DESCRIPTION =
+  "Software engineer working on expressive interfaces, frontend systems, motion, devtools and interaction-heavy experiments.";
+
+HomePage.metadata = async () => {
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    ogTitle: TITLE,
+    ogDescription: DESCRIPTION,
     ogImage: `${SITE_URL}/og/home.png`,
-    twitterTitle: "Oluwasefunmi | Software Engineer",
-    twitterDescription:
-      "Full-stack software engineer from Lagos, Nigeria focused on creating interactive digital experiences.",
+    twitterTitle: TITLE,
+    twitterDescription: DESCRIPTION,
     twitterImage: `${SITE_URL}/og/home.png`,
+    misc: { notes: await getNotesIndex() },
   };
 };
 
-export default PortfolioHome;
+export default HomePage;

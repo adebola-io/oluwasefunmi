@@ -1,9 +1,17 @@
-import { Cell, onConnected } from "retend";
+import { Cell, onConnected, type SourceCell } from "retend";
 import type { BusayomiPen } from "@/vendor/busayomi-writer.js";
 import { ReplayIcon } from "@/components/icons/replay";
 import { PANGRAM } from "./fontData";
 import { loadWriter, penColor } from "./loadWriter";
 import classes from "./FontPage.module.css";
+
+interface TryItFormProps {
+  text: SourceCell<string>;
+  outputRef: SourceCell<HTMLElement | null>;
+  onInput: (event: Event) => void;
+  onSubmit: () => void;
+  onReplay: () => void;
+}
 
 /** The width text can use inside an element, without its padding. */
 function contentWidth(element: HTMLElement) {
@@ -11,6 +19,38 @@ function contentWidth(element: HTMLElement) {
   const padding =
     parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
   return Math.floor(element.clientWidth - padding);
+}
+
+function TryItForm(props: TryItFormProps) {
+  const { text, outputRef, onInput, onSubmit, onReplay } = props;
+
+  return (
+    <section aria-label="Try Busayomi" class={classes.section}>
+      <form class={classes.card} onSubmit--prevent={onSubmit}>
+        <div class={classes.inputRow}>
+          <input
+            type="text"
+            value={text}
+            maxlength="90"
+            aria-label="Text to write in Busayomi"
+            spellcheck="false"
+            class={classes.input}
+            onInput={onInput}
+          />
+          <button
+            type="button"
+            title="Replay"
+            aria-label="Replay"
+            class={classes.iconButton}
+            onClick={onReplay}
+          >
+            <ReplayIcon />
+          </button>
+        </div>
+        <div ref={outputRef} class={classes.output} />
+      </form>
+    </section>
+  );
 }
 
 /** A text field; whatever is typed is written out by the pen. */
@@ -28,9 +68,9 @@ export function TryIt() {
       rewrite?.();
     }, 350);
   };
-  const handleSubmit = (event: Event) => {
-    // Enter would submit the form and reload the page; write the text now instead.
-    event.preventDefault();
+  // Enter would submit the form and reload the page; write the text now instead.
+  // (The form's --prevent modifier stops the submit; this just writes.)
+  const handleSubmit = () => {
     window.clearTimeout(timer);
     rewrite?.();
   };
@@ -68,10 +108,11 @@ export function TryIt() {
       }
       rewrite = () => {
         pen?.destroy();
-        const small = window.matchMedia("(max-width: 40rem)").matches;
         writtenWidth = contentWidth(element);
+        // The box's own font size (set in the stylesheet per layout).
+        const fontSize = parseFloat(getComputedStyle(element).fontSize);
         pen = writer.write(element, text.get().trim() || " ", {
-          fontSize: small ? 30 : 38,
+          fontSize,
           color: penColor(),
           speed: 9,
           lineHeight: 1.45,
@@ -93,30 +134,12 @@ export function TryIt() {
   });
 
   return (
-    <section aria-label="Try Busayomi" class={classes.section}>
-      <form class={classes.card} onSubmit={handleSubmit}>
-        <div class={classes.inputRow}>
-          <input
-            type="text"
-            value={text}
-            maxlength="90"
-            aria-label="Text to write in Busayomi"
-            spellcheck="false"
-            class={classes.input}
-            onInput={handleInput}
-          />
-          <button
-            type="button"
-            title="Replay"
-            aria-label="Replay"
-            class={classes.iconButton}
-            onClick={handleReplay}
-          >
-            <ReplayIcon />
-          </button>
-        </div>
-        <div ref={outputRef} class={classes.output} />
-      </form>
-    </section>
+    <TryItForm
+      text={text}
+      outputRef={outputRef}
+      onInput={handleInput}
+      onSubmit={handleSubmit}
+      onReplay={handleReplay}
+    />
   );
 }

@@ -1,0 +1,42 @@
+.field {
+  pointer-events: none;
+  color: var(--text-primary);
+}
+
+.ink {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  opacity: var(--opacity-v3-doodle);
+  transition: opacity var(--motion-duration-medium) var(--ease-spring);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Fixed to the window and centred on it, like the content column. At the
+   board's width and above it is drawn 1:1; below, it shrinks with the
+   window. */
+.window {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: min(calc(var(--board-w) * 3), 300vw);
+  height: min(calc(var(--board-w) * 1.875), 187.5vw);
+  translate: -50% 0;
+}
+
+/* Over the whole page (its parent must be positioned), scrolling with it. */
+.page {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Moves the board to the middle of a page-wide field: with the view box as
+   the reference, 50% is half the field's width. */
+.centre {
+  transform: translateX(50%);
+  transform-box: view-box;
+}
