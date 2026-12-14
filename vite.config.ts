@@ -15,7 +15,6 @@ const notes = fs.existsSync("./source/content/notes")
 
 const pages = [
   "/",
-  "/playground",
   "/playground/curved-css-solid",
   "/playground/ripple-effect",
   "/playground/three-dimensional-marquee",
@@ -26,9 +25,6 @@ const pages = [
   "/playground/glasses",
   "/playground/movie-canvas",
   "/playground/postcards",
-  "/random-notes",
-  "/works",
-  "/bookmarks",
   "/font",
   ...notes,
 ];

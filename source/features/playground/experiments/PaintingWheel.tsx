@@ -36,7 +36,7 @@ PaintingWheel.metadata = () => ({
   twitterTitle: "Painting Wheel | Playground",
   twitterDescription:
     "A specialized painting carousel that rotates like a wheel.",
-  twitterImage: `${SITE_URL}/og/playground.png`,
+  twitterImage: `${SITE_URL}/og/painting-wheel.png`,
   viewport: "width=device-width, initial-scale=1.0",
 });
 

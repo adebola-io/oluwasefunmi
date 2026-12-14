@@ -26,9 +26,11 @@ export function WrittenTitle(props: WrittenTitleProps) {
         element.textContent = text;
         return;
       }
-      const small = window.matchMedia("(max-width: 40rem)").matches;
+      const style = getComputedStyle(element);
+      const fontSize = parseFloat(style.fontSize);
       pen = writer.write(element, text, {
-        fontSize: small ? 48 : 60,
+        fontSize,
+        lineHeight: parseFloat(style.lineHeight) / fontSize,
         color: penColor(),
         speed: 7,
         maxWidth: 0,

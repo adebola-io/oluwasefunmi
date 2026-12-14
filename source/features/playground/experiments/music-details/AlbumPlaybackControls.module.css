@@ -129,11 +129,15 @@
 
 @media (max-width: 48rem) {
   .controls {
+    /* Across the whole bottom edge, so the track list never shows below or
+       beside it; the padding keeps it in line with the player above. */
     position: fixed;
-    right: 72px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    left: 12px;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 210;
+    padding-inline: 18px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 5px 10px;

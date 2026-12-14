@@ -6,4 +6,16 @@ main = "./router.server.ts"
 directory = "./dist/client"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/__api", "/__api/*"]
+# The API, and the old list pages (redirected to their home tabs).
+run_worker_first = [
+  "/__api",
+  "/__api/*",
+  "/playground",
+  "/playground/",
+  "/works",
+  "/works/",
+  "/random-notes",
+  "/random-notes/",
+  "/bookmarks",
+  "/bookmarks/",
+]

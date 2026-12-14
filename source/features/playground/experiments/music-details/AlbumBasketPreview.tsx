@@ -43,7 +43,7 @@ export function AlbumBasketPreview(props: AlbumBasketPreviewProps) {
           ))}
         </Basket>
       </div>
-      <h2 class="mt-[25%]! text-2xl md:text-3xl">{title}</h2>
+      <h2 class="mt-[25%]! text-lg leading-tight md:text-3xl">{title}</h2>
       <h3
         class="text-sm"
         style={{ color: "color-mix(in srgb, var(--color), white)" }}

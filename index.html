@@ -3,11 +3,89 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08090A" />
+    <meta name="theme-color" content="#070708" />
     <title>oluwasefunmi</title>
     <link rel="stylesheet" href="/source/styles/tailwind.css" />
     <link rel="stylesheet" href="/source/styles/base.css" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/font/Busayomi-Regular.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/font/Poppins-Regular.woff2"
+      crossorigin
+    />
+    <style>
+      /* While the page boots (see the script below), nothing transitions. */
+      html[data-booting] *,
+      html[data-booting] *::before,
+      html[data-booting] *::after {
+        transition: none !important;
+      }
+    </style>
+    <script>
+      // Safari works out styles for layout before all the stylesheets below
+      // have arrived. Anything with a transition would then animate from its
+      // unstyled look to its real one once they land (the doodles from full
+      // white down to faint, pictures from shown to hidden). So transitions
+      // stay off until every stylesheet has loaded, and the app waits for
+      // the same moment before it measures or hydrates.
+      document.documentElement.setAttribute("data-booting", "");
+      window.__booted = new Promise((resolve) => {
+        const finish = () => {
+          const root = document.documentElement;
+          if (!root.hasAttribute("data-booting")) return;
+          void root.offsetHeight; // settle styles with the real sheets first
+          root.removeAttribute("data-booting");
+          resolve();
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+          const pending = [
+            ...document.querySelectorAll('link[rel="stylesheet"]'),
+          ].filter((link) => !link.sheet);
+          let left = pending.length;
+          if (!left) return finish();
+          const done = () => --left === 0 && finish();
+          for (const link of pending) {
+            link.addEventListener("load", done, { once: true });
+            link.addEventListener("error", done, { once: true });
+          }
+          // A sheet that failed before we looked never fires again.
+          setTimeout(finish, 4000);
+        });
+      });
+
+      // Card pictures (see source/features/home/RevealImage.tsx) condense in
+      // as soon as each one has loaded and decoded, without waiting for the
+      // app's JavaScript; on a slow connection that arrives much later.
+      window.__revealed = new Set();
+      document.addEventListener(
+        "load",
+        (event) => {
+          const image = event.target;
+          if (!(image instanceof HTMLImageElement)) return;
+          if (!image.hasAttribute("data-reveal")) return;
+          Promise.all([image.decode().catch(() => {}), window.__booted]).then(
+            () => {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  image.dataset.ready = "true";
+                  window.__revealed.add(image.getAttribute("src"));
+                });
+              });
+            }
+          );
+        },
+        true
+      );
+    </script>
   </head>
   <body>
     <div id="app"></div>

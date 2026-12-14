@@ -4,8 +4,10 @@ import { useRouter, useCurrentRoute } from "retend/router";
 export function ScrollRestoration() {
   const router = useRouter();
   const currentRoute = useCurrentRoute();
+  // Keyed on the path without its query, so switching a home tab (which only
+  // changes ?tab=) keeps the scroll position.
   const basePath = Cell.derived(() => {
-    const segments = currentRoute.get().fullPath.split("/");
+    const segments = currentRoute.get().path.split("/");
     return `${segments[0]}/${segments[1]}/${segments[2]}`;
   });
   basePath.listen(() => {

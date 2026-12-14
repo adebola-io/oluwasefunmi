@@ -1,4 +1,5 @@
-import { useRouter, type RouteComponent } from "retend/router";
+import type { RouteComponent } from "retend/router";
+import { useBackNavigation } from "@/components/layout/useBackNavigation";
 import { PlaygroundLayout } from "@/features/playground/components/PlaygroundLayout";
 import { SITE_URL } from "@/shared/constants";
 import classes from "./MusicPlayer.module.css";
@@ -17,7 +18,7 @@ import { albumGroups } from "./music-details/albumGroups";
 import { ClientOnly } from "retend-server";
 
 const MusicPlayer: RouteComponent = () => {
-  const router = useRouter();
+  const leave = useBackNavigation("/");
   const selected = Cell.source<AlbumBasketProps | null>(null);
   const selectedAlbum = Cell.source<Album | null>(null);
   const back = Cell.source<(() => void | Promise<void>) | null>(null);
@@ -31,13 +32,13 @@ const MusicPlayer: RouteComponent = () => {
       ? "back to albums"
       : selected.get()
         ? "back to collections"
-        : "back to playground"
+        : leave.label.get()
   );
   const handleBack = () => {
     const backAction = back.get();
     if (selectedAlbum.get()) selectedAlbum.set(null);
     else if (backAction) void backAction();
-    else void router.navigate("/playground");
+    else void leave.goBack();
   };
 
   return (
@@ -48,9 +49,9 @@ const MusicPlayer: RouteComponent = () => {
           backLabel={backLabel}
           onBack={handleBack}
         >
-          <div class="h-screen w-full max-w-340 px-10 grid place-items-center m-auto">
+          <div class="h-screen w-full max-w-340 px-4 md:px-10 grid place-items-center m-auto">
             <AlbumSelectionScope.Provider value={value}>
-              <div class="size-full animate-fade-in grid place-items-center pt-50 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div class="size-full animate-fade-in grid grid-cols-2 place-items-center pt-16 md:pt-50 lg:grid-cols-3 xl:grid-cols-4">
                 {For(albumGroups, (group) => (
                   <AlbumBasket {...group} />
                 ))}

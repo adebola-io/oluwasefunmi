@@ -26,13 +26,15 @@ export function AlbumGridOverlay(props: AlbumGridOverlayProps) {
       <div
         class={[
           pageClasses.scrollArea,
-          "fixed inset-0 flex gap-5 pt-40 px-10 justify-center",
+          "fixed inset-0 flex gap-5 pt-24 px-5 md:pt-40 md:px-10 justify-center",
         ]}
       >
         <div
           class={[
             classes.coverGrid,
-            "max-w-300 gap-5 flex flex-row-reverse flex-wrap justify-center [--album-cover-size:calc(var(--size)*2)]",
+            // Phones get three covers across the screen rather than two
+            // small ones in the middle.
+            "max-w-300 gap-3 md:gap-5 flex flex-row-reverse flex-wrap justify-center [--album-cover-size:calc(var(--size)*2)] max-md:[--album-cover-size:calc((100vw-64px)/3)]",
           ]}
         >
           {For(albums, (album, index) => (

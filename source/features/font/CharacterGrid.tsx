@@ -83,13 +83,13 @@ export function CharacterGrid() {
       const versions = [name, `${name}.alt1`, `${name}.alt2`].filter((v) => {
         return writer.data.glyph(v);
       });
-      const small = window.matchMedia("(max-width: 40rem)").matches;
+      const fontSize = parseFloat(getComputedStyle(stage).fontSize);
       pens = versions.map((version) => {
         const cell = document.createElement("div");
         cell.className = classes.stageCell;
         stage.append(cell);
         return writer.write(cell, [version], {
-          fontSize: small ? 96 : 130,
+          fontSize,
           color: penColor(),
           speed: 3,
           maxWidth: 0,
@@ -115,19 +115,21 @@ export function CharacterGrid() {
   return (
     <section aria-label="Characters" class={classes.section}>
       <div ref={stageRef} aria-hidden="true" class={classes.stage} />
-      {For(characterGroups, (group) => (
-        <div role="group" aria-label={group.label} class={classes.group}>
-          <div class={classes.tiles}>
-            {For(group.chars, (char) => (
-              <CharacterTile
-                char={char}
-                selected={selected}
-                onSelect={select}
-              />
-            ))}
+      <div class={classes.groups}>
+        {For(characterGroups, (group) => (
+          <div role="group" aria-label={group.label} class={classes.group}>
+            <div class={classes.tiles}>
+              {For(group.chars, (char) => (
+                <CharacterTile
+                  char={char}
+                  selected={selected}
+                  onSelect={select}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }
