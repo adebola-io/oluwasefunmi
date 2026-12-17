@@ -56,16 +56,18 @@ export interface BusayomiData {
   glyph(name: string): BusayomiGlyphInfo | null;
 }
 
+export interface BusayomiShapeOptions {
+  ligatures?: boolean;
+  variations?: boolean;
+}
+
 export interface BusayomiWriterApi {
   write(
     target: string | Element,
     text: string | string[],
     options?: BusayomiWriterOptions
   ): BusayomiPen;
-  shape(
-    text: string,
-    options?: { ligatures?: boolean; variations?: boolean }
-  ): (string | null)[];
+  shape(text: string, options?: BusayomiShapeOptions): (string | null)[];
   data: BusayomiData;
   version: string;
 }

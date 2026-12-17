@@ -55,7 +55,7 @@ export function CardImage(props: CardImageProps) {
 
   if (image.kind === "wordmark") {
     return (
-      <span class={classes.wordmark} aria-hidden="true">
+      <span aria-hidden="true" class={classes.wordmark}>
         {image.alt}
       </span>
     );
@@ -64,7 +64,7 @@ export function CardImage(props: CardImageProps) {
   // No picture for this post yet: the design's dashed frame with a
   // picture icon.
   return (
-    <span class={classes.noteEmpty} aria-hidden="true">
+    <span aria-hidden="true" class={classes.noteEmpty}>
       <svg
         width="28"
         height="28"
@@ -92,7 +92,7 @@ export function CardLabel(props: CardLabelProps) {
   }
 
   const subtitle = card.date ? (
-    <time class={classes.cardSubtitle} dateTime={card.date}>
+    <time dateTime={card.date} class={classes.cardSubtitle}>
       {card.subtitle}
     </time>
   ) : (

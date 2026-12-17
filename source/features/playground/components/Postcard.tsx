@@ -3,37 +3,46 @@ import type { Postcard as PostcardType } from "../data/postcards";
 import classes from "./Postcard.module.css";
 import type { JSX } from "retend/jsx-runtime";
 
-interface Transform {
+export interface Transform {
   tx: number;
   ty: number;
   rotate: number;
 }
 
+/** Where the cards sit on the page, and how big they are. */
+export interface Placement {
+  width: number;
+  height: number;
+  transforms: Transform[];
+}
+
 interface PostcardProps extends PostcardType {
-  index?: Cell<number>;
-  initialTransform?: Transform;
-  height: string;
+  index: Cell<number>;
+  placement: Cell<Placement>;
   selected?: Cell<PostcardType | null>;
   onSelect?: (item: PostcardType) => void;
 }
 
 export function Postcard(props: PostcardProps) {
-  const { initialTransform, height, index, selected, onSelect, ...postcard } =
-    props;
+  const { placement, index, selected, onSelect, ...postcard } = props;
 
   const isSelected = Cell.derived(() => {
     return selected?.get()?.name === postcard.name;
   });
 
-  // Motion lives in Postcard.module.css (.postcard / [data-selected]); only the
-  // per-postcard resting position and rotation are set here.
+  // Only the resting position, rotation and size are set here; the motion lives
+  // in Postcard.module.css.
   const style = Cell.derived((): JSX.StyleValue => {
+    const layout = placement.get();
+    const resting = layout.transforms[index.get()];
+
     return {
-      "--height": height,
-      "--index": index?.get() ?? 0,
-      "--tx": `${initialTransform?.tx ?? 0}px`,
-      "--ty": `${initialTransform?.ty ?? 0}px`,
-      "--rotate": `${initialTransform?.rotate ?? 0}deg`,
+      "--width": `${layout.width}px`,
+      "--height": `${layout.height}px`,
+      "--index": index.get(),
+      "--tx": `${resting?.tx ?? 0}px`,
+      "--ty": `${resting?.ty ?? 0}px`,
+      "--rotate": `${resting?.rotate ?? 0}deg`,
     };
   });
 

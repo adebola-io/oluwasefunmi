@@ -67,6 +67,10 @@ const HomePage: RouteComponent<PageMeta<HomeMisc>> = (props) => {
     void selectTab(tab);
   };
 
+  const toggleExpressive = () => {
+    expressive.set(!expressive.get());
+  };
+
   return (
     <div class={[classes.page, { [classes.pagePlain]: plain }]}>
       <HomeDoodles />
@@ -75,12 +79,15 @@ const HomePage: RouteComponent<PageMeta<HomeMisc>> = (props) => {
       <div class={classes.layout}>
         <Socials />
         <div class={classes.heroColumn}>
-          <HomeHero expressive={expressive} />
+          <HomeHero
+            expressive={expressive}
+            onToggleExpressive={toggleExpressive}
+          />
         </div>
 
-        <section class={classes.sections} aria-label="Sections">
+        <section aria-label="Sections" class={classes.sections}>
           <HomeTabs activeTab={activeTab} onSelect={handleSelect} />
-          <TabPanels activeTab={activeTab} notes={notes} ref={panelsRef} />
+          <TabPanels ref={panelsRef} activeTab={activeTab} notes={notes} />
         </section>
       </div>
     </div>

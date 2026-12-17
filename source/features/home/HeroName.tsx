@@ -1,4 +1,4 @@
-import { Cell, onConnected, type SourceCell } from "retend";
+import { Cell, onConnected } from "retend";
 import type { BusayomiPen } from "@/vendor/busayomi-writer.js";
 import { loadWriter, penColor } from "@/features/font/loadWriter";
 import classes from "./HomePage.module.css";
@@ -54,35 +54,36 @@ function PenMarks(props: PenMarksProps) {
   return (
     <svg
       ref={svgRef}
-      class={[
-        classes.pen,
-        { [classes.penDrawn]: drawn, [classes.penSettled]: settled },
-      ]}
       viewBox="0 0 352 116"
       fill="none"
       stroke-width="5.4"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
+      class={[
+        classes.pen,
+        { [classes.penDrawn]: drawn, [classes.penSettled]: settled },
+      ]}
     >
       <path
-        class={classes.penUnderline}
         pathLength={1}
         d="M1 93 C 75 88, 169 84, 248 85 C 200 87, 138 91, 94 98 C 117 98, 138 99, 141 102 C 142 104, 140 105, 138 106"
+        class={classes.penUnderline}
       />
-      <path class={classes.penSpark} pathLength={1} d="M261 34 L266 21" />
-      <path class={classes.penSpark} pathLength={1} d="M272 38 L284 27" />
-      <path class={classes.penSpark} pathLength={1} d="M276 52 L289 49" />
+      <path pathLength={1} d="M261 34 L266 21" class={classes.penSpark} />
+      <path pathLength={1} d="M272 38 L284 27" class={classes.penSpark} />
+      <path pathLength={1} d="M276 52 L289 49" class={classes.penSpark} />
     </svg>
   );
 }
 
 interface HeroNameProps {
-  state: SourceCell<NameState>;
+  state: Cell<NameState>;
+  onNameState: (next: NameState) => void;
 }
 
 export function HeroName(props: HeroNameProps) {
-  const { state } = props;
+  const { state, onNameState } = props;
   const inkRef = Cell.source<HTMLElement | null>(null);
   const writing = Cell.derived(() => state.get() === "writing");
   const written = Cell.derived(() => state.get() === "written");
@@ -97,7 +98,7 @@ export function HeroName(props: HeroNameProps) {
     ).matches;
 
     if (hasWritten || reduceMotion) {
-      state.set("static");
+      onNameState("static");
       return;
     }
 
@@ -110,7 +111,7 @@ export function HeroName(props: HeroNameProps) {
       ]);
       if (cancelled) return;
       if (!writer) {
-        state.set("static");
+        onNameState("static");
         return;
       }
 
@@ -132,11 +133,11 @@ export function HeroName(props: HeroNameProps) {
         delay: 150,
       });
       sizeInEms(pen.element, fontSize);
-      state.set("writing");
+      onNameState("writing");
       await pen.finished;
       if (cancelled) return;
       hasWritten = true;
-      state.set("written");
+      onNameState("written");
     };
 
     void write();
@@ -161,7 +162,7 @@ export function HeroName(props: HeroNameProps) {
         <br />
         {NAME_LINES[1]}
       </h1>
-      <div ref={inkRef} class={classes.nameInk} aria-hidden="true" />
+      <div ref={inkRef} aria-hidden="true" class={classes.nameInk} />
       <PenMarks state={state} />
     </div>
   );

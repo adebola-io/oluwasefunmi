@@ -1,20 +1,18 @@
-import { Cell, type SourceCell } from "retend";
+import { Cell } from "retend";
 import classes from "./HomePage.module.css";
 
 interface ExpressiveSwitchProps {
-  expressive: SourceCell<boolean>;
+  expressive: Cell<boolean>;
+  onToggle: () => void;
 }
 
 /** The little switch in the intro: it turns the page's decoration on and off. */
 export function ExpressiveSwitch(props: ExpressiveSwitchProps) {
-  const { expressive } = props;
+  const { expressive, onToggle } = props;
   const checked = Cell.derived(() => String(expressive.get()));
   const label = Cell.derived(() =>
     expressive.get() ? "Turn decoration off" : "Turn decoration on"
   );
-  const toggle = () => {
-    expressive.set(!expressive.get());
-  };
 
   return (
     <button
@@ -24,7 +22,7 @@ export function ExpressiveSwitch(props: ExpressiveSwitchProps) {
       aria-label="Expressive"
       title={label}
       class={classes.chipToggle}
-      onClick={toggle}
+      onClick={onToggle}
     >
       <span class={classes.chipToggleKnob} />
     </button>

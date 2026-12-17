@@ -1,6 +1,6 @@
 import { Box } from "@/features/playground/experiments/Box";
 import classes from "./Keyboard.module.css";
-import { useWindowSize } from "retend-utils/hooks";
+import { useWindowEventListener, useWindowSize } from "retend-utils/hooks";
 import { Cell, For, If, onSetup, type SourceCell } from "retend";
 
 import { playClick } from "./KeyboardSounds";
@@ -318,29 +318,22 @@ const Key = (props: KeyProps) => {
 };
 
 const useKeyboardEvents = (pressedKeys: SourceCell<Set<string>>) => {
-  onSetup(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      playClick();
-      const next = new Set(pressedKeys.get());
-      next.add(e.key.toLowerCase());
-      pressedKeys.set(next);
-    };
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.repeat) return;
+    playClick();
+    const next = new Set(pressedKeys.get());
+    next.add(e.key.toLowerCase());
+    pressedKeys.set(next);
+  };
 
-    const handleKeyUp = (e: KeyboardEvent) => {
-      const next = new Set(pressedKeys.get());
-      next.delete(e.key.toLowerCase());
-      pressedKeys.set(next);
-    };
+  const handleKeyUp = (e: KeyboardEvent) => {
+    const next = new Set(pressedKeys.get());
+    next.delete(e.key.toLowerCase());
+    pressedKeys.set(next);
+  };
 
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("keyup", handleKeyUp);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
-    };
-  });
+  useWindowEventListener("keydown", handleKeyDown);
+  useWindowEventListener("keyup", handleKeyUp);
 };
 
 interface KeyboardProps {

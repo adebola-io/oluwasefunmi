@@ -71,9 +71,9 @@ export function HomeTabs(props: HomeTabsProps) {
   return (
     <div class={classes.tabBar}>
       <div
-        class={classes.tabRow}
         role="tablist"
         aria-label="Home sections"
+        class={classes.tabRow}
         onKeyDown={handleKeyDown}
       >
         {For(HOME_TABS, (tab) => (

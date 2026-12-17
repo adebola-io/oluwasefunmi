@@ -1,4 +1,5 @@
 import { Cell, If, onSetup } from "retend";
+import { useWindowEventListener } from "retend-utils/hooks";
 import type { JSX } from "retend/jsx-runtime";
 
 interface WPMCounterProps {
@@ -38,51 +39,53 @@ export const WPMCounter = (props: WPMCounterProps) => {
   const lastTypeTime = Cell.source<number>(Date.now());
   const isActive = Cell.source(false);
 
-  onSetup(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!show.get()) return;
-      // Ignore modifier keys only
-      if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) {
-        return;
-      }
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (!show.get()) return;
+    // Ignore modifier keys only
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) {
+      return;
+    }
 
-      const now = Date.now();
+    const now = Date.now();
+    Cell.batch(() => {
+      lastTypeTime.set(now);
+      isActive.set(true);
+    });
+
+    if (!startTime.get()) {
       Cell.batch(() => {
-        lastTypeTime.set(now);
-        isActive.set(true);
+        startTime.set(now);
+        charCount.set(1);
       });
-
-      if (!startTime.get()) {
+    } else {
+      // Reset if idle for more than 5 seconds
+      if (now - lastTypeTime.get() > 5000) {
         Cell.batch(() => {
           startTime.set(now);
           charCount.set(1);
         });
       } else {
-        // Reset if idle for more than 5 seconds
-        if (now - lastTypeTime.get() > 5000) {
-          Cell.batch(() => {
-            startTime.set(now);
-            charCount.set(1);
-          });
-        } else {
-          charCount.set(charCount.get() + 1);
+        charCount.set(charCount.get() + 1);
+      }
+    }
+
+    // Calculate WPM: (chars / 5) / (minutes)
+    const start = startTime.get();
+    if (start) {
+      const durationMinutes = (now - start) / 60000;
+      if (durationMinutes > 0) {
+        const currentWpm = Math.round(charCount.get() / 5 / durationMinutes);
+        if (currentWpm > 0 && currentWpm < 300) {
+          // Sanity check
+          wpm.set(currentWpm);
         }
       }
+    }
+  };
 
-      // Calculate WPM: (chars / 5) / (minutes)
-      const start = startTime.get();
-      if (start) {
-        const durationMinutes = (now - start) / 60000;
-        if (durationMinutes > 0) {
-          const currentWpm = Math.round(charCount.get() / 5 / durationMinutes);
-          if (currentWpm > 0 && currentWpm < 300) {
-            // Sanity check
-            wpm.set(currentWpm);
-          }
-        }
-      }
-    };
+  useWindowEventListener("keydown", handleKeyDown);
 
+  onSetup(() => {
     const interval = setInterval(() => {
       if (!show.get()) return;
       const now = Date.now();
@@ -97,9 +100,7 @@ export const WPMCounter = (props: WPMCounterProps) => {
       }
     }, 1000);
 
-    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
       clearInterval(interval);
     };
   });

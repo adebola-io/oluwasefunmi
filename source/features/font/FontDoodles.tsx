@@ -53,19 +53,19 @@ export function FontDoodles() {
     <>
       <PageDoodleField
         id="font-doodles-wide"
-        class={classes.doodlesWide}
         board={DESKTOP_BOARD}
         boardWidth={1280}
         boardHeight={1188}
         tile={WIDE_TILE}
+        class={classes.doodlesWide}
       />
       <PageDoodleField
         id="font-doodles-narrow"
-        class={classes.doodlesNarrow}
         board={MOBILE_BOARD}
         boardWidth={390}
         boardHeight={1882}
         tile={NARROW_TILE}
+        class={classes.doodlesNarrow}
       />
     </>
   );

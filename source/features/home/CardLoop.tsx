@@ -76,21 +76,21 @@ export function CardLoop(props: CardLoopProps) {
 
   return (
     <span
+      aria-hidden="true"
       class={classes.loop}
       style={{ "background-image": image.placeholder }}
-      aria-hidden="true"
     >
       <RevealImage src={image.poster} alt="" class={classes.loopLayer} />
       <video
         ref={videoRef}
+        loop
+        muted
+        preload="none"
         class={[
           classes.loopLayer,
           classes.loopVideo,
           { [classes.loopVideoPlaying]: playing },
         ]}
-        loop
-        muted
-        preload="none"
       />
     </span>
   );

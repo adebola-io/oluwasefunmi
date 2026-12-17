@@ -40,11 +40,11 @@ export function HomeCard(props: HomeCardProps) {
   if (card.external) {
     return (
       <a
-        class={classes.tile}
         href={card.href}
         target="_blank"
         rel="noopener noreferrer"
         title={card.title}
+        class={classes.tile}
       >
         <CardShot card={card} />
       </a>
@@ -52,7 +52,7 @@ export function HomeCard(props: HomeCardProps) {
   }
 
   return (
-    <Link class={classes.tile} href={card.href} title={card.title}>
+    <Link href={card.href} title={card.title} class={classes.tile}>
       <CardShot card={card} />
     </Link>
   );

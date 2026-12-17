@@ -19,8 +19,8 @@ function BackLink() {
   return (
     <a
       href={back.href}
-      class={classes.back}
       title={back.label}
+      class={classes.back}
       onClick={back.handleClick}
     >
       &larr; {back.label}

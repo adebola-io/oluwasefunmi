@@ -3,7 +3,7 @@ import { PlaygroundLayout } from "@/features/playground/components/PlaygroundLay
 import { Cell, For } from "retend";
 import { useWindowSize } from "retend-utils/hooks";
 import { postcards } from "../data/postcards";
-import { Postcard } from "../components/Postcard";
+import { Postcard, type Placement } from "../components/Postcard";
 import { ClientOnly } from "retend-server";
 
 interface Point {
@@ -143,17 +143,26 @@ function generateTransforms(
   });
 }
 
-function createPostcardTransforms(width: number, height: number) {
-  // Postcards are landscape (4:3), so the long side is the width. Sized the
-  // same way as before, just with the long side horizontal.
-  const postcardWidth = Math.max(
+// A card takes the window's proportions, but only within the two shapes a
+// postcard comes in. Past 4:3 or 3:4 it holds that shape, so a wide monitor or
+// a tall phone gets proper cards instead of slivers — and those two shapes are
+// the ones the stamp outline is drawn for, so the perforations never stretch.
+const WIDEST_CARD = 4 / 3;
+const TALLEST_CARD = 3 / 4;
+
+function createArrangement(width: number, height: number): Placement {
+  const ratio = Math.min(Math.max(width / height, TALLEST_CARD), WIDEST_CARD);
+  // The long side is sized the way it always was; the ratio only decides how
+  // the other side comes off it.
+  const longSide = Math.max(
     Math.min(
       Math.sqrt((width * height * 0.5) / (postcards.length * 0.8)),
       Math.min(height * 0.25, width * 0.28)
     ),
     Math.min(width, height) * 0.16
   );
-  const postcardHeight = postcardWidth * 0.75;
+  const postcardWidth = ratio >= 1 ? longSide : longSide * ratio;
+  const postcardHeight = ratio >= 1 ? longSide / ratio : longSide;
   let minDistance = Math.hypot(postcardWidth, postcardHeight);
   let transforms = generateTransforms(
     postcards.length,
@@ -176,17 +185,39 @@ function createPostcardTransforms(width: number, height: number) {
     );
   }
 
-  return {
-    postcardHeight,
-    transforms,
-  };
+  return { width: postcardWidth, height: postcardHeight, transforms };
+}
+
+interface WindowSize {
+  windowWidth: number;
+  windowHeight: number;
+}
+
+let previous: WindowSize | null = null;
+let arrangement: Placement | null = null;
+
+// Re-scattering on every pixel of a window drag would be chaos, so the cards
+// keep their arrangement until the window has changed shape by a fair amount —
+// which is what a rotation or a new window does.
+function getArrangement(width: number, height: number) {
+  const keeps =
+    previous !== null &&
+    arrangement !== null &&
+    Math.abs(previous.windowWidth - width) < width * 0.1 &&
+    Math.abs(previous.windowHeight - height) < height * 0.1;
+
+  if (!keeps) {
+    previous = { windowWidth: width, windowHeight: height };
+    arrangement = createArrangement(width, height);
+  }
+  return arrangement!;
 }
 
 const Postcards: RouteComponent = () => {
   const { width, height } = useWindowSize();
-  const w = width.get() || 1200;
-  const h = height.get() || 800;
-  const layout = createPostcardTransforms(w, h);
+  const layout = Cell.derived(() =>
+    getArrangement(width.get() || 1200, height.get() || 800)
+  );
   const query = useRouteQuery();
   const selectedPostcardName = query.get("Selected");
   const selected = Cell.derived(() => {
@@ -220,8 +251,7 @@ const Postcards: RouteComponent = () => {
               <Postcard
                 index={index}
                 {...postcard}
-                initialTransform={layout.transforms[index.peek()]}
-                height={`${layout.postcardHeight}px`}
+                placement={layout}
                 selected={selected}
                 onSelect={handleSelect}
               />

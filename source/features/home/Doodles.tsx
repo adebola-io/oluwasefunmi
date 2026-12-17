@@ -58,19 +58,19 @@ export function HomeDoodles() {
     <div class={classes.doodles}>
       <WindowDoodleField
         id="home-doodles-wide"
-        class={classes.doodlesWide}
         board={DESKTOP_BOARD}
         boardWidth={1280}
         boardHeight={832}
         tile={WIDE_TILE}
+        class={classes.doodlesWide}
       />
       <PageDoodleField
         id="home-doodles-narrow"
-        class={classes.doodlesTall}
         board={MOBILE_BOARD}
         boardWidth={390}
         boardHeight={1109}
         tile={NARROW_TILE}
+        class={classes.doodlesTall}
       />
     </div>
   );
