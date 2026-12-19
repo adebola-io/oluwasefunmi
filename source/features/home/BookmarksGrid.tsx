@@ -10,7 +10,7 @@ const LOOKAHEAD = 800;
 
 function Placeholder() {
   return (
-    <li class={classes.gridItem} aria-hidden="true">
+    <li aria-hidden="true" class={classes.gridItem}>
       <span class={[classes.shot, classes.shotLoading]} />
     </li>
   );
@@ -82,7 +82,7 @@ export function BookmarksGrid() {
         </p>
       ))}
       {If(hasMore, () => (
-        <span ref={sentinelRef} class={classes.sentinel} aria-hidden="true" />
+        <span ref={sentinelRef} aria-hidden="true" class={classes.sentinel} />
       ))}
     </div>
   );

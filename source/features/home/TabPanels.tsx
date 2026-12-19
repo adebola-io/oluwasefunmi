@@ -1,4 +1,4 @@
-import { Cell, For, type SourceCell } from "retend";
+import { Cell, For } from "retend";
 import type { JSX } from "retend/jsx-runtime";
 import { BookmarksGrid } from "./BookmarksGrid";
 import type { HomeCard, HomeTab, TabId } from "./data";
@@ -15,7 +15,7 @@ interface TabPanelProps {
 interface TabPanelsProps {
   activeTab: Cell<TabId>;
   notes: Cell<HomeCard[]>;
-  ref?: SourceCell<HTMLElement | null>;
+  ref?: Cell<HTMLElement | null>;
 }
 
 function TabPanel(props: TabPanelProps) {

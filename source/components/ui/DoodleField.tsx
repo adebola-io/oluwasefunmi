@@ -36,13 +36,13 @@ export function WindowDoodleField(props: DoodleFieldProps) {
 
   return (
     <svg
-      class={[classes.field, classes.window, className]}
-      style={{ "--board-w": `${boardWidth}px` }}
       aria-hidden="true"
       viewBox={`0 0 ${width} ${height}`}
       fill="none"
       stroke-linecap="round"
       stroke-linejoin="round"
+      class={[classes.field, classes.window, className]}
+      style={{ "--board-w": `${boardWidth}px` }}
     >
       <defs>
         <DoodleTilePattern id={patternId} tile={tile} />
@@ -82,11 +82,11 @@ export function PageDoodleField(props: DoodleFieldProps) {
 
   return (
     <svg
-      class={[classes.field, classes.page, className]}
       aria-hidden="true"
       fill="none"
       stroke-linecap="round"
       stroke-linejoin="round"
+      class={[classes.field, classes.page, className]}
     >
       <defs>
         <DoodleTilePattern id={patternId} tile={tile} />

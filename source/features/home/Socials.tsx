@@ -32,24 +32,24 @@ export function Socials() {
   ];
 
   return (
-    <nav class={classes.socials} aria-label="Elsewhere">
+    <nav aria-label="Elsewhere" class={classes.socials}>
       <Link
-        class={classes.logo}
         href="/font"
         aria-label="Busayomi"
         title="Busayomi"
+        class={classes.logo}
       >
         <BusayomiIcon width="18" height="18" />
       </Link>
-      <span class={classes.socialDivider} aria-hidden="true" />
+      <span aria-hidden="true" class={classes.socialDivider} />
       {For(socials, (social) => (
         <a
-          class={classes.logo}
           href={social.href}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={social.label}
           title={social.label}
+          class={classes.logo}
         >
           {social.icon}
         </a>

@@ -6,7 +6,12 @@ import type { HomeCard } from "./data";
 // Pages already fetched, kept for the visit, so going to an experiment and
 // back does not start the list over (and the scroll position still has
 // something to land on).
-const loaded: { items: HomeCard[]; nextPage: number | null } = {
+interface LoadedPages {
+  items: HomeCard[];
+  nextPage: number | null;
+}
+
+const loaded: LoadedPages = {
   items: [],
   nextPage: 1,
 };

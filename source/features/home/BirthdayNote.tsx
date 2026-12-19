@@ -70,7 +70,7 @@ export function BirthdayNote(props: BirthdayNoteProps) {
 
   return (
     <>
-      <span ref={ref} class={classes.birthdayNote} aria-hidden="true" />
+      <span ref={ref} aria-hidden="true" class={classes.birthdayNote} />
       {If(active, () => (
         <span class={classes.visuallyHidden}>{BIRTHDAY_NOTE}</span>
       ))}

@@ -1,4 +1,4 @@
-import { Cell, onConnected, type SourceCell } from "retend";
+import { Cell, onConnected } from "retend";
 import type { BusayomiPen } from "@/vendor/busayomi-writer.js";
 import { ReplayIcon } from "@/components/icons/replay";
 import { PANGRAM } from "./fontData";
@@ -6,8 +6,8 @@ import { loadWriter, penColor } from "./loadWriter";
 import classes from "./FontPage.module.css";
 
 interface TryItFormProps {
-  text: SourceCell<string>;
-  outputRef: SourceCell<HTMLElement | null>;
+  text: Cell<string>;
+  outputRef: Cell<HTMLElement | null>;
   onInput: (event: Event) => void;
   onSubmit: () => void;
   onReplay: () => void;
