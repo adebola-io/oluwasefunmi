@@ -76,9 +76,16 @@ function loop(slug: string, alt: string): CardImage {
 }
 
 // Every experiment, each card a short screen recording of its main motion,
-// filmed at 2x and looped. The first
-// five are the design's order.
+// filmed at 2x and looped. The newest comes first.
 export const PLAYGROUND_CARDS: HomeCard[] = [
+  {
+    title: "window-seat",
+    href: "/playground/window-seat",
+    image: loop(
+      "window-seat",
+      "A toy train you step into, with a new world after each tunnel"
+    ),
+  },
   {
     title: "vinyl-player",
     href: "/playground/vinyl-player",

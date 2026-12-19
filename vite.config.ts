@@ -24,6 +24,7 @@ const pages = [
   "/playground/painting-wheel",
   "/playground/glasses",
   "/playground/movie-canvas",
+  "/playground/window-seat",
   "/font",
   ...notes,
 ];
