@@ -128,7 +128,7 @@ export function detectQualityTier(): QualityTier {
   if (isCoarse) {
     // Safari and Firefox never say how much memory there is, so an unknown
     // amount must not count as little: that would be every iPhone and iPad.
-    // Slow ones are caught by `keepPace`, which draws less sharply.
+    // Slow ones are caught by `Pace`, which draws less sharply.
     return typeof memory === "number" && cores <= 6 ? "low" : "medium";
   }
   if (cores <= 2) return "medium";

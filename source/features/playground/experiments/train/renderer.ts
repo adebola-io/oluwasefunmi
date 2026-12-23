@@ -25,7 +25,7 @@ import {
   mergeShadowBatch,
 } from "./geometry";
 import { NOISE_GLSL, SHADOW_GLSL } from "./glsl";
-import { uploadTexture } from "./gpuTexture";
+import { isUploading, uploadTexture } from "./gpuTexture";
 import { LandscapeRenderer } from "./landscape";
 import {
   copyMat4,
@@ -40,6 +40,7 @@ import {
   rotateZCosSinMat4,
   translateMat4,
 } from "./math3d";
+import { Pace } from "./pace";
 import { createProgram, type ProgramOptions } from "./program";
 import { type DeviceProfile, getDeviceProfile } from "./quality";
 import { type Jolt, railMotionInto, STILL } from "./railMotion";
@@ -802,12 +803,7 @@ export class TrainRenderer {
   /** Smoothed braking force, which leans you forward. */
   private pull = 0;
   private isDragging = false;
-  /** Share of the screen's own resolution drawn, and how frames are going. */
-  private sharpness = 1;
-  private paceTime = 0;
-  private paceFrames = 0;
-  private firstPace = 0;
-  private isPaceSettled = false;
+  private pace = new Pace(() => this.pixelRatio());
 
   // Cached scene uniforms to eliminate redundant gl.uniform* calls per frame.
   private lastUseTex = -1;
@@ -1341,13 +1337,16 @@ export class TrainRenderer {
     return rect;
   }
 
+  /** Pixels drawn to a CSS pixel at full sharpness. */
+  private pixelRatio() {
+    return Math.min(window.devicePixelRatio || 1, this.profile.dprCap);
+  }
+
   private resize() {
     const rect = this.updateCanvasRect();
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
-    const dpr =
-      Math.min(window.devicePixelRatio || 1, this.profile.dprCap) *
-      this.sharpness;
+    const dpr = this.pixelRatio() * this.pace.sharpness;
     this.viewW = w;
     this.viewH = h;
     const bw = Math.max(1, Math.round(w * dpr));
@@ -1645,7 +1644,7 @@ export class TrainRenderer {
     const tick = (now: number) => {
       if (this.destroyed) return;
       this.rafId = requestAnimationFrame(tick);
-      this.frame(now);
+      if (this.pace.shouldDraw((now - this.lastNow) / 1000)) this.frame(now);
     };
     this.rafId = requestAnimationFrame(tick);
   }
@@ -1657,37 +1656,9 @@ export class TrainRenderer {
     }
   }
 
-  /**
-   * On constrained devices that cannot keep 60fps, steps internal resolution
-   * down to protect responsiveness. If lowering resolution does not help
-   * (e.g. a 30fps battery saver), restores full sharpness.
-   */
-  private keepPace(seconds: number) {
-    if (this.profile.tier === "high" || this.isPaceSettled || seconds > 0.12) {
-      return;
-    }
-    this.paceTime += seconds;
-    this.paceFrames++;
-    if (this.paceFrames < 60) return;
-    const average = this.paceTime / this.paceFrames;
-    this.paceTime = 0;
-    this.paceFrames = 0;
-    if (average < 0.021) return;
-    if (this.sharpness === 1) {
-      this.firstPace = average;
-      this.sharpness = 0.82;
-    } else if (this.sharpness === 0.82) {
-      this.sharpness = 0.68;
-    } else {
-      this.isPaceSettled = true;
-      if (average < this.firstPace * 0.9) return;
-      this.sharpness = 1;
-    }
-    this.resize();
-  }
-
   private frame(now: number) {
-    this.keepPace((now - this.lastNow) / 1000);
+    const gap = (now - this.lastNow) / 1000;
+    if (this.pace.note(gap, isUploading())) this.resize();
     const dt = Math.min(0.1, Math.max(0, (now - this.lastNow) / 1000));
     this.lastNow = now;
     const before = smooth(0, 1, this.throttle);
@@ -2095,6 +2066,7 @@ export class TrainRenderer {
     // It fills ~60% of the depth buffer so landscape, sky, and distant geometry
     // behind the walls/seats are rejected by hardware Early-Z.
     const drawSeatedFirst = zoom > 0.3;
+    if (drawSeatedFirst) this.cabin.drawDepth(this.cars[seatSlot].mvp);
     if (drawSeatedFirst && this.cabin.begin(eye)) {
       const c = this.cars[seatSlot];
       mixLightInto(

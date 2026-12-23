@@ -790,7 +790,8 @@ export class LandscapeRenderer {
       repeats: boolean | "x",
       maxSize: readonly [number, number],
       format: "rgba" | "rgb565" | "rg8",
-      aniso = 1
+      aniso = 1,
+      hasAlpha = false
     ) =>
       loadTexture(gl, isWebGL2, profile.useSmallAssets ? small : full, {
         repeats,
@@ -800,12 +801,13 @@ export class LandscapeRenderer {
         maxHeight: maxSize[1],
         format,
         serialized,
+        hasAlpha,
       });
 
     const [model, ...pictures] = await Promise.all([
       fetchModel(land.model),
       picture(land.ground, "x", caps.ground, rgbFormat, maxAniso),
-      picture(land.trees, false, caps.trees, "rgba"),
+      picture(land.trees, false, caps.trees, "rgba", 1, true),
       picture(land.things, false, caps.things, rgbFormat),
       picture(land.detail, true, caps.detail, "rg8", maxAniso),
       picture(land.panorama, "x", caps.panorama, "rgba"),

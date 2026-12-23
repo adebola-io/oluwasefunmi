@@ -70,11 +70,19 @@ function wrapFragmentSource(fsSrc: string, options: ProgramOptions): string {
   );
 }
 
+/** Fills in depth only. Goes with the vertex shader of what it stands in for. */
+export const DEPTH_FS = `
+precision mediump float;
+void main() { gl_FragColor = vec4(0.0); }
+`;
+
 export function createProgram(
   gl: Gl,
   vsSrc: string,
   fsSrc: string,
-  options: ProgramOptions
+  options: ProgramOptions,
+  /** Inputs to give fixed places, so two programs can share a vertex array. */
+  attributes: readonly string[] = []
 ): WebGLProgram {
   const vs = compileShader(
     gl,
@@ -89,6 +97,7 @@ export function createProgram(
   const prog = gl.createProgram()!;
   gl.attachShader(prog, vs);
   gl.attachShader(prog, fs);
+  attributes.forEach((name, place) => gl.bindAttribLocation(prog, place, name));
   gl.linkProgram(prog);
   gl.deleteShader(vs);
   gl.deleteShader(fs);

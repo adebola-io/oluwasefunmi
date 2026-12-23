@@ -7,7 +7,7 @@ import skyLight from "@/features/playground/data/images/train/cabin-light-sky.we
 import { CLOSE_SHADOW_GLSL, NOISE_GLSL, SHADOW_GLSL } from "./glsl";
 import { loadTexture } from "./gpuTexture";
 import type { Mat4 } from "./math3d";
-import { createProgram, type ProgramOptions } from "./program";
+import { createProgram, DEPTH_FS, type ProgramOptions } from "./program";
 import { type DeviceProfile, fetchModel } from "./quality";
 import { TRAIN_SCALE, type TrackPoint } from "./track";
 
@@ -42,6 +42,7 @@ uniform mat4 uLightVP;
 uniform vec2 uModelPos;
 uniform vec2 uRotZ;
 uniform vec3 uScale;
+invariant gl_Position;
 varying vec3 vLocal;
 varying vec3 vLocalN;
 varying vec3 vNormal;
@@ -239,6 +240,7 @@ const UNIFORMS = [
   "uLamp",
 ] as const;
 type Uniform = (typeof UNIFORMS)[number];
+const ATTRIBUTES = ["aPos", "aMat", "aNormal", "aLight"] as const;
 
 /** A shadow map and the view it was drawn from. */
 export interface SunShadow {
@@ -289,6 +291,9 @@ function isOnScreen(mvp: Mat4, flipX: number, flipY: number) {
 
 export class Cabin {
   private program: WebGLProgram;
+  private depthProgram: WebGLProgram;
+  private depthMvp: WebGLUniformLocation | null;
+  private depthScale: WebGLUniformLocation | null;
   private at = {} as Record<Uniform, WebGLUniformLocation | null>;
   private attributes: number[];
   private corners: WebGLBuffer | null = null;
@@ -314,11 +319,26 @@ export class Cabin {
     profile: DeviceProfile
   ) {
     this.isWebGL2 = programOpts.isWebGL2;
-    this.program = createProgram(gl, CABIN_VS, CABIN_FS, programOpts);
+    this.program = createProgram(
+      gl,
+      CABIN_VS,
+      CABIN_FS,
+      programOpts,
+      ATTRIBUTES
+    );
+    this.depthProgram = createProgram(
+      gl,
+      CABIN_VS,
+      DEPTH_FS,
+      programOpts,
+      ATTRIBUTES
+    );
+    this.depthMvp = gl.getUniformLocation(this.depthProgram, "uMvp");
+    this.depthScale = gl.getUniformLocation(this.depthProgram, "uScale");
     for (const name of UNIFORMS) {
       this.at[name] = gl.getUniformLocation(this.program, name);
     }
-    this.attributes = ["aPos", "aMat", "aNormal", "aLight"].map((name) =>
+    this.attributes = ATTRIBUTES.map((name) =>
       gl.getAttribLocation(this.program, name)
     );
     this.ready = this.load(profile);
@@ -403,6 +423,37 @@ export class Cabin {
     this.lamps = lamps;
   }
 
+  /**
+   * Works out what is in front before `draw` paints any of it. Seats, tables
+   * and racks hide each other, and without this each was painted in full, up to
+   * six times over in the same spot.
+   */
+  drawDepth(mvp: Mat4) {
+    if (!this.count || !this.fullVao) return;
+    const gl = this.gl as WebGL2RenderingContext;
+    gl.useProgram(this.depthProgram);
+    gl.colorMask(false, false, false, false);
+    gl.bindVertexArray(this.fullVao);
+    gl.uniformMatrix4fv(this.depthMvp, false, mvp);
+    this.drawQuarters(mvp, this.depthScale, this.count);
+    gl.bindVertexArray(null);
+    gl.colorMask(true, true, true, true);
+  }
+
+  /** Leaves out the quarters behind the camera or off to the side. */
+  private drawQuarters(
+    mvp: Mat4,
+    scale: WebGLUniformLocation | null,
+    count: number
+  ) {
+    const { gl } = this;
+    for (const [flipX, flipY] of QUARTERS) {
+      if (!isOnScreen(mvp, flipX, flipY)) continue;
+      gl.uniform3f(scale, flipX * RANGE, flipY * RANGE, RANGE);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    }
+  }
+
   /** Sets up for `draw`. Call once, then `draw` for each coach. */
   begin(camera: Colour) {
     const { gl, at } = this;
@@ -472,15 +523,7 @@ export class Cabin {
       );
     }
 
-    // Near/seated coach: frustum-cull each quarter so off-screen quarters behind
-    // the camera are never submitted.
-    for (let q = 0; q < 4; q++) {
-      const flipX = QUARTERS[q][0];
-      const flipY = QUARTERS[q][1];
-      if (!isOnScreen(mvp, flipX, flipY)) continue;
-      gl.uniform3f(at.uScale, flipX * RANGE, flipY * RANGE, RANGE);
-      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-    }
+    this.drawQuarters(mvp, at.uScale, count);
   }
 
   /** Must follow the last `draw`, so later meshes start from a clean slate. */
@@ -547,6 +590,7 @@ export class Cabin {
       if (this.shadowVao) gl2.deleteVertexArray(this.shadowVao);
     }
     gl.deleteProgram(this.program);
+    gl.deleteProgram(this.depthProgram);
     for (const buffer of [this.corners, this.indexes, this.simple]) {
       gl.deleteBuffer(buffer);
     }

@@ -1,6 +1,8 @@
 // Pictures to the GPU: decoded and optionally downscaled off the main thread,
 // with compact GPU storage formats (RGB565 / RG8) and zero-spike streaming.
 
+import { openPicture, type UnpackedPicture } from "./unpackedPicture";
+
 type Gl = WebGLRenderingContext | WebGL2RenderingContext;
 
 export type TextureFormat = "rgba" | "rgb565" | "rg8";
@@ -17,6 +19,8 @@ export interface UploadTextureOptions {
   format?: TextureFormat;
   /** Decode & upload one texture at a time to cap peak CPU bitmap memory. */
   serialized?: boolean;
+  /** Set for pictures with see-through parts, whose hidden colours matter. */
+  hasAlpha?: boolean;
 }
 
 type DecodedSource = ImageBitmap | HTMLImageElement;
@@ -309,6 +313,99 @@ async function uploadInStrips(
   return tex;
 }
 
+/** The most pixels sent as plain bytes in one frame: 4 MB of them. */
+const ROWS_PIXELS = 1_000_000;
+
+/** Keeps only the red and green of each pixel. */
+function toRedGreen(rgba: Uint8Array) {
+  const count = rgba.length / 4;
+  const out = new Uint8Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    out[i * 2] = rgba[i * 4];
+    out[i * 2 + 1] = rgba[i * 4 + 1];
+  }
+  return out;
+}
+
+/** Hands over a picture the worker has unpacked, a few rows per frame. */
+async function uploadRows(
+  gl: WebGL2RenderingContext,
+  picture: UnpackedPicture,
+  options: UploadTextureOptions
+): Promise<WebGLTexture | null> {
+  const { width, height } = picture;
+  const isRedGreen = options.format === "rg8";
+  const rows = Math.max(1, Math.floor(ROWS_PIXELS / width));
+  await takeTurn();
+  const tex = gl.createTexture();
+  if (!tex) return null;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(
+    gl.TEXTURE_2D,
+    options.mipmaps ? Math.floor(Math.log2(Math.max(width, height))) + 1 : 1,
+    isRedGreen ? gl.RG8 : gl.RGBA8,
+    width,
+    height
+  );
+  try {
+    for (let y = 0; y < height; y += rows) {
+      const count = Math.min(rows, height - y);
+      const rgba = await picture.read(y, count);
+      const pixels = isRedGreen ? toRedGreen(rgba) : rgba;
+      await takeTurn();
+      if (gl.isContextLost()) return null;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        0,
+        y,
+        width,
+        count,
+        isRedGreen ? gl.RG : gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        pixels
+      );
+    }
+  } catch {
+    gl.deleteTexture(tex);
+    return null;
+  }
+  await takeTurn();
+  if (gl.isContextLost()) return null;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  setSampling(gl, options, options.mipmaps);
+  return tex;
+}
+
+let uploading = 0;
+
+/** Loads through the worker. Gives null where the browser cannot. */
+async function loadUnpacked(
+  gl: WebGL2RenderingContext,
+  url: string,
+  maxW: number,
+  maxH: number,
+  options: UploadTextureOptions
+) {
+  const picture = await openPicture(url, maxW, maxH, options.hasAlpha ?? false);
+  if (!picture) return null;
+  uploading++;
+  try {
+    return await uploadRows(gl, picture, options);
+  } finally {
+    uploading--;
+    picture.close();
+  }
+}
+
+/** Whether a picture is on its way to the graphics chip right now. */
+export function isUploading() {
+  return uploading > 0;
+}
+
 // On 4GB Android phones, decode+upload one texture at a time so CPU memory
 // never holds 5 full uncompressed bitmaps simultaneously.
 let decodeQueue = Promise.resolve();
@@ -323,6 +420,13 @@ export async function loadTexture(
   const caps = getCaps(gl);
   const maxW = Math.min(caps.maxTexSize, options.maxWidth ?? caps.maxTexSize);
   const maxH = Math.min(caps.maxTexSize, options.maxHeight ?? caps.maxTexSize);
+
+  // The leanest phones keep the older path: it needs less memory at once.
+  if (isWebGL2 && !options.serialized && options.format !== "rgb565") {
+    const gl2 = gl as WebGL2RenderingContext;
+    const unpacked = await loadUnpacked(gl2, url, maxW, maxH, options);
+    if (unpacked || gl.isContextLost()) return unpacked;
+  }
 
   const run = async (): Promise<WebGLTexture | null> => {
     const source = await decodeImage(url, maxW, maxH);
