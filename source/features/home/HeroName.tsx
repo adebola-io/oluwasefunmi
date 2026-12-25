@@ -1,6 +1,7 @@
 import { Cell, onConnected } from "retend";
 import type { BusayomiPen } from "@/vendor/busayomi-writer.js";
 import { loadWriter, penColor } from "@/features/font/loadWriter";
+import { ChristmasTree } from "./ChristmasTree";
 import classes from "./HomePage.module.css";
 
 const NAME_LINES = ["Oluwasefunmi,", "Software Engineer."];
@@ -164,6 +165,7 @@ export function HeroName(props: HeroNameProps) {
       </h1>
       <div ref={inkRef} aria-hidden="true" class={classes.nameInk} />
       <PenMarks state={state} />
+      <ChristmasTree nameState={state} />
     </div>
   );
 }
