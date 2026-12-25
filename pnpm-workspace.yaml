@@ -3,13 +3,12 @@ allowBuilds:
   sharp: true
   vite-plus: true
   workerd: true
-# Retend's pkg.pr.new previews depend on a pkg.pr.new build of @adbl/cells.
+# Retend's DevTools preview depends on pkg.pr.new builds of retend and retend-web.
 blockExoticSubdeps: false
 overrides:
-  "@adbl/cells": https://pkg.pr.new/adebola-io/cells/@adbl/cells@4425733
-  retend: https://pkg.pr.new/retend@a2c69bb
-  retend-oxlint-plugin: https://pkg.pr.new/retend-oxlint-plugin@a2c69bb
-  retend-server: https://pkg.pr.new/retend-server@a2c69bb
-  retend-utils: https://pkg.pr.new/retend-utils@a2c69bb
-  retend-web: https://pkg.pr.new/retend-web@a2c69bb
-  retend-web-devtools: https://pkg.pr.new/retend-web-devtools@a2c69bb
+  retend: https://pkg.pr.new/retend@d8d1268
+  retend-oxlint-plugin: https://pkg.pr.new/retend-oxlint-plugin@d8d1268
+  retend-server: https://pkg.pr.new/retend-server@d8d1268
+  retend-utils: https://pkg.pr.new/retend-utils@d8d1268
+  retend-web: https://pkg.pr.new/retend-web@d8d1268
+  retend-web-devtools: https://pkg.pr.new/retend-web-devtools@d8d1268

@@ -2,7 +2,7 @@ import { Cell, If, onConnected } from "retend";
 import classes from "./Postcard.module.css";
 
 // Milliseconds between one picture starting to appear and the next.
-const TURN = 70;
+const TURN = 40;
 let lastTurn: Promise<unknown> = Promise.resolve();
 
 /**
