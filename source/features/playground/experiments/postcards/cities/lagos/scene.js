@@ -191,7 +191,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
     /** For a machine that is still slow at its lowest sharpness: fewer trees, twice at most. Never fewer buildings. */
     ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S.slice(1)) { s.cap = Math.max(20, Math.round(s.cap * .7)); if (s.mm) s.mirror = Math.round(s.mirror * .4); } ncap = Math.round(ncap * .6); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
     /** Day or night. The first call for night downloads about a megabyte, then the light changes over two seconds. */
-    prepareNight: () => loadNight(),
+    nightFiles: [`${base}full/night.json`, ...['lightn', 'glow', 'windows', 'rooms'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(),
     async setNight(on, instant = false) { if (on) await loadNight(); want = on ? 1 : 0; if (instant) dusk(want); }, get night() { return want === 1; },
     /** Position and height of the road centre, 0 to 1 from the Ikoyi end to the Lekki end, in the group's own space. */
     road(k, out = new THREE.Vector3()) { const p = view(Float32Array, meta.path.o, meta.path.n * 5), x = Math.min(.9999, Math.max(0, k)) * (meta.path.n - 1), i = Math.floor(x), f = x - i, g = j => p[i * 5 + j] * (1 - f) + p[i * 5 + 5 + j] * f; return out.set(g(0), g(2), -g(1)); },

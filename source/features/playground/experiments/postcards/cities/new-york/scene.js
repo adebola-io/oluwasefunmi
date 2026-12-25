@@ -172,7 +172,7 @@ export async function createLiberty(renderer, { base = './assets/', tier = detec
     /** For a machine that is still slow at its lowest sharpness: fewer trees, twice at most. Never fewer buildings. */
     ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S.slice(1)) { s.cap = Math.max(20, Math.round(s.cap * .7)); if (s.mm) s.mirror = Math.round(s.mirror * .4); } ncap = Math.round(ncap * .6); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
     /** Day or night. The first call for night downloads about a megabyte, then the light changes over two seconds. */
-    prepareNight: () => loadNight(),
+    nightFiles: [`${base}full/night.json`, ...['glow', 'windows', 'ladynight'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(),
     async setNight(on, instant = false) { if (on) await loadNight(); want = on ? 1 : 0; if (instant) dusk(want); }, get night() { return want === 1; },
     update(cam, t) {
       cam.updateMatrixWorld(); root.updateWorldMatrix(true, false); rootInv.copy(root.matrixWorld).invert(); local.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(rootInv); cam.getWorldDirection(dir).transformDirection(rootInv); U.uCam.value.copy(local); const step = Math.min(.1, Math.max(0, t - (api.last ?? t))); api.last = t; if (U.uN.value !== want) dusk(Math.abs(want - U.uN.value) < .012 ? want : U.uN.value + Math.sign(want - U.uN.value) * Math.max(step, .008) * .5); U.uTime.value = t % 7200; renderer.getDrawingBufferSize(size); U.uRes.value.copy(size);

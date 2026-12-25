@@ -1,6 +1,7 @@
 // Packs an ordinary picture into the blocks a graphics chip reads directly, on the chip itself, while the page loads.
 // Desktops get S3TC and RGTC, phones get ETC2 and EAC. One small WebP serves both, and takes four to eight times less graphics memory.
 import * as THREE from 'three';
+import { readLater } from './readLater';
 const VS = `#version 300 es
 void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0.,1.); }`;
 const FS = `#version 300 es
@@ -53,23 +54,25 @@ export function family(gl) { if (gl.getExtension('WEBGL_compressed_texture_s3tc'
  * bitmap: top row first. kind: 'rgb', 'rgba', 'r', or 'rg' and 'ba' for the two halves of a stack. cols, rows, layers: a sheet of pictures that should become layers.
  * stack: four grey pictures one above the other, which become blue-of-nothing, that is alpha, red, green, blue in that order.
  */
-export function blocks(gl, bitmap, etc, { kind = 'rgb', cols = 1, rows = 1, layers = 1, mip = true, stack = false } = {}) {
-  const k = kitFor(gl, etc), w0 = bitmap.width / cols, h0 = bitmap.height / rows / (stack ? 4 : 1), src = gl.createTexture(), tgt = gl.createTexture(), fb = gl.createFramebuffer(), mips = [], n4 = kind === 'rgba' || kind === 'rg' || kind === 'ba' ? 4 : 2; let bytes = 0;
+export async function blocks(gl, bitmap, etc, { kind = 'rgb', cols = 1, rows = 1, layers = 1, mip = true, stack = false } = {}) {
+  const k = kitFor(gl, etc), w0 = bitmap.width / cols, h0 = bitmap.height / rows / (stack ? 4 : 1), src = gl.createTexture(), tgt = gl.createTexture(), fb = gl.createFramebuffer(), n4 = kind === 'rgba' || kind === 'rg' || kind === 'ba' ? 4 : 2;
   for (const [a, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE], [gl.UNPACK_ALIGNMENT, 4], [gl.UNPACK_ROW_LENGTH, 0]]) gl.pixelStorei(a, v);
   gl.activeTexture(gl.TEXTURE0); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindTexture(gl.TEXTURE_2D, src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.NEAREST_MIPMAP_NEAREST : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tgt); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, Math.ceil(w0 / 4), Math.ceil(h0 / 4) * layers); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tgt, 0);
   gl.useProgram(k.p); gl.bindVertexArray(k.vao); for (const c of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE]) gl.disable(c); gl.colorMask(true, true, true, true);
   gl.uniform1i(k.kind, { rgb: 0, rgba: 1, r: 2, rg: 3, ba: 4 }[kind]); gl.uniform1i(k.stack, stack ? 1 : 0); gl.uniform2i(k.cols, cols, rows);
-  for (let l = 0, w = w0, h = h0; ; l++) {
-    const bw = Math.ceil(w / 4), bh = Math.ceil(h / 4) * layers, n = bw * bh, raw = new Uint32Array(n * 4); gl.viewport(0, 0, bw, bh); gl.uniform1i(k.lv, l); gl.uniform2i(k.sz, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, bw, bh, gl.RGBA_INTEGER, gl.UNSIGNED_INT, raw);
-    let out = raw; if (n4 === 2) { out = new Uint32Array(n * 2); for (let j = 0; j < n; j++) { out[j * 2] = raw[j * 4]; out[j * 2 + 1] = raw[j * 4 + 1]; } }
-    mips.push({ data: new Uint8Array(out.buffer), width: w, height: h }); bytes += out.byteLength; if (!mip || (w === 1 && h === 1)) break; const a = w >> 1, b = h >> 1; if (layers > 1 && (!a || !b)) break; w = Math.max(1, a); h = Math.max(1, b);
-  }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(src); gl.deleteTexture(tgt); gl.bindVertexArray(null); return { mips, bytes, w: w0, h: h0 };
+  const levels = []; let total = 0;
+  for (let w = w0, h = h0; ; ) { const bw = Math.ceil(w / 4), bh = Math.ceil(h / 4) * layers; levels.push({ w, h, bw, bh, at: total }); total += bw * bh * 16; if (!mip || (w === 1 && h === 1)) break; const a = w >> 1, b = h >> 1; if (layers > 1 && (!a || !b)) break; w = Math.max(1, a); h = Math.max(1, b); }
+  // Asked for all at once, and picked up when the chip is done: the page never stands still for it.
+  const coming = readLater(gl, total, () => levels.forEach(({ w, h, bw, bh, at }, l) => { gl.viewport(0, 0, bw, bh); gl.uniform1i(k.lv, l); gl.uniform2i(k.sz, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, bw, bh, gl.RGBA_INTEGER, gl.UNSIGNED_INT, at); }));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(src); gl.deleteTexture(tgt); gl.bindVertexArray(null);
+  const all = await coming; let bytes = 0;
+  const mips = levels.map(({ w, h, bw, bh, at }) => { const n = bw * bh; let data = all.subarray(at, at + n * 16); if (n4 === 2) { const raw = new Uint32Array(all.buffer, at, n * 4), out = new Uint32Array(n * 2); for (let j = 0; j < n; j++) { out[j * 2] = raw[j * 4]; out[j * 2 + 1] = raw[j * 4 + 1]; } data = new Uint8Array(out.buffer); } bytes += data.byteLength; return { data, width: w, height: h }; });
+  return { mips, bytes, w: w0, h: h0 };
 }
-export function squash(renderer, bitmap, fam, o = {}) {
-  const etc = fam === 'etc', { mips, bytes, w, h } = blocks(renderer.getContext(), bitmap, etc, o); renderer.resetState(); bitmap.close?.(); const kind = o.kind ?? 'rgb', L = o.layers ?? 1;
+export async function squash(renderer, bitmap, fam, o = {}) {
+  const etc = fam === 'etc', work = blocks(renderer.getContext(), bitmap, etc, o); renderer.resetState(); bitmap.close?.(); const { mips, bytes, w, h } = await work, kind = o.kind ?? 'rgb', L = o.layers ?? 1;
   const f = etc ? { rgb: THREE.RGB_ETC2_Format, rgba: THREE.RGBA_ETC2_EAC_Format, r: THREE.R11_EAC_Format, rg: THREE.RG11_EAC_Format, ba: THREE.RG11_EAC_Format }[kind] : { rgb: THREE.RGB_S3TC_DXT1_Format, rgba: THREE.RGBA_S3TC_DXT5_Format, r: THREE.RED_RGTC1_Format, rg: THREE.RED_GREEN_RGTC2_Format, ba: THREE.RED_GREEN_RGTC2_Format }[kind];
   return { texture: L > 1 ? new THREE.CompressedArrayTexture(mips, w, h, L, f, THREE.UnsignedByteType) : new THREE.CompressedTexture(mips, w, h, f, THREE.UnsignedByteType), bytes };
 }

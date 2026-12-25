@@ -161,7 +161,7 @@ export async function createSenso(renderer, { base = './assets/', tier = detectT
     await quiet(); await loadNear();
   };
   const api = {
-    group, tier: T, etc, meta, refine, prepareNight: () => loadNight(), /** With `record`: which houses and trees the last view drew, for opening-lists.json. */ get used() { return S.map(s => s.used); }, get gpuTextureBytes() { return gpuBytes; }, get geometryBytes() { return geoBytes(); }, sun: U.uSun.value.clone(),
+    group, tier: T, etc, meta, refine, nightFiles: [`${base}full/night.json`, ...['lightn', 'glow', 'windows', 'rooms', 'groundn'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(), /** With `record`: which houses and trees the last view drew, for opening-lists.json. */ get used() { return S.map(s => s.used); }, get gpuTextureBytes() { return gpuBytes; }, get geometryBytes() { return geoBytes(); }, sun: U.uSun.value.clone(),
     /** For a machine that is still slow at its lowest sharpness: draw a third less, up to four times. Returns false when there is nothing left to give. */
     ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S) if (s.k < 1) s.cap = Math.max(20, Math.round(s.cap * .66 / 3) * 3); ncap = Math.round(ncap * .5); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
     /** Day or night. The first call for night downloads about a megabyte, then the light changes over two seconds. */

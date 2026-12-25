@@ -150,14 +150,21 @@ function findCard() {
 
 interface CityTripProps {
   card: CityCard;
+  hasFoundNight: Cell<boolean>;
+  onFindNight: () => void;
   onStart: (trip: CityTrip | null) => void;
 }
 
 /** Lives as long as a city's card is picked; its city is let go with it. */
 function CityTripView(props: CityTripProps) {
-  const { card, onStart } = props;
+  const { card, hasFoundNight, onFindNight, onStart } = props;
   const hasNight = card.city.hasNight === true;
-  const trip = useCityTrip({ city: card.city, findCard });
+  const trip = useCityTrip({
+    city: card.city,
+    findCard,
+    hasFoundNight,
+    onFindNight,
+  });
   onSetup(() => {
     onStart(trip);
     return () => onStart(null);
@@ -166,48 +173,26 @@ function CityTripView(props: CityTripProps) {
     <>
       <CityWindow name={card.name} trip={trip} />
       {If(hasNight, () => (
-        <NightButton trip={trip} />
+        <NightButton name={card.name} trip={trip} />
       ))}
       <CityCredits credits={card.city.credits} trip={trip} />
     </>
   );
 }
 
-const Postcards: RouteComponent = () => {
+/** The way back, one step at a time: the city, then the card, then the page. */
+function useWayBack(trip: Cell<CityTrip | null>, putDown: () => void) {
   const back = useBackNavigation("/");
-  const trip = Cell.source<CityTrip | null>(null);
-  const { width, height } = useWindowSize();
-  const query = useRouteQuery();
-  const selectedPostcardName = query.get("Selected");
-  const tableRef = Cell.source<HTMLElement | null>(null);
-  const phase = useEntrance(tableRef);
-  const isSettled = Cell.derived(() => phase.get() === "settled");
-  const layout = Cell.derived(() =>
-    getArrangement(width.get() || 1200, height.get() || 800)
-  );
-  const selected = Cell.derived(() => {
-    if (!selectedPostcardName.get()) return null;
-    return cards.find((s) => s.name === selectedPostcardName.get()) || null;
-  });
   const isInside = Cell.derived(() => trip.get()?.phase.get() === "inside");
   const backLabel = Cell.derived(() => {
     return isInside.get() ? "back to the cards" : back.label.get();
   });
 
-  const handleSelect = (postcard: CityCard) => {
-    query.set("Selected", postcard.name);
-  };
-
-  const handleOutsideClick = () => {
-    query.delete("Selected");
-  };
-
-  // Each step out goes one step out: the city, then the card, then the page.
   const stepOut = () => {
     const phase = trip.peek()?.phase.peek();
     if (phase === "inside") void trip.peek()?.leave();
     else if (!phase || ["loading", "ready", "failed"].includes(phase)) {
-      handleOutsideClick();
+      putDown();
     }
   };
   const handleBack = () => {
@@ -222,6 +207,40 @@ const Postcards: RouteComponent = () => {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   });
+
+  return { backLabel, handleBack };
+}
+
+const Postcards: RouteComponent = () => {
+  const trip = Cell.source<CityTrip | null>(null);
+  // Whoever has seen one city by night knows where the moon is, so the hint
+  // stays away from then on.
+  const hasFoundNight = Cell.source(false);
+  const { width, height } = useWindowSize();
+  const query = useRouteQuery();
+  const selectedPostcardName = query.get("Selected");
+  const tableRef = Cell.source<HTMLElement | null>(null);
+  const phase = useEntrance(tableRef);
+  const isSettled = Cell.derived(() => phase.get() === "settled");
+  const layout = Cell.derived(() =>
+    getArrangement(width.get() || 1200, height.get() || 800)
+  );
+  const selected = Cell.derived(() => {
+    if (!selectedPostcardName.get()) return null;
+    return cards.find((s) => s.name === selectedPostcardName.get()) || null;
+  });
+
+  const handleSelect = (postcard: CityCard) => {
+    query.set("Selected", postcard.name);
+  };
+
+  const handleFindNight = () => hasFoundNight.set(true);
+
+  const handleOutsideClick = () => {
+    query.delete("Selected");
+  };
+
+  const { backLabel, handleBack } = useWayBack(trip, handleOutsideClick);
 
   return (
     <PlaygroundLayout
@@ -257,7 +276,12 @@ const Postcards: RouteComponent = () => {
             );
           })}
           {If(selected, (card) => (
-            <CityTripView card={card} onStart={(next) => trip.set(next)} />
+            <CityTripView
+              card={card}
+              hasFoundNight={hasFoundNight}
+              onFindNight={handleFindNight}
+              onStart={(next) => trip.set(next)}
+            />
           ))}
         </div>
       </ClientOnly>

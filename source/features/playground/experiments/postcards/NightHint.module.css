@@ -1,0 +1,15 @@
+/* Over the city, under the night button and where that button is. */
+.corner {
+  --button-top: clamp(1rem, 3vw, 2rem);
+  --button-right: clamp(1rem, 3vw, 2rem);
+
+  position: fixed;
+  z-index: 99;
+  inset: 0;
+  pointer-events: none;
+
+  @media (max-width: 768px) {
+    --button-top: 1rem;
+    --button-right: 1rem;
+  }
+}

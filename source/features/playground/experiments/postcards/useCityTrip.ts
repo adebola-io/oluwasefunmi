@@ -1,7 +1,7 @@
 import { Cell, onConnected } from "retend";
 import type { City } from "./cities/city";
 import type { CardLayers, CityStage } from "./cities/cityStage";
-import { askEarly } from "./cities/early";
+import { askEarly, isShortOfData } from "./cities/early";
 
 export type TripPhase =
   | "loading"
@@ -21,26 +21,13 @@ const REST_FOLLOWS = 350;
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-interface Connection {
-  saveData?: boolean;
-  effectiveType?: string;
-}
-
-interface ConnectedNavigator extends Navigator {
-  connection?: Connection;
-}
-
-/** Whether a visitor would mind having the rest of the city fetched early. */
-function isShortOfData() {
-  const { connection } = navigator as ConnectedNavigator;
-  if (!connection) return false;
-  return Boolean(connection.saveData) || connection.effectiveType !== "4g";
-}
-
 interface CityTripOptions {
   city: City;
   /** The picked card, and the picture on it. */
   findCard: () => CardLayers | null;
+  /** Whether this visitor has asked for night before, in any city. */
+  hasFoundNight: Cell<boolean>;
+  onFindNight: () => void;
 }
 
 /**
@@ -48,7 +35,7 @@ interface CityTripOptions {
  * behind the card, opening into the city, and coming back.
  */
 export function useCityTrip(options: CityTripOptions) {
-  const { city, findCard } = options;
+  const { city, findCard, hasFoundNight, onFindNight } = options;
   const phase = Cell.source<TripPhase>("loading");
   const progress = Cell.source(0);
   // Someone who taps before the city is ready is let in as soon as it is.
@@ -56,6 +43,11 @@ export function useCityTrip(options: CityTripOptions) {
   const isNight = Cell.source(false);
   // True while the night is being fetched.
   const isLighting = Cell.source(false);
+  const isNightReady = Cell.source(false);
+  /** The night is here, and this visitor does not know about it yet. */
+  const isNightWaiting = Cell.derived(() => {
+    return isNightReady.get() && !hasFoundNight.get();
+  });
   // From here on the card must lie still: its picture is about to leave it.
   const isBusy = Cell.derived(() => {
     if (phase.get() === "ready") return isWaiting.get();
@@ -105,6 +97,7 @@ export function useCityTrip(options: CityTripOptions) {
     Cell.batch(() => {
       isNight.set(wanted);
       isLighting.set(wanted);
+      onFindNight();
     });
     try {
       await stage.setNight(wanted);
@@ -117,7 +110,7 @@ export function useCityTrip(options: CityTripOptions) {
 
   onConnected(canvasRef, (canvas) => {
     let isGone = false;
-    const callOff = askEarly([city.drawing, ...city.first]);
+    const { callOff } = askEarly([city.drawing, ...city.first]);
     // If this fails, so does the city, and that is where it is dealt with.
     city.code().catch(() => undefined);
 
@@ -129,6 +122,7 @@ export function useCityTrip(options: CityTripOptions) {
       const card = findCard();
       if (isGone || !card) return;
       stage = new CityStage(city, canvas, card);
+      stage.onNightReady = () => isNightReady.set(true);
       await stage.load((amount) => progress.set(amount));
       if (isGone) return;
       phase.set("ready");
@@ -165,6 +159,7 @@ export function useCityTrip(options: CityTripOptions) {
     isBusy,
     isNight,
     isLighting,
+    isNightWaiting,
     canvasRef,
     enter,
     leave,

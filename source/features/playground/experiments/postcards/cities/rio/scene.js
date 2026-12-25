@@ -140,7 +140,7 @@ export async function createRio(renderer, { base = './assets/', tier = detectTie
   };
   const hm = view(Int16Array, meta.hm.o, meta.hm.n ** 2), dk = view(Int16Array, meta.dk.o, meta.dk.n ** 2);
   const api = {
-    group, tier: T, etc, meta, refine, prepareNight: () => loadNight(), streams: S, get gpuTextureBytes() { return gpuBytes; }, get geometryBytes() { return geoBytes(); },
+    group, tier: T, etc, meta, refine, nightFiles: [`${base}full/night.pack`, ...['archn', 'statuen', 'glow'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(), streams: S, get gpuTextureBytes() { return gpuBytes; }, get geometryBytes() { return geoBytes(); },
     /** For a machine that is still slow at its lowest sharpness: draw a third less, up to four times. Returns false when there is nothing left to give. */
     ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S) if (s.k < 1) s.cap = Math.max(20, Math.round(s.cap * .66)); ncap = Math.round(ncap * .5); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
     /** Day or night. The first call for night downloads its pictures, then the light changes over two seconds. */

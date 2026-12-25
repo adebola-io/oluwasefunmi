@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { chipIsDone } from "./readLater";
 
 // Makes a city's pictures as small as the graphics chip allows, and keeps
 // nothing twice. It works for every city, on pictures already on the chip.
@@ -266,18 +267,6 @@ export function createLeanPictures(renderer: THREE.WebGLRenderer) {
     return known.__version === texture.version ? known.__webglTexture : null;
   };
 
-  /** Waits for the chip without holding anything up. False if it never came. */
-  const finished = async (fence: WebGLSync) => {
-    gl.flush();
-    for (let i = 0; i < 2000; i++) {
-      const state = gl.clientWaitSync(fence, 0, 0);
-      if (state === gl.WAIT_FAILED || gl.isContextLost()) return false;
-      if (state !== gl.TIMEOUT_EXPIRED) return true;
-      await nextFrame();
-    }
-    return false;
-  };
-
   /**
    * The same picture in blocks, at a quarter of the size. With `first`, only
    * the two values from that one on. It goes a small piece per frame, so it can
@@ -385,9 +374,7 @@ export function createLeanPictures(renderer: THREE.WebGLRenderer) {
       await nextFrame();
     }
 
-    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    const arrived = fence && (await finished(fence));
-    gl.deleteSync(fence);
+    const arrived = await chipIsDone(gl);
     if (!arrived || onChip(texture) !== source) {
       letGo();
       gl.deleteTexture(tight);

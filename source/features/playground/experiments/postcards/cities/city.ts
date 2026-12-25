@@ -30,6 +30,8 @@ export interface CityScene {
    * anything that costs a frame or changes the picture.
    */
   refine(quiet: () => Promise<void>): Promise<void>;
+  /** The files `prepareNight` will ask for, so they can be fetched ahead. */
+  nightFiles?: string[];
   /** Fetches what only the night needs. Cheap to call again. */
   prepareNight?(): Promise<void>;
   /** Lets night fall, or day break, over a couple of seconds. */

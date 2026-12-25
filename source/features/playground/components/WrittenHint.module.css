@@ -1,0 +1,84 @@
+/* Sits just under a 44px button in the corner, so the arrow lands on it. */
+.hint {
+  position: absolute;
+  z-index: 98;
+  top: calc(var(--button-top) + 44px + 0.375rem);
+  right: calc(var(--button-right) + 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+
+  &[data-hidden] {
+    opacity: 0;
+  }
+}
+
+/* The tip sits 10px in from the svg's right edge, so this puts it on the
+   container's right edge: the button's centre line. */
+.arrow {
+  width: 40px;
+  height: 44px;
+  margin-right: -10px;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    /* Round line caps still paint a dot at the start of an undrawn dash,
+       so keep each stroke invisible until it starts drawing. */
+    visibility: hidden;
+  }
+
+  /* Shaft first, then the head, like a pen would. */
+  &[data-drawn] path {
+    stroke-dashoffset: 0;
+    visibility: visible;
+    transition:
+      stroke-dashoffset 300ms cubic-bezier(0.33, 1, 0.68, 1),
+      visibility 0s;
+  }
+
+  &[data-drawn] path + path {
+    transition-delay: 260ms;
+    transition-duration: 180ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-drawn] path {
+      transition: none;
+    }
+  }
+}
+
+/* No wider than what is written, so its shade can sit right behind it. */
+.text {
+  position: relative;
+  isolation: isolate;
+  width: max-content;
+  margin-top: 0.125rem;
+
+  /* For words over a picture: a soft dark patch the shape of the text. */
+  [data-shaded] > &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -0.375rem -0.75rem;
+    border-radius: 1.25rem;
+    background: rgb(0 0 0 / 0.55);
+    filter: blur(14px);
+    /* A layer of its own, so writing over it does not blur it again. */
+    will-change: transform;
+  }
+}
+
+[data-shaded] > .arrow,
+[data-shaded] > .text svg {
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.8));
+}

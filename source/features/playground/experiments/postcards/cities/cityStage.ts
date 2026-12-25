@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { City, CityScene, Place } from "./city";
-import { take } from "./early";
+import { askEarly, isShortOfData, take } from "./early";
 import { createFrameMask } from "./frameMask";
 import { readGround } from "./groundMap";
 import { createLeanPictures } from "./lean";
@@ -118,6 +118,11 @@ export class CityStage {
   private still = 0;
   private inside = false;
   private nightTurn = 0;
+  /** The night's files are here, on their way, or being unpacked. */
+  private isNightComing = false;
+  private callOffNight: (() => void) | null = null;
+  /** Called when the night can be had without waiting for a download. */
+  onNightReady: (() => void) | null = null;
   private width = 1;
   private height = 1;
 
@@ -286,10 +291,28 @@ export class CityStage {
     // The city is a place, not a picture: drift a little closer to show it.
     if (!this.calm) this.driftCloser();
     this.refine();
+    void this.refining?.then(() => this.askForNight());
   }
 
-  /** Fetches the night ahead of being asked for it. */
+  /**
+   * Fetches the night's files once the day is complete, and leaves them packed.
+   * They cost no frames and no graphics memory unless night is asked for.
+   */
+  private askForNight() {
+    const files = this.cityScene?.nightFiles;
+    if (!files || this.isNightComing || this.abort.signal.aborted) return;
+    if (isShortOfData()) return;
+    this.isNightComing = true;
+    const night = askEarly(files, "low");
+    this.callOffNight = night.callOff;
+    void night.arrived.then((isHere) => {
+      if (isHere) this.onNightReady?.();
+    });
+  }
+
+  /** Unpacks the night just ahead of being asked for it. */
   prepareNight() {
+    this.isNightComing = true;
     return this.cityScene?.prepareNight?.();
   }
 
@@ -298,7 +321,7 @@ export class CityStage {
     const { cityScene, lean } = this;
     const turn = ++this.nightTurn;
     if (on) {
-      await cityScene?.prepareNight?.();
+      await this.prepareNight();
       await this.renderer.compileAsync(this.scene, this.camera);
       // Changed their mind, or left, while it loaded.
       if (turn !== this.nightTurn) return;
@@ -348,6 +371,7 @@ export class CityStage {
 
   dispose() {
     this.abort.abort();
+    this.callOffNight?.();
     this.stop();
     this.layers.card.style.cssText = "";
     this.layers.picture.style.visibility = "";

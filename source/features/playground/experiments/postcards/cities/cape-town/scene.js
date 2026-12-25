@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import * as G from './glsl.js';
 import { take as fetch } from '../early';
+import { readLater } from '../readLater';
 
 export const TIERS = {
   low:    { name: 'low',    dpr: 1.25, trees: 2600,  far: 2400,  leafy: false, aniso: 2, lod: 1.5, small: true },
@@ -47,7 +48,7 @@ export async function createCapeTown(renderer, { base = './assets/', tier = dete
   };
   // Pictures the graphics chip reads as they are, where it can: no decoding, an eighth of the memory. Elsewhere, plain ones.
   const rough = async (n, w, h, o) => { if (etc && !(o.tiles && T.name === 'high' && stage !== 'first/')) return etcPic(n, o); const b = await bmp(n, T.small && stage !== 'first/' ? w : 0, h, !o.tiles);
-    if (o.tiles) { const s = b.width / o.tiles, k = o.tiles ** 2, f = gl.createFramebuffer(), t0 = gl.createTexture(), a = new Uint8Array(s * s * 4 * k), raw = new Uint8Array(s * s * 4); gl.bindTexture(gl.TEXTURE_2D, t0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t0, 0); for (let i = 0; i < k; i++) { gl.readPixels(i % o.tiles * s, (i / o.tiles | 0) * s, s, s, gl.RGBA, gl.UNSIGNED_BYTE, raw); for (let y = 0; y < s; y++) a.set(raw.subarray(y * s * 4, (y + 1) * s * 4), (i * s + s - 1 - y) * s * 4); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(t0); renderer.resetState(); const t = new THREE.DataArrayTexture(a, s, s, k); t.format = THREE.RGBAFormat; t.generateMipmaps = true; gpu += a.length * 1.333; return setup(t, o); }
+    if (o.tiles) { const s = b.width / o.tiles, k = o.tiles ** 2, f = gl.createFramebuffer(), t0 = gl.createTexture(), a = new Uint8Array(s * s * 4 * k); gl.bindTexture(gl.TEXTURE_2D, t0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t0, 0); const coming = readLater(gl, a.length, () => { for (let i = 0; i < k; i++) gl.readPixels(i % o.tiles * s, (i / o.tiles | 0) * s, s, s, gl.RGBA, gl.UNSIGNED_BYTE, i * s * s * 4); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(t0); renderer.resetState(); b.close(); const all = await coming; for (let i = 0; i < k; i++) { await breathe(); for (let y = 0; y < s; y++) a.set(all.subarray((i * s + y) * s * 4, (i * s + y + 1) * s * 4), (i * s + s - 1 - y) * s * 4); } const t = new THREE.DataArrayTexture(a, s, s, k); t.format = THREE.RGBAFormat; t.generateMipmaps = true; gpu += a.length * 1.333; return setup(t, o); }
     const t = new THREE.Texture(b); t.flipY = false; gpu += b.width * b.height * 5.333; return setup(t, o); };
   // The opening view comes first: the whole city, with pictures at half their size. `refine` brings them full size.
   const small = T.small, PICS = { mat: () => rough('mat', 1536, 1152, { alpha: true }), basePic: () => rough('base', 2048, 1536, {}), mid: () => rough('mid', 1536, 1032, {}), lay: () => rough('layers', 1024, 1024, { repeat: true, alpha: true, tiles: 4 }), plants: () => rough('plants', 1632, 1632, { aniso: 2, alpha: true }) }, live = {};
@@ -110,7 +111,7 @@ export async function createCapeTown(renderer, { base = './assets/', tier = dete
   const refine = async (quiet = async () => {}) => {
     stage = 'full/'; for (const n of Object.keys(PICS)) { const was = live[n], now = await PICS[n](); await quiet(); signal?.throwIfAborted(); renderer.initTexture(now); await new Promise(r => setTimeout(r, 60)); await quiet(); for (const u of [U, ...root.children.map(o => o.material.uniforms)]) for (const v of Object.values(u)) if (v.value === was) v.value = now; live[n] = now; was.dispose(); }
   };
-  const api = { group, tier: T, etc, meta, refine, prepareNight: () => loadNight(), get gpuTextureBytes() { return gpu; }, get geometryBytes() { return blob.byteLength; }, eased: 0,
+  const api = { group, tier: T, etc, meta, refine, nightFiles: [`${base}full/glow.webp`], prepareNight: () => loadNight(), get gpuTextureBytes() { return gpu; }, get geometryBytes() { return blob.byteLength; }, eased: 0,
     /** For a machine that is still slow at its lowest sharpness: draw less, in steps. Returns false when there is nothing left to give. */
     ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S) if (s.k > 1) s.cap = Math.max(20, Math.round(s.cap * .62)); stale = S.length; return true; },
     async setNight(on, instant = false) { if (on) await loadNight(); want = on ? 1 : 0; if (instant) dusk(want); }, get night() { return want === 1; },

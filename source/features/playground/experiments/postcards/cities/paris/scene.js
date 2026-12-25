@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import * as G from './glsl.js';
 import { take as fetch } from '../early';
+import { readLater } from '../readLater';
 
 // px: how many pixels one frame may hold to begin with. full: how far every ledge is kept.
 // tree, dorm, chim, lamp: the smallest that is still drawn, as height over distance. Things shrink away smoothly at that size; nothing is switched off.
@@ -46,9 +47,9 @@ export async function createParis(renderer, { base = './assets/', tier = detectT
   };
   // A strip of pictures read back exactly, so that numbers kept in the alpha channel survive.
   const strip = async (n, tall, o = {}) => {
-    const b = await bmp(n), w = b.width, h = w * tall, L = b.height / h, tx = gl.createTexture(), fb = gl.createFramebuffer(), all = new Uint8Array(b.width * b.height * 4); gl.bindTexture(gl.TEXTURE_2D, tx); for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false]]) gl.pixelStorei(k, v); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.readPixels(0, 0, b.width, b.height, gl.RGBA, gl.UNSIGNED_BYTE, all); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx); renderer.resetState();
-    const s = w * h * 4, a = new Uint8Array(all.length); for (let i = 0; i < L; i++) a.set(all.subarray((L - 1 - i) * s, (L - i) * s), i * s); const t = new THREE.DataArrayTexture(a, w, h, L); t.format = THREE.RGBAFormat; t.generateMipmaps = true; gpuBytes += a.length * 1.333; return setup(t, o);
+    const b = await bmp(n), w = b.width, h = w * tall, L = b.height / h, tx = gl.createTexture(), fb = gl.createFramebuffer(), size = b.width * b.height * 4; gl.bindTexture(gl.TEXTURE_2D, tx); for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false]]) gl.pixelStorei(k, v); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); const coming = readLater(gl, size, () => gl.readPixels(0, 0, b.width, b.height, gl.RGBA, gl.UNSIGNED_BYTE, 0)); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx); renderer.resetState();
+    const all = await coming, s = w * h * 4, a = new Uint8Array(all.length); for (let i = 0; i < L; i++) a.set(all.subarray((L - 1 - i) * s, (L - i) * s), i * s); const t = new THREE.DataArrayTexture(a, w, h, L); t.format = THREE.RGBAFormat; t.generateMipmaps = true; gpuBytes += a.length * 1.333; return setup(t, o);
   };
   const A = (n, tall, o) => etc ? etcPic(n, o) : strip(n, tall, o);
   const dot = (r, gg, b, a) => { const t = new THREE.DataTexture(new Uint8Array([r, gg, b, a]), 1, 1); t.needsUpdate = true; return t; };
@@ -157,7 +158,7 @@ export async function createParis(renderer, { base = './assets/', tier = detectT
     const N = 14, p = [], ix = []; for (const b_ of [0, 1]) for (let i = 0; i <= N; i++) { const o = p.length / 3; p.push(-1, i / N, b_, 1, i / N, b_); if (i < N) ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } only.push(put(flat(p, 3, ix), mk(G.beamV, G.beamF, { uTop: top_ }, glow), 65, 'beacon'));
     only.push(put(flat([0, 1].flatMap(k => [-1, -1, k, 1, -1, k, 1, 1, k, -1, 1, k]), 3, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]), mk(G.haloV, G.haloF, { uTop: top_ }, glow), 63, 'halo')); for (const o of only) o.visible = false; root.updateMatrixWorld(true); })().catch(e => { dark = null; throw e; });
   let rise = 0, roseAt = 0; const used = {}, note = (k, from, n) => { const m = used[k] ??= new Map(); m.set(from, Math.max(m.get(from) ?? 0, n)); };
-  const api = { refine, top, prepareNight: () => loadNight(),
+  const api = { refine, top, nightFiles: [`${base}full/night.pack`, ...['glow', 'farglow'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(),
     /** With `record`: which stretches of every list the last view drew, for opening-lists.json. */
     get used() { return used; },
     /** The lowest the camera may go here, rising smoothly as it crosses the edge of a roof. */

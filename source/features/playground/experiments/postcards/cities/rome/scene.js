@@ -184,7 +184,7 @@ export async function createRome(renderer, { base = './assets/', tier = detectTi
     /** For a machine that is still slow at its lowest sharpness: draw a third less, up to four times. Returns false when there is nothing left to give. */
     ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S) if (s.k < 1) s.cap = Math.max(20, Math.round(s.cap * .66 / 3) * 3); ncap = Math.round(ncap * .5); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
     /** Day or night. The first call for night downloads about a megabyte, then the light changes over two seconds. */
-    prepareNight: () => loadNight(),
+    nightFiles: [`${base}full/night.json`, ...['lightn', 'glow', 'windows', 'rooms'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(),
     async setNight(on, instant = false) { if (on) await loadNight(); want = on ? 1 : 0; if (instant) dusk(want); }, get night() { return want === 1; },
     /** Height of the ground, 0 at the Colosseum's pavement. East and north in metres. */
     height(x, y) { const h = meta.hm, a = view(Int16Array, h.o, h.n * h.n), u = Math.min(h.n - 1.001, Math.max(0, (x - h.x) / h.s)), v = Math.min(h.n - 1.001, Math.max(0, (y - h.x) / h.s)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = a => a * .01; return (q(a[j * h.n + i]) * (1 - f) + q(a[j * h.n + i + 1]) * f) * (1 - g) + (q(a[j * h.n + h.n + i]) * (1 - f) + q(a[j * h.n + h.n + i + 1]) * f) * g; },
