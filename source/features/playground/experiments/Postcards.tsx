@@ -5,6 +5,7 @@ import { Cell, For, If, onSetup } from "retend";
 import { useWindowSize } from "retend-utils/hooks";
 import { Postcard, type Placement } from "../components/Postcard";
 import { ClientOnly } from "retend-server";
+import { SITE_URL } from "@/shared/constants";
 import cardClasses from "../components/Postcard.module.css";
 import { cityCards as cards, type CityCard } from "./postcards/cityCards";
 import { CityCredits } from "./postcards/CityCredits";
@@ -288,5 +289,20 @@ const Postcards: RouteComponent = () => {
     </PlaygroundLayout>
   );
 };
+
+const DESCRIPTION =
+  "Hand-drawn postcards from ten cities, scattered on a table.";
+
+Postcards.metadata = () => ({
+  title: "Postcards | Playground",
+  description: DESCRIPTION,
+  ogTitle: "Postcards | Playground",
+  ogDescription: DESCRIPTION,
+  ogImage: `${SITE_URL}/og/postcards.png`,
+  twitterTitle: "Postcards | Playground",
+  twitterDescription: DESCRIPTION,
+  twitterImage: `${SITE_URL}/og/postcards.png`,
+  viewport: "width=device-width, initial-scale=1.0",
+});
 
 export default Postcards;
