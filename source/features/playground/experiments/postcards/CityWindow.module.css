@@ -1,0 +1,25 @@
+.window {
+  position: fixed;
+  inset: 0;
+  /* Over the dimmed cards, under the page's header. */
+  z-index: 98;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+  pointer-events: none;
+
+  &[data-inside] {
+    pointer-events: auto;
+  }
+}
+
+/* The page's title would sit across the city's sky. */
+:root:has(.window) header h1 {
+  transition: opacity 400ms ease-out;
+}
+
+:root:has(.window[data-open]) header h1 {
+  opacity: 0;
+}

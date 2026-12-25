@@ -8,5 +8,10 @@
   "bracketSpacing": true,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "ignorePatterns": ["source/vendor/busayomi-writer.js"]
+  "ignorePatterns": [
+    "source/vendor/busayomi-writer.js",
+    "source/features/playground/experiments/postcards/cities/**/*.js",
+    "scripts/pack-*.mjs",
+    "public/cities/**"
+  ]
 }

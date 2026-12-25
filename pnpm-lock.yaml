@@ -211,7 +211,7 @@ importers:
         version: https://pkg.pr.new/retend-oxlint-plugin@a2c69bb
       retend-server:
         specifier: https://pkg.pr.new/retend-server@a2c69bb
-        version: https://pkg.pr.new/retend-server@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+        version: https://pkg.pr.new/retend-server@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))
       retend-utils:
         specifier: https://pkg.pr.new/retend-utils@a2c69bb
         version: https://pkg.pr.new/retend-utils@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)
@@ -220,20 +220,26 @@ importers:
         version: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
       retend-web-devtools:
         specifier: https://pkg.pr.new/retend-web-devtools@a2c69bb
-        version: https://pkg.pr.new/retend-web-devtools@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+        version: https://pkg.pr.new/retend-web-devtools@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))
+      three:
+        specifier: 0.187.0
+        version: 0.187.0
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^1.12.2
-        version: 1.30.0(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))(workerd@1.20260317.1)(wrangler@4.76.0(@cloudflare/workers-types@4.20260317.1))
+        version: 1.30.0(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))(workerd@1.20260317.1)(wrangler@4.76.0(@cloudflare/workers-types@4.20260317.1))
       '@cloudflare/workers-types':
         specifier: ^4.20250904.0
         version: 4.20260317.1
       '@tailwindcss/vite':
         specifier: ^4.1.5
-        version: 4.2.1(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+        version: 4.2.1(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))
       '@types/node':
         specifier: latest
-        version: 26.6.11
+        version: 26.6.12
+      '@types/three':
+        specifier: ^0.188.0
+        version: 0.188.0
       tailwindcss:
         specifier: ^4.1.8
         version: 4.2.1
@@ -242,10 +248,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^8.0.2
-        version: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
+        version: 8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)
       vite-plus:
         specifier: ^0.1.13
-        version: 0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+        version: 0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))
       wrangler:
         specifier: ^4.38.0
         version: 4.76.0(@cloudflare/workers-types@4.20260317.1)
@@ -311,6 +317,9 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@dimforge/rapier3d-compat@0.21.0':
+    resolution: {integrity: sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA==}
 
   '@emnapi/core@1.8.1':
     resolution: {integrity: sha512-AvT9QFpxK0Zd8J0jopedNm+w/2fIzvtPKPjqyw9jwvBaReTTqPBk9Hixaz7KbjimP+QNz605/XnjFcDAL2pqBg==}
@@ -1439,6 +1448,9 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7
 
+  '@tweenjs/tween.js@23.1.3':
+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
+
   '@tybys/wasm-util@0.10.1':
     resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
 
@@ -1469,14 +1481,23 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
+  '@types/three@0.188.0':
+    resolution: {integrity: sha512-3X6QHg/isN1e9lCVKr2nrKGTSYQ20j2qRn1YMDOJi1RK2fIpGarD6X6T5+s+o4Tr7Dl6Y4GG6fLKzS70UQTJzw==}
 
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@ungap/structured-clone@1.3.0':
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
@@ -1769,6 +1790,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -2013,6 +2037,9 @@ packages:
 
   mdast-util-to-string@4.0.0:
     resolution: {integrity: sha512-0H44vDimn51F0YwvxSJSm0eCDOJTRlmN0R1yBh4HLj9wiV1Dn0QoXGbvFAWj2hSItVTlCmBF1hqKlIyUBVFLPg==}
+
+  meshoptimizer@1.1.1:
+    resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
 
   micromark-core-commonmark@2.0.3:
     resolution: {integrity: sha512-RDBrHEMSxVFLg6xvnXmb1Ayr2WzLAWjeSATAoxwKYJV94TeNavgoIdA0a9ytzDSVzBy2YKFK+emCPOEibLeCrg==}
@@ -2322,6 +2349,9 @@ packages:
     resolution: {integrity: sha512-g9ljZiwki/LfxmQADO3dEY1CbpmXT5Hm2fJ+QaGKwSXUylMybePR7/67YW7jOrrvjEgL1Fmz5kzyAjWVWLlucg==}
     engines: {node: '>=6'}
 
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
+
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
 
@@ -2523,12 +2553,12 @@ snapshots:
     optionalDependencies:
       workerd: 1.20260317.1
 
-  '@cloudflare/vite-plugin@1.30.0(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))(workerd@1.20260317.1)(wrangler@4.76.0(@cloudflare/workers-types@4.20260317.1))':
+  '@cloudflare/vite-plugin@1.30.0(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))(workerd@1.20260317.1)(wrangler@4.76.0(@cloudflare/workers-types@4.20260317.1))':
     dependencies:
       '@cloudflare/unenv-preset': 2.16.0(unenv@2.0.0-rc.24)(workerd@1.20260317.1)
       miniflare: 4.20260317.1
       unenv: 2.0.0-rc.24
-      vite: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
+      vite: 8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)
       wrangler: 4.76.0(@cloudflare/workers-types@4.20260317.1)
       ws: 8.18.0
     transitivePeerDependencies:
@@ -2556,6 +2586,8 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@dimforge/rapier3d-compat@0.21.0': {}
 
   '@emnapi/core@1.8.1':
     dependencies:
@@ -3235,12 +3267,14 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.2.1
       '@tailwindcss/oxide-win32-x64-msvc': 4.2.1
 
-  '@tailwindcss/vite@4.2.1(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))':
+  '@tailwindcss/vite@4.2.1(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))':
     dependencies:
       '@tailwindcss/node': 4.2.1
       '@tailwindcss/oxide': 4.2.1
       tailwindcss: 4.2.1
-      vite: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
+      vite: 8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)
+
+  '@tweenjs/tween.js@23.1.3': {}
 
   '@tybys/wasm-util@0.10.1':
     dependencies:
@@ -3276,24 +3310,37 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
+
+  '@types/stats.js@0.17.4': {}
+
+  '@types/three@0.188.0':
+    dependencies:
+      '@dimforge/rapier3d-compat': 0.21.0
+      '@tweenjs/tween.js': 23.1.3
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.8.4
+      meshoptimizer: 1.1.1
 
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
 
+  '@types/webxr@0.5.24': {}
+
   '@ungap/structured-clone@1.3.0': {}
 
-  '@voidzero-dev/vite-plus-core@0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)':
+  '@voidzero-dev/vite-plus-core@0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)':
     dependencies:
       '@oxc-project/runtime': 0.120.0
       '@oxc-project/types': 0.120.0
       lightningcss: 1.31.1
       postcss: 8.5.6
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       esbuild: 0.27.3
       fsevents: 2.3.3
       jiti: 2.6.1
@@ -3311,11 +3358,11 @@ snapshots:
   '@voidzero-dev/vite-plus-linux-x64-gnu@0.1.13':
     optional: true
 
-  '@voidzero-dev/vite-plus-test@0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))':
+  '@voidzero-dev/vite-plus-test@0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@types/chai': 5.2.3
-      '@voidzero-dev/vite-plus-core': 0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)
+      '@voidzero-dev/vite-plus-core': 0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)
       es-module-lexer: 1.7.0
       obug: 2.1.1
       pixelmatch: 7.1.0
@@ -3325,10 +3372,10 @@ snapshots:
       tinybench: 2.9.0
       tinyexec: 1.0.4
       tinyglobby: 0.2.15
-      vite: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
+      vite: 8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)
       ws: 8.20.0
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@tsdown/css'
@@ -3530,6 +3577,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.3):
     optionalDependencies:
       picomatch: 4.0.3
+
+  fflate@0.8.4: {}
 
   fsevents@2.3.3:
     optional: true
@@ -3827,6 +3876,8 @@ snapshots:
   mdast-util-to-string@4.0.0:
     dependencies:
       '@types/mdast': 4.0.4
+
+  meshoptimizer@1.1.1: {}
 
   micromark-core-commonmark@2.0.3:
     dependencies:
@@ -4261,7 +4312,7 @@ snapshots:
     dependencies:
       '@oxlint/plugins': 1.70.0
 
-  retend-server@https://pkg.pr.new/retend-server@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
+  retend-server@https://pkg.pr.new/retend-server@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)):
     dependencies:
       acorn: 8.16.0
       domhandler: 5.0.3
@@ -4272,19 +4323,19 @@ snapshots:
       oxc-walker: 0.2.5(oxc-parser@0.115.0)
       retend: https://pkg.pr.new/retend@a2c69bb
       retend-web: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
-      vite: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
+      vite: 8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)
 
   retend-utils@https://pkg.pr.new/retend-utils@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb):
     dependencies:
       retend: https://pkg.pr.new/retend@a2c69bb
       retend-web: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
 
-  retend-web-devtools@https://pkg.pr.new/retend-web-devtools@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
+  retend-web-devtools@https://pkg.pr.new/retend-web-devtools@a2c69bb(retend-web@https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb))(retend@https://pkg.pr.new/retend@a2c69bb)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)):
     dependencies:
       html-to-image: 1.11.13
       retend: https://pkg.pr.new/retend@a2c69bb
       retend-web: https://pkg.pr.new/retend-web@a2c69bb(retend@https://pkg.pr.new/retend@a2c69bb)
-      vite-plugin-css-injected-by-js: 4.0.1(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+      vite-plugin-css-injected-by-js: 4.0.1(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))
     transitivePeerDependencies:
       - vite
 
@@ -4423,6 +4474,8 @@ snapshots:
 
   tapable@2.3.0: {}
 
+  three@0.187.0: {}
+
   tinybench@2.9.0: {}
 
   tinyexec@1.0.4: {}
@@ -4511,15 +4564,15 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite-plugin-css-injected-by-js@4.0.1(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
+  vite-plugin-css-injected-by-js@4.0.1(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)):
     dependencies:
-      vite: 8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)
+      vite: 8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)
 
-  vite-plus@0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)):
+  vite-plus@0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)):
     dependencies:
       '@oxc-project/types': 0.120.0
-      '@voidzero-dev/vite-plus-core': 0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)
-      '@voidzero-dev/vite-plus-test': 0.1.13(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1))
+      '@voidzero-dev/vite-plus-core': 0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)
+      '@voidzero-dev/vite-plus-test': 0.1.13(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1)(typescript@5.9.3)(vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1))
       cac: 7.0.0
       cross-spawn: 7.0.6
       oxfmt: 0.41.0
@@ -4561,7 +4614,7 @@ snapshots:
       - vite
       - yaml
 
-  vite@8.0.2(@types/node@26.6.11)(esbuild@0.27.3)(jiti@2.6.1):
+  vite@8.0.2(@types/node@26.6.12)(esbuild@0.27.3)(jiti@2.6.1):
     dependencies:
       lightningcss: 1.32.0
       picomatch: 4.0.3
@@ -4569,7 +4622,7 @@ snapshots:
       rolldown: 1.0.0-rc.11
       tinyglobby: 0.2.15
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       esbuild: 0.27.3
       fsevents: 2.3.3
       jiti: 2.6.1

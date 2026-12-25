@@ -1,0 +1,171 @@
+import { Cell, onConnected } from "retend";
+import type { City } from "./cities/city";
+import type { CardLayers, CityStage } from "./cities/cityStage";
+
+export type TripPhase =
+  | "loading"
+  | "ready"
+  | "opening"
+  | "inside"
+  | "leaving"
+  | "failed";
+
+// The card takes 450ms to reach the middle. The heavy work waits for it, so
+// the flight stays smooth; the files are already on their way by then.
+const CARD_ARRIVES = 480;
+// How long the card takes to come level, with its light and postmark gone.
+const CARD_LEVELS = 260;
+const REST_FOLLOWS = 350;
+
+const wait = (milliseconds: number) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+interface Connection {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+interface ConnectedNavigator extends Navigator {
+  connection?: Connection;
+}
+
+/** Whether a visitor would mind having the rest of the city fetched early. */
+function isShortOfData() {
+  const { connection } = navigator as ConnectedNavigator;
+  if (!connection) return false;
+  return Boolean(connection.saveData) || connection.effectiveType !== "4g";
+}
+
+interface CityTripOptions {
+  city: City;
+  /** The picked card, and the picture on it. */
+  findCard: () => CardLayers | null;
+}
+
+/**
+ * Everything between picking a city's card and putting it down again: loading
+ * behind the card, opening into the city, and coming back.
+ */
+export function useCityTrip(options: CityTripOptions) {
+  const { city, findCard } = options;
+  const phase = Cell.source<TripPhase>("loading");
+  const progress = Cell.source(0);
+  // Someone who taps before the city is ready is let in as soon as it is.
+  const isWaiting = Cell.source(false);
+  const isNight = Cell.source(false);
+  // True while the night is being fetched.
+  const isLighting = Cell.source(false);
+  // From here on the card must lie still: its picture is about to leave it.
+  const isBusy = Cell.derived(() => {
+    if (phase.get() === "ready") return isWaiting.get();
+    return !["loading", "failed"].includes(phase.get());
+  });
+
+  const canvasRef = Cell.source<HTMLCanvasElement | null>(null);
+  let stage: CityStage | null = null;
+
+  const open = async () => {
+    isWaiting.set(true);
+    await wait(CARD_LEVELS);
+    if (!stage || phase.peek() !== "ready") return;
+    phase.set("opening");
+    await stage.enter();
+    Cell.batch(() => {
+      isWaiting.set(false);
+      phase.set("inside");
+    });
+  };
+
+  const enter = () => {
+    if (phase.peek() === "ready" && !isWaiting.peek()) void open();
+    else if (phase.peek() === "loading") isWaiting.set(true);
+  };
+
+  const leave = async () => {
+    if (phase.peek() !== "inside" || !stage) return;
+    Cell.batch(() => {
+      phase.set("leaving");
+      isNight.set(false);
+      isLighting.set(false);
+    });
+    await stage.leave();
+    phase.set("ready");
+  };
+
+  const prepareNight = () => {
+    if (phase.peek() !== "inside") return;
+    // If this fails, pressing the button tries again.
+    stage?.prepareNight()?.catch(() => undefined);
+  };
+
+  const toggleNight = async () => {
+    if (phase.peek() !== "inside" || !stage) return;
+    const wanted = !isNight.peek();
+    Cell.batch(() => {
+      isNight.set(wanted);
+      isLighting.set(wanted);
+    });
+    try {
+      await stage.setNight(wanted);
+    } catch (error) {
+      console.warn("Night did not load", error);
+      isNight.set(false);
+    }
+    if (isNight.peek() === wanted) isLighting.set(false);
+  };
+
+  onConnected(canvasRef, (canvas) => {
+    let isGone = false;
+
+    const load = async () => {
+      const [{ CityStage }] = await Promise.all([
+        import("./cities/cityStage"),
+        wait(CARD_ARRIVES),
+      ]);
+      const card = findCard();
+      if (isGone || !card) return;
+      stage = new CityStage(city, canvas, card);
+      await stage.load((amount) => progress.set(amount));
+      if (isGone) return;
+      phase.set("ready");
+      if (isWaiting.peek()) return open();
+      if (isShortOfData()) return;
+      await wait(REST_FOLLOWS);
+      stage?.refine();
+    };
+    load().catch((error: unknown) => {
+      if (isGone) return;
+      // It stays a postcard, which is a fine thing to be.
+      console.warn("The city did not load", error);
+      Cell.batch(() => {
+        phase.set("failed");
+        isWaiting.set(false);
+      });
+    });
+
+    const handleResize = () => stage?.resize();
+    window.addEventListener("resize", handleResize);
+    return () => {
+      isGone = true;
+      window.removeEventListener("resize", handleResize);
+      stage?.dispose();
+      stage = null;
+    };
+  });
+
+  return {
+    phase,
+    progress,
+    isWaiting,
+    isBusy,
+    isNight,
+    isLighting,
+    canvasRef,
+    enter,
+    leave,
+    prepareNight,
+    toggleNight,
+  };
+}
+
+export type CityTrip = ReturnType<typeof useCityTrip>;

@@ -1,0 +1,57 @@
+.credits {
+  position: fixed;
+  left: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 101;
+  display: flex;
+  flex-direction: column-reverse;
+  max-width: min(22rem, calc(100vw - 2rem));
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms ease-out,
+    visibility 0s linear 300ms;
+
+  &[data-shown] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  summary,
+  ul {
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  summary {
+    width: fit-content;
+    padding: 0.45rem 0.9rem;
+    border-radius: 99px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+  }
+
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    padding: 0.8rem 1rem;
+    border-radius: 14px;
+    background: rgb(0 0 0 / 0.72);
+    list-style: none;
+  }
+}

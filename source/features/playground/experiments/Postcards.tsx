@@ -1,154 +1,92 @@
 import { useRouteQuery, type RouteComponent } from "retend/router";
+import { useBackNavigation } from "@/components/layout/useBackNavigation";
 import { PlaygroundLayout } from "@/features/playground/components/PlaygroundLayout";
-import { Cell, For } from "retend";
+import { Cell, For, If, onSetup } from "retend";
 import { useWindowSize } from "retend-utils/hooks";
-import { postcards } from "../data/postcards";
 import { Postcard, type Placement } from "../components/Postcard";
 import { ClientOnly } from "retend-server";
+import cardClasses from "../components/Postcard.module.css";
+import { cityCards as cards, type CityCard } from "./postcards/cityCards";
+import { CityCredits } from "./postcards/CityCredits";
+import { CityWindow } from "./postcards/CityWindow";
+import { NightButton } from "./postcards/NightButton";
+import { type CityTrip, useCityTrip } from "./postcards/useCityTrip";
+import { useEntrance } from "./postcards/useEntrance";
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-function getRandomPointInAnnulus(center: Point, minRadius: number): Point {
-  const angle = Math.random() * 2 * Math.PI;
-  const radius = minRadius + Math.random() * minRadius;
-  return {
-    x: center.x + Math.cos(angle) * radius,
-    y: center.y + Math.sin(angle) * radius,
-  };
-}
-
-function isWithinBounds(point: Point, width: number, height: number): boolean {
-  return point.x >= 0 && point.x < width && point.y >= 0 && point.y < height;
-}
-
-function isFarEnough(
-  point: Point,
-  grid: (Point | null)[],
-  gridWidth: number,
-  gridHeight: number,
-  minDistance: number,
-  cellSize: number
-): boolean {
-  const cellX = Math.floor(point.x / cellSize);
-  const cellY = Math.floor(point.y / cellSize);
-  const searchRadius = Math.ceil(minDistance / cellSize);
-
-  for (let dy = -searchRadius; dy <= searchRadius; dy++) {
-    for (let dx = -searchRadius; dx <= searchRadius; dx++) {
-      const nx = cellX + dx;
-      const ny = cellY + dy;
-
-      if (nx < 0 || nx >= gridWidth || ny < 0 || ny >= gridHeight) continue;
-
-      const neighbor = grid[ny * gridWidth + nx];
-      if (neighbor === null) continue;
-
-      const distSq = (point.x - neighbor.x) ** 2 + (point.y - neighbor.y) ** 2;
-      if (distSq < minDistance * minDistance) return false;
-    }
+/** The numbers from 0 up to a count, in random order. */
+function shuffled(count: number) {
+  const order = Array.from({ length: count }, (_, i) => i);
+  for (let i = count - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  return true;
+  return order;
 }
 
-function poissonDiskSampling(
+/** How many cards go in each row, with the fuller rows in the middle. */
+function getRows(count: number, across: number, down: number) {
+  const total = Math.max(1, Math.round(Math.sqrt((count * down) / across)));
+  const rows = Array.from({ length: total }, () => Math.floor(count / total));
+  const fromMiddle = rows
+    .map((_, row) => row)
+    .sort(
+      (a, b) => Math.abs(a - (total - 1) / 2) - Math.abs(b - (total - 1) / 2)
+    );
+  for (let i = 0; i < count % total; i++) rows[fromMiddle[i]]++;
+  return rows;
+}
+
+// How far a card may stray from its place, as a share of its own size, on top
+// of whatever room there is around it.
+const STRAY = 0.1;
+
+/**
+ * Drops the cards loosely over the whole window. Each has a place of its own to
+ * land near, so no side of the page is left empty, and which card gets which
+ * place changes every time.
+ */
+function scatter(
   width: number,
   height: number,
-  minDistance: number,
-  maxAttempts = 30
-): Point[] {
-  const cellSize = minDistance / Math.sqrt(2);
-  const gridWidth = Math.ceil(width / cellSize);
-  const gridHeight = Math.ceil(height / cellSize);
-  const grid: (Point | null)[] = Array.from(
-    { length: gridWidth * gridHeight },
-    () => null
-  );
-
-  const points: Point[] = [];
-  const active: Point[] = [];
-
-  const start: Point = {
-    x: width / 2 + (Math.random() - 0.5) * minDistance,
-    y: height / 2 + (Math.random() - 0.5) * minDistance,
-  };
-
-  points.push(start);
-  active.push(start);
-  grid[
-    Math.floor(start.y / cellSize) * gridWidth + Math.floor(start.x / cellSize)
-  ] = start;
-
-  while (active.length > 0 && points.length < 1000) {
-    const idx = Math.floor(Math.random() * active.length);
-    const point = active[idx];
-    let found = false;
-
-    for (let i = 0; i < maxAttempts; i++) {
-      const candidate = getRandomPointInAnnulus(point, minDistance);
-
-      if (!isWithinBounds(candidate, width, height)) continue;
-
-      if (
-        isFarEnough(
-          candidate,
-          grid,
-          gridWidth,
-          gridHeight,
-          minDistance,
-          cellSize
-        )
-      ) {
-        points.push(candidate);
-        active.push(candidate);
-        grid[
-          Math.floor(candidate.y / cellSize) * gridWidth +
-            Math.floor(candidate.x / cellSize)
-        ] = candidate;
-        found = true;
-        break;
-      }
-    }
-
-    if (!found) active.splice(idx, 1);
-  }
-
-  return points;
-}
-
-function generateTransforms(
-  count: number,
-  width: number,
-  height: number,
-  minDistance: number,
   postcardWidth: number,
   postcardHeight: number
 ) {
-  const points = poissonDiskSampling(
-    width - postcardWidth,
-    height - postcardHeight,
-    minDistance
-  ).slice(0, count);
-  const cx = width / 2;
-  const cy = height / 2;
+  const rows = getRows(
+    cards.length,
+    width / postcardWidth,
+    height / postcardHeight
+  );
+  const nudge = (room: number, size: number) => {
+    const most = Math.max(0, room - size) * 0.4 + size * STRAY;
+    return (Math.random() * 2 - 1) * most;
+  };
+  // Keeps most of a card on the page.
+  const hold = (value: number, limit: number, size: number) => {
+    const edge = Math.max(0, limit / 2 - size * 0.5);
+    return Math.min(edge, Math.max(-edge, value));
+  };
 
-  return points.map((p) => {
-    return {
-      tx: p.x + postcardWidth / 2 - cx,
-      ty: p.y + postcardHeight / 2 - cy,
-      rotate: Math.random() * 40 - 20,
-    };
+  const places = rows.flatMap((inRow, row) => {
+    const cellWidth = width / inRow;
+    const cellHeight = height / rows.length;
+    return Array.from({ length: inRow }, (_, column) => {
+      const x = (column + 0.5) * cellWidth - width / 2;
+      const y = (row + 0.5) * cellHeight - height / 2;
+      return {
+        tx: hold(x + nudge(cellWidth, postcardWidth), width, postcardWidth),
+        ty: hold(y + nudge(cellHeight, postcardHeight), height, postcardHeight),
+        rotate: Math.random() * 32 - 16,
+      };
+    });
   });
+  return shuffled(places.length).map((place) => places[place]);
 }
 
-// A card takes the window's proportions, but only within the two shapes a
-// postcard comes in. Past 4:3 or 3:4 it holds that shape, so a wide monitor or
-// a tall phone gets proper cards instead of slivers — and those two shapes are
-// the ones the stamp outline is drawn for, so the perforations never stretch.
-const WIDEST_CARD = 4 / 3;
-const TALLEST_CARD = 3 / 4;
+// A card takes the window's proportions, but never past 7 by 5 inches either
+// way up, which is a shape postcards really come in. A wide monitor or a tall
+// phone then gets proper cards instead of slivers.
+const WIDEST_CARD = 7 / 5;
+const TALLEST_CARD = 5 / 7;
 
 function createArrangement(width: number, height: number): Placement {
   const ratio = Math.min(Math.max(width / height, TALLEST_CARD), WIDEST_CARD);
@@ -156,36 +94,26 @@ function createArrangement(width: number, height: number): Placement {
   // the other side comes off it.
   const longSide = Math.max(
     Math.min(
-      Math.sqrt((width * height * 0.5) / (postcards.length * 0.8)),
-      Math.min(height * 0.25, width * 0.28)
+      Math.sqrt((width * height * 0.5) / (cards.length * 0.8)),
+      Math.min(height * 0.36, width * 0.32)
     ),
     Math.min(width, height) * 0.16
   );
   const postcardWidth = ratio >= 1 ? longSide : longSide * ratio;
   const postcardHeight = ratio >= 1 ? longSide / ratio : longSide;
-  let minDistance = Math.hypot(postcardWidth, postcardHeight);
-  let transforms = generateTransforms(
-    postcards.length,
-    width,
-    height,
-    minDistance,
-    postcardWidth,
-    postcardHeight
-  );
+  const transforms = scatter(width, height, postcardWidth, postcardHeight);
 
-  while (transforms.length < postcards.length) {
-    minDistance *= 0.9;
-    transforms = generateTransforms(
-      postcards.length,
-      width,
-      height,
-      minDistance,
-      postcardWidth,
-      postcardHeight
-    );
-  }
+  // On a narrow screen the usual growth still leaves a small card, so there it
+  // grows until it nearly spans the screen.
+  const pickedScale =
+    width < 600 ? Math.max(2.5, (width * 0.8) / postcardWidth) : 2.1;
 
-  return { width: postcardWidth, height: postcardHeight, transforms };
+  return {
+    width: postcardWidth,
+    height: postcardHeight,
+    pickedScale,
+    transforms,
+  };
 }
 
 interface WindowSize {
@@ -213,19 +141,60 @@ function getArrangement(width: number, height: number) {
   return arrangement!;
 }
 
+/** The picked card, and the picture on it. */
+function findCard() {
+  const card = document.querySelector<HTMLElement>("[data-card]");
+  const picture = card?.querySelector<HTMLElement>("[data-picture]");
+  return card && picture ? { card, picture } : null;
+}
+
+interface CityTripProps {
+  card: CityCard;
+  onStart: (trip: CityTrip | null) => void;
+}
+
+/** Lives as long as a city's card is picked; its city is let go with it. */
+function CityTripView(props: CityTripProps) {
+  const { card, onStart } = props;
+  const hasNight = card.city.hasNight === true;
+  const trip = useCityTrip({ city: card.city, findCard });
+  onSetup(() => {
+    onStart(trip);
+    return () => onStart(null);
+  });
+  return (
+    <>
+      <CityWindow name={card.name} trip={trip} />
+      {If(hasNight, () => (
+        <NightButton trip={trip} />
+      ))}
+      <CityCredits credits={card.city.credits} trip={trip} />
+    </>
+  );
+}
+
 const Postcards: RouteComponent = () => {
+  const back = useBackNavigation("/");
+  const trip = Cell.source<CityTrip | null>(null);
   const { width, height } = useWindowSize();
+  const query = useRouteQuery();
+  const selectedPostcardName = query.get("Selected");
+  const tableRef = Cell.source<HTMLElement | null>(null);
+  const phase = useEntrance(tableRef);
+  const isSettled = Cell.derived(() => phase.get() === "settled");
   const layout = Cell.derived(() =>
     getArrangement(width.get() || 1200, height.get() || 800)
   );
-  const query = useRouteQuery();
-  const selectedPostcardName = query.get("Selected");
   const selected = Cell.derived(() => {
     if (!selectedPostcardName.get()) return null;
-    return postcards.find((s) => s.name === selectedPostcardName.get()) || null;
+    return cards.find((s) => s.name === selectedPostcardName.get()) || null;
+  });
+  const isInside = Cell.derived(() => trip.get()?.phase.get() === "inside");
+  const backLabel = Cell.derived(() => {
+    return isInside.get() ? "back to the cards" : back.label.get();
   });
 
-  const handleSelect = (postcard: (typeof postcards)[number]) => {
+  const handleSelect = (postcard: CityCard) => {
     query.set("Selected", postcard.name);
   };
 
@@ -233,11 +202,39 @@ const Postcards: RouteComponent = () => {
     query.delete("Selected");
   };
 
+  // Each step out goes one step out: the city, then the card, then the page.
+  const stepOut = () => {
+    const phase = trip.peek()?.phase.peek();
+    if (phase === "inside") void trip.peek()?.leave();
+    else if (!phase || ["loading", "ready", "failed"].includes(phase)) {
+      handleOutsideClick();
+    }
+  };
+  const handleBack = () => {
+    if (trip.peek()?.phase.peek() === "inside") stepOut();
+    else return back.goBack();
+  };
+
+  onSetup(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") stepOut();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  });
+
   return (
-    <PlaygroundLayout title="Postcards">
+    <PlaygroundLayout
+      title="Postcards"
+      backLabel={backLabel}
+      onBack={handleBack}
+    >
       <ClientOnly>
         <div
+          ref={tableRef}
+          data-phase={phase}
           class={[
+            cardClasses.table,
             "w-screen h-screen overflow-hidden grid place-items-center *:[grid-area:1/1]",
             "before:bg-black before:z-95 before:absolute before:top-0 before:left-0 before:size-full before:opacity-0",
             "before:will-change-[opacity] before:pointer-events-none",
@@ -246,17 +243,22 @@ const Postcards: RouteComponent = () => {
           ]}
           onClick--self={handleOutsideClick}
         >
-          {For(postcards, (postcard, index) => {
+          {For(cards, (card, index) => {
             return (
               <Postcard
+                card={card}
                 index={index}
-                {...postcard}
                 placement={layout}
                 selected={selected}
+                trip={trip}
+                isSettled={isSettled}
                 onSelect={handleSelect}
               />
             );
           })}
+          {If(selected, (card) => (
+            <CityTripView card={card} onStart={(next) => trip.set(next)} />
+          ))}
         </div>
       </ClientOnly>
     </PlaygroundLayout>

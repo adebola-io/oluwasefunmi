@@ -32,6 +32,8 @@
     "node_modules/**",
     "public/**",
     "vite.config.ts",
-    "source/vendor/busayomi-writer.js"
+    "source/vendor/busayomi-writer.js",
+    "source/features/playground/experiments/postcards/cities/**/*.js",
+    "scripts/pack-*.mjs"
   ]
 }

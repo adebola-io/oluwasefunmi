@@ -22,13 +22,15 @@
     "retend-server": "https://pkg.pr.new/retend-server@a2c69bb",
     "retend-utils": "https://pkg.pr.new/retend-utils@a2c69bb",
     "retend-web": "https://pkg.pr.new/retend-web@a2c69bb",
-    "retend-web-devtools": "https://pkg.pr.new/retend-web-devtools@a2c69bb"
+    "retend-web-devtools": "https://pkg.pr.new/retend-web-devtools@a2c69bb",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.12.2",
     "@cloudflare/workers-types": "^4.20250904.0",
     "@tailwindcss/vite": "^4.1.5",
     "@types/node": "latest",
+    "@types/three": "^0.188.0",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.5.2",
     "vite": "^8.0.2",

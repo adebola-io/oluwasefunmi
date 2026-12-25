@@ -1,0 +1,93 @@
+.button {
+  position: fixed;
+  top: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+  /* Over the city, level with the way back. */
+  z-index: 101;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms ease-out,
+    visibility 0s linear 300ms,
+    border-color 200ms;
+
+  &[data-shown] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  &:hover {
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 768px) {
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+/* The icon shows what a press brings: the moon by day, the sun by night. */
+.sun,
+.moon {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    opacity 350ms ease-out,
+    rotate 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sun {
+  opacity: 0;
+  rotate: -90deg;
+
+  .button[data-night] & {
+    opacity: 1;
+    rotate: 0deg;
+  }
+}
+
+.moon {
+  .button[data-night] & {
+    opacity: 0;
+    rotate: 90deg;
+  }
+}
+
+/* The lights are on their way: a slow pulse, only if it takes a moment. */
+.button[data-lighting] svg {
+  animation: waiting 900ms ease-in-out 250ms infinite alternate;
+}
+
+@keyframes waiting {
+  to {
+    scale: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[data-lighting] svg {
+    animation: none;
+  }
+}
