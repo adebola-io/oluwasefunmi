@@ -96,10 +96,26 @@ void main(){ vec2 u=vQ*.494+.5, gx=dFdx(u)/12., gy=dFdy(u)/12.;
 #endif
   float px=max(length(gx),length(gy))*3072., al=t.a*(1.+clamp(log2(max(px,1.)),0.,4.)*.22); float w=max(fwidth(al),.12); al=clamp((al-.42)/w+.5,0.,1.); if(al<.08) discard; vec3 tc=pow(lin(t.rgb),vec3(.92))*vT*1.55*vec3(1.06,1.,.92); tc*=t.r>t.g*1.08?vec3(.52,.55,.58):vec3(1.); tc*=mix(vec3(.42,.50,.66),vec3(1.),vS); tc*=mix(.55,1.,smoothstep(0.,2.2,vP.z-vG)); if(uN>0.) tc=tc*mix(vec3(1.),vec3(.016,.024,.046),uN)+tc*glow(vP.xy)*1.1*exp(-max(vP.z-vG-9.,0.)*.2); o=vec4(show(haze(tc,vP)),al); }`;
 // ------------------------------------------------------------------------------------------------ ground, hills, sky, sea
-export const landV = COMMON + V + /* glsl */ `in vec4 aP; uniform vec3 uScale; out vec3 vP; void main(){ vP=aP.xyz*uScale; gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.); }`;
+export const landV = COMMON + V + /* glsl */ `in vec4 aP; uniform vec3 uScale; out vec3 vP;
+#ifdef RICH
+in vec3 normal; out vec3 vN;
+#endif
+void main(){ vP=aP.xyz*uScale; gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.);
+#ifdef RICH
+  vN=normal;
+#endif
+}`;
 export const flatV = COMMON + V + /* glsl */ `in vec3 position; out vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 export const landF = COMMON + /* glsl */ `
 uniform sampler2D uBase; uniform sampler2D uHill; uniform sampler2DArray uLay; uniform vec4 uBox; in vec3 vP; out vec4 o;
+#ifdef RICH
+in vec3 vN;
+#endif
+#ifdef RICH
+// For strong machines: a surface seen close up. The picture is laid at whatever size suits the distance, from s metres up to big, so it is neither a blur nearby nor grain far off.
+vec3 fine(vec2 u,vec2 gx,vec2 gy,float l,float s,float big,float d){ float z=clamp(log2(max(d,1.)/(s*4.5)),0.,log2(big/s)), a=floor(z), t=smoothstep(.2,.8,z-a), k=exp2(-a)/s; vec2 r=vec2(.8,.6);
+  vec3 A=lin(textureGrad(uLay,vec3(u*k,l),gx*k,gy*k).rgb), B=lin(textureGrad(uLay,vec3(u*k*.5,l),gx*k*.5,gy*k*.5).rgb); k*=.37; vec3 C=lin(textureGrad(uLay,vec3(vec2(u.x*r.x-u.y*r.y,u.x*r.y+u.y*r.x)*k+.3,l),gx*k,gy*k).rgb); return mix(mix(A,B,t),C,.38); }
+#endif
 vec3 tl(vec2 p,float l,float s,vec3 m){ return lin(texture(uLay,vec3(p/s,l)).rgb)/m; }
 void main(){ vec2 p=vP.xy; float d=length(vP-uCam); vec3 c;
 #ifdef NEAR
@@ -107,11 +123,21 @@ void main(){ vec2 p=vP.xy; float d=length(vP-uCam); vec3 c;
   float red=smoothstep(1.45,1.95,b.r/max(b.b,.01)), grn=smoothstep(.98,1.16,b.g/max(b.r,.01)), hill=smoothstep(58.,70.,vP.z)*step(p.y,-600.);
   vec3 td=mix(tl(p,13.,3.,vec3(.587,.437,.301)),tl(p.yx*.27,13.,3.,vec3(.587,.437,.301)),.4), tr=mix(tl(p,8.,4.,vec3(.222,.214,.198)),tl(p.yx*.23,8.,4.,vec3(.222,.214,.198)),.55), tg=mix(tl(p,11.,2.,vec3(.378,.274,.146)),tl(p,10.,2.,vec3(.131,.157,.050)),grn), tp=mix(tl(p,12.,4.,vec3(.388,.355,.304)),tl(p,9.,3.,vec3(.417,.233,.181)),red), th=tl(p,14.,8.,vec3(.167,.125,.069));
   tg*=mix(vec3(1.),tl(p.yx*.11,11.,2.,vec3(.378,.274,.146)),.5); vec3 t=td; t=mix(t,tg,gr); t=mix(t,th,gr*hill*.85); t=mix(t,tp,pv*(1.-gr)); t=mix(t,tr,road); t=vec3(dot(t,vec3(.33)))*.55+t*.45;
+#ifdef RICH
+  if(d>25.&&d<2200.){ vec2 gx=dFdx(p), gy=dFdy(p); vec3 q=vec3(1.); if(gr<1.||hill<1.) q=fine(p,gx,gy,13.,3.,12.,d)/vec3(.583,.433,.299); if(road>.01) q=mix(q,fine(p,gx,gy,8.,4.,12.,d)/vec3(.225,.215,.198),road); if(gr>.01) q=mix(q,mix(fine(p,gx,gy,11.,2.5,14.,d)/vec3(.382,.281,.154),fine(p,gx,gy,14.,8.,34.,d)/vec3(.191,.145,.085),hill),gr); // past the pavement's own pattern, the same surfaces at a size that still shows
+    q=vec3(dot(q,vec3(.33)))*.55+q*.45; float on=max(smoothstep(90.,240.,d),hill*gr*smoothstep(25.,60.,d))*(1.-smoothstep(1200.,2200.,d)); b=mix(b,dot(b,vec3(.3,.55,.15))*vec3(1.34,.98,.62),hill*on*.75); b=mix(b,mix(vec3(dot(b,vec3(.3,.55,.15)))*vec3(1.08,1.,.88),b,.6),on*(1.-gr)); t=mix(t,vec3(1.),on); b*=mix(vec3(1.),clamp(q,.35,1.9),on*.85); }
+#endif
   b*=mix(vec3(1.),t,max(k,k2*.45)); b=mix(b,b*vec3(1.04,1.08,.82),gr*grn*.5); b*=1.-.30*smoothstep(.30,.42,m.r)*(1.-smoothstep(.50,.62,m.r))*k;                         // a dark line in the gutter
   float s=lit(vP+vec3(0.,0.,.30)); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); n*=sign(n.z); vec3 L=SUNL*mix(uSun.z,max(dot(n,uSun),0.),smoothstep(30.,60.,vP.z))*s+SKYL*mix(.40,1.05,m.a*m.a)+vec3(1.,.9,.75)*.035*(1.-uN)*m.a; L+=glow(p); if(vP.z<1.1) b=mix(vec3(.10,.09,.07),b,smoothstep(-.4,1.1,vP.z)); c=b*L;
 #else
   vec2 u=(p-uBox.xy)/uBox.zw; c=lin(texture(uHill,u).rgb); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); n*=sign(n.z); float st=smoothstep(.80,.55,n.z);                  // cliffs: beds of sandstone, seen from the side the photo cannot see
   if(st>0.){ float x=dot(p,normalize(vec2(-n.y,n.x)+1e-5)); float s1=vn2(vec2(x*.0022,vP.z*.050)), s2=vn2(vec2(x*.013,vP.z*.13)), s3=vn2(vec2(x*.030,vP.z*.012)); c*=mix(1.,(.50+.42*s1+.40*s2)*(.62+.62*s3),st); }
+#ifdef RICH
+  if(d<6500.&&vP.z>1.){ vec3 gx=dFdx(vP), gy=dFdy(vP), M=normalize(vN); float mx=max(c.r,max(c.g,c.b)), wild=smoothstep(.22,.38,(mx-min(c.r,min(c.g,c.b)))/max(mx,.01))*smoothstep(25.,70.,vP.z), near=1.-smoothstep(2500.,6500.,d); wild=max(wild,smoothstep(105.,150.,vP.z)); float rock=smoothstep(.84,.70,M.z+(vn2(p*.02)-.5)*.16)*wild; vec3 t=vec3(1.);
+    if(wild<1.) t=fine(p,gx.xy,gy.xy,8.,4.,18.,d)/vec3(.225,.215,.198); if(wild>0.) t=mix(t,mix(fine(p,gx.xy,gy.xy,14.,8.,34.,d)/vec3(.191,.145,.085),fine(p,gx.xy,gy.xy,11.,5.,24.,d)/vec3(.382,.281,.154),smoothstep(.40,.65,vn2(p*.011))),wild);
+    if(rock>0.){ vec2 h=M.xy*M.xy; h/=h.x+h.y+1e-6; vec3 r=(h.x*fine(vP.yz,gx.yz,gy.yz,15.,12.,110.,d)+h.y*fine(vP.xz,gx.xz,gy.xz,15.,12.,110.,d))/vec3(.208,.183,.152); t=mix(t,r,rock); c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.10,1.,.88),rock*.6); }
+    c=mix(c,dot(c,vec3(.3,.55,.15))*vec3(1.34,.98,.62),wild*(1.-rock)*.5*near); c*=mix(vec3(1.),clamp(t,.2,2.4),near*mix(.6,1.,wild)); }
+#endif
   float g=vn2(p*.05)*.5+vn2(p*.013)*.5; c*=mix(1.,.86+.28*g,smoothstep(4000.,400.,d)); if(uN>0.) c*=mix(vec3(1.),vec3(.020,.028,.052),uN);
 #endif
   o=vec4(show(haze(c,vP)),1.); }`;
@@ -154,8 +180,17 @@ void main(){ vec2 c=iP.xy/6., wd=iP.zw*.01; float h=iS.x*.01, a=iS.y/32767.*3.14
   vUv=vec2((t*.5+.5)*max(1.,floor(L/3.6+.5))*.5,position.z*nf*.5-(position.z<.5?1.25/3.15:0.)); vP=p; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 export const wallF = COMMON + /* glsl */ `
 uniform sampler2DArray uLay; uniform sampler2D uBase; uniform vec3 uPal[8]; in vec2 vUv; in vec3 vP; flat in vec4 vI; out vec4 o;
+#ifdef RICH
+// For strong machines: a surface seen close up. The picture is laid at whatever size suits the distance, from s metres up to big, so it is neither a blur nearby nor grain far off.
+vec3 fine(vec2 u,vec2 gx,vec2 gy,float l,float s,float big,float d){ float z=clamp(log2(max(d,1.)/(s*4.5)),0.,log2(big/s)), a=floor(z), t=smoothstep(.2,.8,z-a), k=exp2(-a)/s; vec2 r=vec2(.8,.6);
+  vec3 A=lin(textureGrad(uLay,vec3(u*k,l),gx*k,gy*k).rgb), B=lin(textureGrad(uLay,vec3(u*k*.5,l),gx*k*.5,gy*k*.5).rgb); k*=.37; vec3 C=lin(textureGrad(uLay,vec3(vec2(u.x*r.x-u.y*r.y,u.x*r.y+u.y*r.x)*k+.3,l),gx*k,gy*k).rgb); return mix(mix(A,B,t),C,.38); }
+#endif
 void main(){ vec3 v=vP-uCam; float d=length(v); v/=d; vec3 N=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(N,v)>0.) N=-N; float l=vI.x; vec3 a, L; float g=0.; vec2 gx=dFdx(vUv), gy=dFdy(vUv), u=mapuv(vP.xy); vec3 pal=uPal[int(vI.y+.5)]; float in_=inmap(u);
-  if(l>14.5){ vec3 rc=vec3(.35); if(vI.z>.5){ float c=vI.w+65536.*step(vI.w,-.5); rc=vec3(mod(c,32.)/31.,mod(floor(c/32.),64.)/63.,floor(c/2048.)/31.); rc=lin(rc); rc=rc*pow(max(dot(rc,vec3(.21,.72,.07)),.01),.3); } a=mix(rc,lin(textureGrad(uBase,u,dFdx(u),dFdy(u)).rgb),in_); a*=.90+.20*vn2(vP.xy*1.3)*exp(-d*.01); if(N.z<.97&&N.z>.2&&a.r>a.b*1.35) a*=1.-.18*smoothstep(.35,.0,fract(vP.z*3.1))*exp(-d*.012); }
+  if(l>14.5){ vec3 rc=vec3(.35); if(vI.z>.5){ float c=vI.w+65536.*step(vI.w,-.5); rc=vec3(mod(c,32.)/31.,mod(floor(c/32.),64.)/63.,floor(c/2048.)/31.); rc=lin(rc); rc=rc*pow(max(dot(rc,vec3(.21,.72,.07)),.01),.3); } a=mix(rc,lin(textureGrad(uBase,u,dFdx(u),dFdy(u)).rgb),in_); a*=.90+.20*vn2(vP.xy*1.3)*exp(-d*.01);
+#ifdef RICH
+    if(d<900.&&N.z>.9){ float on=1.-smoothstep(350.,900.,d); vec3 av=lin(textureLod(uBase,u,2.6).rgb); a=mix(a,mix(a,av,.65*in_),on); a*=mix(vec3(1.),clamp(fine(vP.xy,dFdx(vP.xy),dFdy(vP.xy),h21(floor(vI.zw*.13))>.5?12.:8.,5.,14.,d)/(h21(floor(vI.zw*.13))>.5?vec3(.389,.353,.302):vec3(.225,.215,.198)),.4,1.7),on*.7); }
+#endif
+    if(N.z<.97&&N.z>.2&&a.r>a.b*1.35) a*=1.-.18*smoothstep(.35,.0,fract(vP.z*3.1))*exp(-d*.012); }
   else if(l>13.5){ a=vec3(.60,.595,.575)*pal; }
   else { vec4 t=textureGrad(uLay,vec3(vUv,l),gx,gy); a=lin(t.rgb); float ly=dot(a,vec3(.21,.72,.07)); a=mix(vec3(ly),a,l>6.5?.35:l>5.5?.55:l>4.5?.62:l>3.5?.60:l>.5&&l<1.5?.50:1.)*pal*(l>3.5&&l<4.5?.62:1.); if(l<.5||l>2.5&&l<3.5) a=mix(a,a*1.12,.6); g=t.a; float gf=smoothstep(1.,0.,vUv.y*2.); a*=mix(vec3(.93,.92,.90),vec3(1.05),vn2(vec2(vP.x+vP.y,vP.z)*.23)); }
   float nl=max(dot(N,uSun),0.); vec2 off=N.xy*1.4+uSun.xy*step(.3,N.z)*.6; float s=nl>0.?lit(vec3(vP.xy+off,vP.z+.4*step(.3,N.z))):0.; float ao=open_(vP.xy+N.xy*2.5), f=.5+.5*N.z; if(l>14.5) ao=mix(1.,ao,.35); float side=.80+.35*max(dot(N.xy,uSun.xy),0.);

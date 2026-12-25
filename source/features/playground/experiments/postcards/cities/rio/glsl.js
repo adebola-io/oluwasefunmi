@@ -132,10 +132,26 @@ void main(){ vec3 c; float al=1.; if(vBark>.5){ float a=lin(texture(uLay,vec3((v
   else { vec4 t=texture(uLeaf,vec3(vUv,uSp)); vec2 q=fwidth(vUv)*256.; float px=max(q.x,q.y); al=t.a*(1.+clamp(log2(max(px,1.)),0.,4.)*.25); float w=max(fwidth(al),.10); al=clamp((al-.45)/w+.5,0.,1.); vec3 av=textureLod(uLeaf,vec3(.5,.5,uSp),6.).rgb; c=lin(mix(av,t.rgb,.62))*uLm*(vL*.86+.055)*vT; }
   c*=mix(vec3(.30,.37,.50),vec3(1.),vSn); al*=vFa; if(al<.08) discard; if(uN>0.) c*=mix(vec3(1.),vec3(.030,.041,.070),uN); o=vec4(show(haze(c,vP)),al); }`;
 
-export const landV = COMMON + V + /* glsl */ `in vec3 position; out vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+export const landV = COMMON + V + /* glsl */ `in vec3 position; out vec3 vP;
+#ifdef RICH
+in vec3 normal; out vec3 vN;
+#endif
+void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#ifdef RICH
+  vN=normal;
+#endif
+}`;
 export const landF = COMMON + /* glsl */ `
 uniform sampler2D uA; uniform sampler2D uB; uniform sampler2D uF; uniform sampler2DArray uLay; uniform vec3 uMean[8]; in vec3 vP; out vec4 o;
 vec3 tx(vec2 u,float l){ return lin(texture(uLay,vec3(u,l)).rgb)/uMean[int(l)]; }
+#ifdef RICH
+in vec3 vN;
+#endif
+#ifdef RICH
+// For strong machines: a surface seen close up. The picture is laid at whatever size suits the distance, from s metres up to big, so it is neither a blur nearby nor grain far off.
+vec3 fine(vec2 u,vec2 gx,vec2 gy,float l,float s,float big,float d){ float z=clamp(log2(max(d,1.)/(s*4.5)),0.,log2(big/s)), a=floor(z), t=smoothstep(.2,.8,z-a), k=exp2(-a)/s; vec2 r=vec2(.8,.6);
+  vec3 A=lin(textureGrad(uLay,vec3(u*k,l),gx*k,gy*k).rgb), B=lin(textureGrad(uLay,vec3(u*k*.5,l),gx*k*.5,gy*k*.5).rgb); k*=.37; vec3 C=lin(textureGrad(uLay,vec3(vec2(u.x*r.x-u.y*r.y,u.x*r.y+u.y*r.x)*k+.3,l),gx*k,gy*k).rgb); return mix(mix(A,B,t),C,.38); }
+#endif
 float edge(vec2 q,float w){ vec2 e=min(q,1.-q); return smoothstep(0.,w,min(e.x,e.y)); }
 vec2 rip(vec2 p,float t){ vec2 a=texture(uCloud,p*.0021+vec2(t*.0030,t*.0011)).gb-.5, b=texture(uCloud,p.yx*.0083-vec2(t*.0021,-t*.0052)).bg-.5, c=texture(uCloud,p*.037+vec2(-t*.011,t*.008)).gb-.5; return a*.9+b*.8+c*.7; }
 void main(){ vec2 p=vP.xy, qa=(p+665.6)/1331.2, qb=(p-vec2(-3240.,-5140.))/10240., qf=(p-vec2(-20000.,-21000.))/48000.; float d=length(vP-uCam); vec3 v=(vP-uCam)/d;
@@ -144,7 +160,19 @@ void main(){ vec2 p=vP.xy, qa=(p+665.6)/1331.2, qb=(p-vec2(-3240.,-5140.))/10240
   if(kb>0.){ vec3 b=lin(texture(uB,qb).rgb); c=mix(c,b,kb); key=mix(key,smoothstep(.20,.42,b.b-max(b.r,b.g)),kb); }
   if(ka>0.){ vec3 a=lin(texture(uA,qa).rgb); c=mix(c,a,ka); }
   vec3 N=normalize(cross(dFdx(vP),dFdy(vP))); if(N.z<0.) N=-N; float near=1.-smoothstep(60.,420.,d);
+#ifdef RICH
+  if(d<3200.&&vP.z>8.){ // bare rock on the steep parts, which a photo taken from above can only smear; leaves and litter on the rest
+    const vec3 DAYSUN=vec3(1.24,1.13,.97), DAYSKY=vec3(.37,.43,.51); // like the photo, lit by day; night darkens it below
+    vec3 gx=dFdx(vP), gy=dFdy(vP); N=normalize(vN); float away=1.-smoothstep(1500.,3200.,d), rag=texture(uCloud,vP.xy*.013+vP.z*.007).g-.5, cliff=smoothstep(.79,.67,N.z+rag*.22)*away;
+    vec2 h=N.xy*N.xy; h*=h; h/=h.x+h.y+1e-6; 
+    if(cliff>0.){ vec3 r=vec3(0.); if(h.x>.03) r+=h.x*fine(vP.yz,gx.yz,gy.yz,5.,16.,110.,d); if(h.y>.03) r+=h.y*fine(vP.xz,gx.xz,gy.xz,5.,16.,110.,d); r/=max(h.x*step(.03,h.x)+h.y*step(.03,h.y),.01)*uMean[5]; r=mix(vec3(dot(r,vec3(.33))),r,.45); r=clamp(r,.12,2.6);
+      vec2 s=vec2(dot(vP.xy,normalize(vec2(-N.y,N.x)+1e-5)),vP.z); float run=texture(uCloud,vec2(s.x*.0083,s.y*.0009)).g, run2=texture(uCloud,vec2(s.x*.031,s.y*.0021)).b; // dark stains where water runs down
+      float sun=max(dot(N,uSun),0.); vec3 stone=vec3(.150,.136,.118)*(DAYSUN*sun*.95+DAYSKY*1.15)*mix(.55,1.18,smoothstep(.25,.75,run*.6+run2*.5));
+      vec3 moss=vec3(.040,.062,.022)*(DAYSUN*sun+DAYSKY*1.3); float grip=smoothstep(.55,.80,N.z+run2*.25)*.8; c=mix(c,mix(stone,moss,grip)*r,cliff); }
+    if(cliff<1.){ vec3 g=fine(vP.xy,gx.xy,gy.xy,7.,3.7,30.,d)/uMean[7]; c=mix(c*mix(vec3(1.),clamp(g,.25,2.2),.75*(1.-smoothstep(120.,900.,d))),c,cliff); } }
+#else
   if(near>0.){ float cliff=smoothstep(.72,.50,N.z); float g=tx(p/3.7,7.).g; vec2 u=abs(N.x)>abs(N.y)?vP.yz:vP.xz; vec3 r=clamp(tx(u/vec2(23.,27.),5.)*mix(1.,tx(u/5.1,5.).g,.45),.25,1.7); float gr=dot(c,vec3(.33)); c=mix(c,mix(c*mix(1.,g,.7),mix(vec3(gr)*vec3(1.08,1.,.90),c,.5)*r,cliff),near); }
+#endif
   float lag=smoothstep(1700.,1400.,length(p-vec2(300.,-2900.))), w=key; if(key>0.||c.b>max(c.r,c.g)*1.6) c.b=min(c.b,max(c.r,c.g)*1.05); float oc=clamp((p.x-5200.-.2*p.y)/2500.,0.,1.)*clamp((3000.-p.y)/4000.,0.,1.); oc=max(oc,clamp((-2600.-p.y)/1500.,0.,1.));
   c=mix(c,mix(mix(vec3(.008,.066,.110),vec3(.007,.074,.140),oc),vec3(.008,.070,.120),lag),w);
   if(uN>0.){ vec3 gw=glow(p); vec3 dk=c*vec3(.026,.033,.052); c=mix(c,dk+c*gw*.62,uN); }

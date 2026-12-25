@@ -26,6 +26,18 @@ const gunzip = async b => new Uint8Array(await new Response(new Blob([b]).stream
 // Hands the page back to the browser between heavy steps, so a tilting card or a drawing ring never stutters while the city loads.
 const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 
+/** The direction each corner of a mesh faces, eased between the triangles round it. */
+function slopes(p, ix, w, sx = 1, sz = 1) {
+  const n = new Float32Array(p.length / w * 3);
+  for (let i = 0; i < ix.length; i += 3) {
+    const a = ix[i] * w, b = ix[i + 1] * w, c = ix[i + 2] * w, ux = (p[b] - p[a]) * sx, uy = (p[b + 1] - p[a + 1]) * sx, uz = (p[b + 2] - p[a + 2]) * sz, vx = (p[c] - p[a]) * sx, vy = (p[c + 1] - p[a + 1]) * sx, vz = (p[c + 2] - p[a + 2]) * sz;
+    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; if (z < 0) { x = -x; y = -y; z = -z; }
+    for (const k of [a, b, c]) { const o = k / w * 3; n[o] += x; n[o + 1] += y; n[o + 2] += z; }
+  }
+  const out = new Int8Array(n.length); for (let i = 0; i < n.length; i += 3) { const l = 127 / (Math.hypot(n[i], n[i + 1], n[i + 2]) || 1); out[i] = n[i] * l; out[i + 1] = n[i + 1] * l; out[i + 2] = n[i + 2] * l; }
+  return new THREE.BufferAttribute(out, 3, true);
+}
+
 export async function createCapeTown(renderer, { base = './assets/', tier = detectTier(renderer.getContext()), compressed = true, signal, onProgress = () => {} } = {}) {
   const T = typeof tier === 'string' ? TIERS[tier] : tier, gl = renderer.getContext(), etc = compressed && !!gl.getExtension('WEBGL_compressed_texture_etc');
   // Mac browsers copy a mesh's whole list of triangles on every draw if a shader has flat values, unless told that the first corner decides them.
@@ -72,14 +84,14 @@ export async function createCapeTown(renderer, { base = './assets/', tier = dete
     const g2 = new THREE.BufferGeometry(); for (const n in g.attributes) g2.setAttribute(n, g.attributes[n]); g2.setIndex(g.index); g.setDrawRange(0, h.k); g2.setDrawRange(h.k, h.k2); const hu = { uLight: { value: light }, uLay };
     put(g, mtl(G.heroV, G.heroF, hu, { side: THREE.DoubleSide }), 0, 'stadium'); put(g2, mtl(G.heroV, G.heroF, hu, { side: THREE.DoubleSide, ...over, blendSrc: THREE.OneFactor }), 58, 'clear roof');
   }
-  const chunks = [], pal = { value: meta.pal.map(a => new THREE.Vector3(...a.map(v => v ** 2.2))) }, wu = { uLay, uBase, uPal: pal }, wallM = mtl(G.wallV, G.wallF, wu, { side: THREE.DoubleSide });
+  const chunks = [], pal = { value: meta.pal.map(a => new THREE.Vector3(...a.map(v => v ** 2.2))) }, wu = { uLay, uBase, uPal: pal }, wallM = mtl(G.wallV, G.wallF, wu, { side: THREE.DoubleSide, defines: small ? {} : { RICH: 1 } });
   for (const c of meta.near) { const g = new THREE.BufferGeometry(), b = new THREE.InterleavedBuffer(view(Int16Array, c.v, c.n * 6), 6); g.setAttribute('aP', I(b, 4, 0)); g.setAttribute('position', I(b, 3, 0)); g.setAttribute('aU', I(b, 2, 4)); g.setIndex(new THREE.BufferAttribute(view(Uint16Array, c.i, c.k), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...c.mid), c.r); const o = put(g, wallM, 2, 'buildings'); o.frustumCulled = true; chunks.push(o); }
   { // steel and lamp posts
     const m = meta.wires, w = view(Float32Array, m.o, m.n * 9), A = new Float32Array(m.n * 4), B = new Float32Array(m.n * 4), C = new Uint8Array(m.n * 4); for (let i = 0; i < m.n; i++) { A.set(w.subarray(i * 9, i * 9 + 4), i * 4); B.set(w.subarray(i * 9 + 4, i * 9 + 8), i * 4); C.set(m.col[w[i * 9 + 8]], i * 4); }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); const g = inst(q, m.n); g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 4, true));
     put(g, mtl(G.wireV, G.wireF, {}, { ...over, side: THREE.DoubleSide }), 56, 'steel'); }
-  (small ? meta.landlite : meta.land).forEach((c, i) => { const g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(view(Int16Array, c.v, c.n * 4), 4); g.setAttribute('aP', a); g.setAttribute('position', a); g.setIndex(new THREE.BufferAttribute(view(Uint16Array, c.i, c.k), 1));
-    const box = i === 1 ? [-4400, -5000, 8800, 5912.5] : [-16000, -20000, 32000, 32000]; put(g, mtl(G.landV, G.landF, { uScale: { value: new THREE.Vector3(...c.s) }, uLay, uBase, uHill: { value: i === 1 ? mid : far }, uBox: { value: new THREE.Vector4(...box) } }, { side: THREE.DoubleSide, defines: i ? {} : { NEAR: 1 } }), 10 + i, 'land ' + i); });
+  (small ? meta.landlite : meta.land).forEach((c, i) => { const g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(view(Int16Array, c.v, c.n * 4), 4); g.setAttribute('aP', a); g.setAttribute('position', a); g.setIndex(new THREE.BufferAttribute(view(Uint16Array, c.i, c.k), 1)); if (!small) g.setAttribute('normal', slopes(a.array, g.index.array, 4, c.s[0], c.s[2]));
+    const box = i === 1 ? [-4400, -5000, 8800, 5912.5] : [-16000, -20000, 32000, 32000]; put(g, mtl(G.landV, G.landF, { uScale: { value: new THREE.Vector3(...c.s) }, uLay, uBase, uHill: { value: i === 1 ? mid : far }, uBox: { value: new THREE.Vector4(...box) } }, { side: THREE.DoubleSide, defines: { ...(i ? {} : { NEAR: 1 }), ...(small ? {} : { RICH: 1 }) } }), 10 + i, 'land ' + i); });
   const inv = { value: new THREE.Matrix4() }, flat = (a, ix) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (ix) g.setIndex(ix); return g; };
   put(flat(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])), mtl(G.skyV, G.skyF, { uCloud: { value: cloud }, uInv: inv }, { depthWrite: false }), 20, 'sky');
   { const r = 34000; put(flat(new Float32Array([-r, -r, 0, r, -r, 0, r, r, 0, -r, r, 0]), [0, 1, 2, 0, 2, 3]), mtl(G.flatV, G.waterF, { uRip, uShore: { value: shore } }), 14, 'sea'); }

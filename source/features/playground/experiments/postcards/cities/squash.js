@@ -6,7 +6,7 @@ const VS = `#version 300 es
 void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0.,1.); }`;
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; uniform sampler2D t; uniform int lv, kind, stack; uniform ivec2 sz, cols; out uvec4 o;
-// kind: 0 colour, 1 colour and alpha, 2 one channel, 3 first and second grey of a stack, 4 third and fourth.  stack: a sheet of four grey pictures, one above the other, read as four channels.
+// kind: 0 colour, 1 colour and alpha, 2 one channel, 3 first and second grey of a stack, 4 third and fourth.  stack: a sheet of four grey pictures read as four channels, one above the other (1) or two by two (2).
 vec4 p[16];
 uint c565(vec3 c){ uvec3 q=uvec3(clamp(c,0.,1.)*vec3(31.,63.,31.)+.5); return q.r<<11|q.g<<5|q.b; }
 vec3 u565(uint c){ return vec3(float(c>>11),float(c>>5&63u),float(c&31u))/vec3(31.,63.,31.); }
@@ -39,7 +39,7 @@ uvec2 grey(int c){ float a0=0., a1=1.; for(int i=0;i<16;i++){ a0=max(a0,p[i][c])
   if(h0>h1) for(int i=0;i<16;i++){ int k=int((p[i][c]-a1)/(a0-a1)*7.+.5); uint q=k==7?0u:k==0?1u:uint(8-k); int s=16+3*i; if(s<32) w0|=q<<uint(s); if(s>29&&s<32) w1|=q>>uint(32-s); if(s>=32) w1|=q<<uint(s-32); } return uvec2(w0,w1); }
 #endif
 void main(){ ivec2 f=ivec2(gl_FragCoord.xy), nb=(sz+3)/4; int layer=f.y/nb.y; ivec2 b=ivec2(f.x,f.y-layer*nb.y)*4, at=ivec2(layer%cols.x,layer/cols.x)*sz;
-  for(int i=0;i<16;i++){ ivec2 q=min(b+ivec2(i&3,i>>2),sz-1); q=at+ivec2(q.x,sz.y-1-q.y); p[i]=stack>0?vec4(texelFetch(t,q+ivec2(0,sz.y),lv).r,texelFetch(t,q+ivec2(0,sz.y*2),lv).r,texelFetch(t,q+ivec2(0,sz.y*3),lv).r,texelFetch(t,q,lv).r):texelFetch(t,q,lv); }
+  for(int i=0;i<16;i++){ ivec2 q=min(b+ivec2(i&3,i>>2),sz-1); q=at+ivec2(q.x,sz.y-1-q.y); p[i]=stack>1?vec4(texelFetch(t,q+ivec2(sz.x,0),lv).r,texelFetch(t,q+ivec2(0,sz.y),lv).r,texelFetch(t,q+sz,lv).r,texelFetch(t,q,lv).r):stack>0?vec4(texelFetch(t,q+ivec2(0,sz.y),lv).r,texelFetch(t,q+ivec2(0,sz.y*2),lv).r,texelFetch(t,q+ivec2(0,sz.y*3),lv).r,texelFetch(t,q,lv).r):texelFetch(t,q,lv); }
   o=kind==3?uvec4(grey(3),grey(0)):kind==4?uvec4(grey(1),grey(2)):kind==2?uvec4(grey(0),0u,0u):kind==1?uvec4(grey(3),colour()):uvec4(colour(),0u,0u); }`;
 let kits = {}, owner = null;
 const kitFor = (gl, etc) => {
@@ -54,14 +54,16 @@ export function family(gl) { if (gl.getExtension('WEBGL_compressed_texture_s3tc'
  * bitmap: top row first. kind: 'rgb', 'rgba', 'r', or 'rg' and 'ba' for the two halves of a stack. cols, rows, layers: a sheet of pictures that should become layers.
  * stack: four grey pictures one above the other, which become blue-of-nothing, that is alpha, red, green, blue in that order.
  */
-export async function blocks(gl, bitmap, etc, { kind = 'rgb', cols = 1, rows = 1, layers = 1, mip = true, stack = false } = {}) {
+export async function blocks(gl, bitmap, etc, { kind = 'rgb', cols = 1, rows = 1, layers = 1, mip = true, stack = false, quarters = null } = {}) {
   const k = kitFor(gl, etc), w0 = bitmap.width / cols, h0 = bitmap.height / rows / (stack ? 4 : 1), src = gl.createTexture(), tgt = gl.createTexture(), fb = gl.createFramebuffer(), n4 = kind === 'rgba' || kind === 'rg' || kind === 'ba' ? 4 : 2;
   for (const [a, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE], [gl.UNPACK_ALIGNMENT, 4], [gl.UNPACK_ROW_LENGTH, 0]]) gl.pixelStorei(a, v);
-  gl.activeTexture(gl.TEXTURE0); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindTexture(gl.TEXTURE_2D, src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.activeTexture(gl.TEXTURE0); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindTexture(gl.TEXTURE_2D, src); 
+  if (quarters) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w0 * 2, h0 * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); quarters.forEach((b, i) => gl.texSubImage2D(gl.TEXTURE_2D, 0, i % 2 * w0, (i >> 1) * h0, gl.RGBA, gl.UNSIGNED_BYTE, b)); }
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.NEAREST_MIPMAP_NEAREST : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tgt); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, Math.ceil(w0 / 4), Math.ceil(h0 / 4) * layers); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tgt, 0);
   gl.useProgram(k.p); gl.bindVertexArray(k.vao); for (const c of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE]) gl.disable(c); gl.colorMask(true, true, true, true);
-  gl.uniform1i(k.kind, { rgb: 0, rgba: 1, r: 2, rg: 3, ba: 4 }[kind]); gl.uniform1i(k.stack, stack ? 1 : 0); gl.uniform2i(k.cols, cols, rows);
+  gl.uniform1i(k.kind, { rgb: 0, rgba: 1, r: 2, rg: 3, ba: 4 }[kind]); gl.uniform1i(k.stack, quarters ? 2 : stack ? 1 : 0); gl.uniform2i(k.cols, cols, rows);
   const levels = []; let total = 0;
   for (let w = w0, h = h0; ; ) { const bw = Math.ceil(w / 4), bh = Math.ceil(h / 4) * layers; levels.push({ w, h, bw, bh, at: total }); total += bw * bh * 16; if (!mip || (w === 1 && h === 1)) break; const a = w >> 1, b = h >> 1; if (layers > 1 && (!a || !b)) break; w = Math.max(1, a); h = Math.max(1, b); }
   // Asked for all at once, and picked up when the chip is done: the page never stands still for it.
@@ -72,7 +74,10 @@ export async function blocks(gl, bitmap, etc, { kind = 'rgb', cols = 1, rows = 1
   return { mips, bytes, w: w0, h: h0 };
 }
 export async function squash(renderer, bitmap, fam, o = {}) {
-  const etc = fam === 'etc', work = blocks(renderer.getContext(), bitmap, etc, o); renderer.resetState(); bitmap.close?.(); const { mips, bytes, w, h } = await work, kind = o.kind ?? 'rgb', L = o.layers ?? 1;
+  // Many phones take no picture over 4096 a side, and a stack of four can be taller. It would come out black, so its four go up two by two.
+  const etc = fam === 'etc', gl = renderer.getContext(), h4 = bitmap.height / 4, isTall = o.stack && !(o.cols > 1) && bitmap.height > gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const quarters = isTall ? await Promise.all([0, 1, 2, 3].map(i => createImageBitmap(bitmap, 0, i * h4, bitmap.width, h4, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))) : null;
+  const work = blocks(gl, bitmap, etc, { ...o, quarters }); renderer.resetState(); bitmap.close?.(); quarters?.forEach(b => b.close?.()); const { mips, bytes, w, h } = await work, kind = o.kind ?? 'rgb', L = o.layers ?? 1;
   const f = etc ? { rgb: THREE.RGB_ETC2_Format, rgba: THREE.RGBA_ETC2_EAC_Format, r: THREE.R11_EAC_Format, rg: THREE.RG11_EAC_Format, ba: THREE.RG11_EAC_Format }[kind] : { rgb: THREE.RGB_S3TC_DXT1_Format, rgba: THREE.RGBA_S3TC_DXT5_Format, r: THREE.RED_RGTC1_Format, rg: THREE.RED_GREEN_RGTC2_Format, ba: THREE.RED_GREEN_RGTC2_Format }[kind];
   return { texture: L > 1 ? new THREE.CompressedArrayTexture(mips, w, h, L, f, THREE.UnsignedByteType) : new THREE.CompressedTexture(mips, w, h, f, THREE.UnsignedByteType), bytes };
 }

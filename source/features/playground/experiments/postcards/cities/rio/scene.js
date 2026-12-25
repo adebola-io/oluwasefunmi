@@ -24,6 +24,18 @@ export function detectTier(gl) {
 // Packed files are plain gzip under a neutral name, so no server or browser unpacks them on the way.
 const gunzip = async r => new Uint8Array(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
+/** The direction each corner of a mesh faces, eased between the triangles round it. */
+function slopes(p, ix, w, sx = 1, sz = 1) {
+  const n = new Float32Array(p.length / w * 3);
+  for (let i = 0; i < ix.length; i += 3) {
+    const a = ix[i] * w, b = ix[i + 1] * w, c = ix[i + 2] * w, ux = (p[b] - p[a]) * sx, uy = (p[b + 1] - p[a + 1]) * sx, uz = (p[b + 2] - p[a + 2]) * sz, vx = (p[c] - p[a]) * sx, vy = (p[c + 1] - p[a + 1]) * sx, vz = (p[c + 2] - p[a + 2]) * sz;
+    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; if (z < 0) { x = -x; y = -y; z = -z; }
+    for (const k of [a, b, c]) { const o = k / w * 3; n[o] += x; n[o + 1] += y; n[o + 2] += z; }
+  }
+  const out = new Int8Array(n.length); for (let i = 0; i < n.length; i += 3) { const l = 127 / (Math.hypot(n[i], n[i + 1], n[i + 2]) || 1); out[i] = n[i] * l; out[i + 1] = n[i + 1] * l; out[i + 2] = n[i + 2] * l; }
+  return new THREE.BufferAttribute(out, 3, true);
+}
+
 export async function createRio(renderer, { base = './assets/', tier = detectTier(renderer.getContext()), compressed = true, signal, onProgress = () => {} } = {}) {
   const T = typeof tier === 'string' ? TIERS[tier] : tier, gl = renderer.getContext(), full = T.name === 'high';
   const etc = compressed && !!gl.getExtension('WEBGL_compressed_texture_etc');
@@ -85,8 +97,9 @@ export async function createRio(renderer, { base = './assets/', tier = detectTie
   { const n = meta.wires.n, w = view(Float32Array, meta.wires.o, n * 9), A = new Float32Array(n * 4), B = new Float32Array(n * 4), C = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { A.set(w.subarray(i * 9, i * 9 + 4), i * 4); B.set(w.subarray(i * 9 + 4, i * 9 + 8), i * 4); C.set(meta.sw[w[i * 9 + 8]], i * 4); }
     const g = inst(quad(-1, 0, 1, 1), n); g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 4, true)); put(g, mat(G.wireV, G.wireF, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }), 60, 'posts'); }
   // --- ground: one mesh cut into thirteen wedges, so that what is behind you costs nothing
-  { const c = full ? meta.land_full : meta.land_lite, B = full ? big : blob, p = new THREE.BufferAttribute(at(B, Float32Array, c.v, c.n * 3), 3), ix = new THREE.BufferAttribute(at(B, c.big ? Uint32Array : Uint16Array, c.i, c.k), 1), m = mat(G.landV, G.landF, { uA: { value: mount }, uB: { value: city }, uF: { value: far }, uLay, uMean }, { side: THREE.DoubleSide });
-    for (const [i, q] of c.g.entries()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setIndex(ix); g.setDrawRange(q[0], q[1]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q[2], q[3], q[4]), q[5]); put(g, m, 10, 'land ' + i).frustumCulled = i > 0; } }
+  { const c = full ? meta.land_full : meta.land_lite, B = full ? big : blob, p = new THREE.BufferAttribute(at(B, Float32Array, c.v, c.n * 3), 3), ix = new THREE.BufferAttribute(at(B, c.big ? Uint32Array : Uint16Array, c.i, c.k), 1), m = mat(G.landV, G.landF, { uA: { value: mount }, uB: { value: city }, uF: { value: far }, uLay, uMean }, { side: THREE.DoubleSide, defines: full ? { RICH: 1 } : {} });
+    const slope = full && slopes(p.array, ix.array, 3); // which way the ground faces, eased across its corners
+    for (const [i, q] of c.g.entries()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', p); if (full) g.setAttribute('normal', slope); g.setIndex(ix); g.setDrawRange(q[0], q[1]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q[2], q[3], q[4]), q[5]); put(g, m, 10, 'land ' + i).frustumCulled = i > 0; } }
   const inv = { value: new THREE.Matrix4() };
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); put(g, mat(G.skyV, G.skyF, { uSky: { value: cloud }, uInv: inv }, { depthWrite: false }), 20, 'sky'); }
   // --- the city and the forest, streamed: only what this view needs, never more than the budget

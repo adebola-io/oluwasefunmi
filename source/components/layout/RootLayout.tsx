@@ -30,10 +30,10 @@ export function RootLayout() {
 
   // Back links need the page the visitor came from; follow the router's
   // history to know it.
+  const route = router.getCurrentRoute();
+  const mirror = createHistoryMirror(route.peek()?.fullPath ?? null);
+  route.listen((next) => previous.set(mirror.follow(next.fullPath)));
   onSetup(() => {
-    const mirror = createHistoryMirror(
-      router.getCurrentRoute().get()?.fullPath ?? null
-    );
     const handleLoad = (event: RouteLoadCompletedEvent) => {
       previous.set(mirror.record(event));
     };

@@ -4,13 +4,14 @@
 // The group is Y-up and in metres. Origin: the middle of the Opera House, at harbour level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import * as SHORE from './shore.js';
 import { take as fetch } from '../early';
 import { squash, family } from '../squash.js';
 
 export const TIERS = { // mp: the most pixels to draw, in millions, whatever the screen
-  low:    { name: 'low',    dpr: 1.25, mp: .62, trees: 3600,  far: 2400,  mirrorTrees: 0,    leafy: false, aniso: 2, lod: 1.25, reach: 60,  small: true },
-  medium: { name: 'medium', dpr: 1.75, mp: 1.1, trees: 6000,  far: 4600,  mirrorTrees: 400,  leafy: true,  aniso: 4, lod: 1.0,  reach: 110, small: true },
-  high:   { name: 'high',   dpr: 1.5,   mp: 2.4, trees: 12000, far: 13000, mirrorTrees: 1200, leafy: true,  aniso: 8, lod: .6,   reach: 400, small: false },
+  low:    { name: 'low',    dpr: 1.25, mp: .62, trees: 3600,  far: 2400,  shore: 0,   leafy: false, aniso: 2, lod: 1.25, reach: 60,  small: true },
+  medium: { name: 'medium', dpr: 1.75, mp: 1.1, trees: 6000,  far: 4600,  shore: 1, leafy: true,  aniso: 4, lod: 1.0,  reach: 110, small: true },
+  high:   { name: 'high',   dpr: 1.5,   mp: 2.4, trees: 12000, far: 13000, shore: 2, leafy: true,  aniso: 8, lod: .6,   reach: 400, small: false },
 };
 export function detectTier(gl) {
   const ext = gl?.getExtension('WEBGL_debug_renderer_info'), chip = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
@@ -86,11 +87,15 @@ export async function createSydney(renderer, { base = './assets/', tier = detect
   const block = new THREE.BufferGeometry(); { const p = [], n = []; for (const [nx, ny] of [[1, 0], [0, 1]]) { /* the chip turns these two towards you */ const t = [-ny, nx], c = (s, z) => [nx + t[0] * s, ny + t[1] * s, z]; for (const v of [c(-1, 0), c(1, 0), c(1, 1), c(-1, 0), c(1, 1), c(-1, 1)]) { p.push(...v); n.push(nx, ny, 0); } } // roof: four slopes up to a ridge; on a flat roof the ridge lies level with the eaves
     for (const [nx, ny, vs] of [[0, -1, [[-1, -1, 1], [1, -1, 1], [1, 0, 2], [-1, -1, 1], [1, 0, 2], [-1, 0, 2]]], [0, 1, [[1, 1, 1], [-1, 1, 1], [-1, 0, 2], [1, 1, 1], [-1, 0, 2], [1, 0, 2]]], [1, 0, [[1, -1, 1], [1, 1, 1], [1, 0, 2]]], [-1, 0, [[-1, 1, 1], [-1, -1, 1], [-1, 0, 2]]]]) for (const v of vs) { p.push(...v); n.push(nx, ny, 1); } block.setAttribute('position', new THREE.BufferAttribute(new Int8Array(p), 3)); block.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(n), 3)); }
   const card = new THREE.BufferGeometry(); card.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); card.setIndex([0, 1, 2, 0, 2, 3]);
-  const S = [], stream = (key, geo, words, cap, v, f, u, mirror, opt) => {
+  // What stands by the water is mirrored whole, all the time. Picking the nearest for each view made reflections come and go.
+  const mirrored = [], shore = (lists, src, words, g2) => { // the upside-down copy keeps its own short list, which never changes
+    const at = lists.flatMap(l => { let i = 0; return l.split('.').map(s => i += parseInt(s, 36)); }), a = new Int16Array(at.length * words), b = new THREE.InstancedInterleavedBuffer(a, words); g2.setAttribute('iP', new THREE.InterleavedBufferAttribute(b, 4, 0)); if (words > 4) g2.setAttribute('iS', new THREE.InterleavedBufferAttribute(b, 4, 4));
+    const fill = () => { let n = 0; for (const i of at) if (src[i * words + 2]) { for (let j = 0; j < words; j++) a[n * words + j] = src[i * words + j]; n++; } g2.instanceCount = n; b.needsUpdate = true; }; fill(); mirrored.push(fill); };
+  const S = [], stream = (key, geo, words, cap, v, f, u, opt) => {
     const M = meta[key], src = view(Int16Array, M.o, M.n * words), buf = new THREE.InstancedInterleavedBuffer(new Int16Array(Math.min(cap, M.n) * words), words); buf.setUsage(THREE.DynamicDrawUsage); const g = inst(geo, 0); g.setAttribute('iP', new THREE.InterleavedBufferAttribute(buf, 4, 0)); if (words > 4) g.setAttribute('iS', new THREE.InterleavedBufferAttribute(buf, 4, 4));
-    const m = both(() => mtl(v, f, u, opt), 0); put(g, m[0], 5, key); const g2 = inst(geo, 0); for (const a in g.attributes) g2.setAttribute(a, g.attributes[a]); const mm = mirror ? put(g2, m[1], -10, key + ' mirror') : null; S.push({ M, src, buf, g, g2, mm, words, cap: Math.min(cap, M.n), mirror, k: key === 'far' ? 1 : .85 }); };
-  stream('far', block, 8, T.far, G.farV, G.wallF, wu, 0, { side: THREE.FrontSide, ...solid, defines: { CITY: 1 } });
-  stream('trees', card, 4, T.trees, G.treeV, G.treeF, { uPl: { value: plants }, uSize: { value: meta.plants } }, T.mirrorTrees, { side: THREE.DoubleSide, ...keep, ...(T.leafy ? { defines: { LEAFY: 1 } } : {}) });
+    const m = both(() => mtl(v, f, u, opt), 0); put(g, m[0], 5, key); if (SHORE[key] && T.shore) { const g2 = inst(geo, 0); shore(SHORE[key].slice(0, T.shore), src, words, g2); put(g2, m[1], -10, key + ' mirror'); } S.push({ M, src, buf, g, words, cap: Math.min(cap, M.n), k: key === 'far' ? 1 : .85 }); };
+  stream('far', block, 8, T.far, G.farV, G.wallF, wu, { side: THREE.FrontSide, ...solid, defines: { CITY: 1 } });
+  stream('trees', card, 4, T.trees, G.treeV, G.treeF, { uPl: { value: plants }, uSize: { value: meta.plants } }, { side: THREE.DoubleSide, ...keep, ...(T.leafy ? { defines: { LEAFY: 1 } } : {}) });
   root.updateMatrixWorld(true);
   const local = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), ld = new THREE.Vector3(), dir = new THREE.Vector3(), rootInv = new THREE.Matrix4(), size = new THREE.Vector2(), MAXT = 1100, tid = new Uint16Array(MAXT), dst = new Float32Array(MAXT), cnt = new Uint32Array(MAXT), order = new Uint16Array(MAXT); let turn = 0, stale = 0, first = true, reach = T.reach;
   const pick = (cam, s) => { // choosing what to draw: nearest and biggest first, no memory allocated
@@ -98,7 +103,7 @@ export async function createSydney(renderer, { base = './assets/', tier = detect
     for (let i = 0; i < M.length && n < MAXT; i++) { const q = M[i], dx = q[2] - local.x, dy = q[3] - local.y, dz = local.z, d2 = Math.hypot(dx, dy), l = Math.hypot(d2, dz) || 1; if (d2 > q[4] + 40) { const c = (dx * dir.x + dy * dir.y - dz * dir.z) / l; if (Math.acos(Math.min(1, Math.max(-1, c))) - Math.asin(Math.min(1, (q[4] + 30) / l)) > half) continue; } const d = Math.max(1, l - q[4]); let j = n - 1; tid[n] = i; dst[n] = d; while (j >= 0 && dst[order[j]] > d) { order[j + 1] = order[j]; j--; } order[j + 1] = n++; }
     let th = T.lod * .0042 * vf / .47; for (let t = 0; t < 14; t++) { let tot = 0; for (let i = 0; i < n; i++) { const q = M[tid[i]], e = q[5], need = th * dst[i] * s.k; let j = 0; while (j < 8 && e[j + 1] >= need) j++; const c = e[0] < need ? 0 : j === 8 ? q[1] : Math.max(1, Math.round((j + (e[j] - need) / Math.max(.01, e[j] - e[j + 1])) / 8 * q[1])); cnt[i] = Math.min(c, q[1]); tot += cnt[i]; } if (tot <= s.cap) break; th *= 1.22; }
     let o = 0; const out = s.buf.array, w = s.words; for (let i = 0; i < n; i++) { const c = order[i], q = M[tid[c]], m = Math.min(cnt[c], s.cap - o) * w; if (m <= 0) continue; const a = q[0] * w, b = o * w; for (let j = 0; j < m; j++) out[b + j] = s.src[a + j]; o += m / w; }
-    s.buf.clearUpdateRanges(); s.buf.addUpdateRange(0, o * w); s.buf.needsUpdate = true; s.g.instanceCount = o; if (s.mm) s.g2.instanceCount = Math.min(o, s.mirror); };
+    s.buf.clearUpdateRanges(); s.buf.addUpdateRange(0, o * w); s.buf.needsUpdate = true; s.g.instanceCount = o; };
   // --- night: fetched the first time it is wanted
   let night = null, want = 0, extras = [];
   const loadNight = () => night ??= (async () => { const was = stage; stage = 'full/'; const wait = pic('glow', { mip: false, one: true }); stage = was; const gw = await wait; U.uGlow.value = gw;
@@ -113,7 +118,7 @@ export async function createSydney(renderer, { base = './assets/', tier = detect
   };
   const api = { group, tier: T, refine, nightFiles: [`${base}full/glow.webp`], prepareNight: () => loadNight(), format: fam === 'etc' ? 'ETC2' : fam === 's3tc' ? 'S3TC' : 'RGBA', meta, get gpuTextureBytes() { return gpu; }, get geometryBytes() { return blob.byteLength; }, eased: 0, 
     /** For a machine that is still slow at its lowest sharpness: draw less, in steps. Returns false when there is nothing left to give. */
-    ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S) if (s.k < 1) { s.cap = Math.max(20, Math.round(s.cap * .62)); if (s.mm && api.eased > 1) s.mm.visible = false; } stale = S.length; return true; }, // fewer trees, never fewer buildings
+    ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S) if (s.k < 1) { s.cap = Math.max(20, Math.round(s.cap * .62)); } stale = S.length; return true; }, // fewer trees, never fewer buildings
     async setNight(on, instant = false) { if (on) await loadNight(); want = on ? 1 : 0; if (instant) dusk(want); }, get night() { return want === 1; },
     /** The lowest the camera may go here, east and north in metres. */
     lowest(east, north) { return Math.max(2.2, api.floor(east, -north) + 2); },
@@ -123,7 +128,7 @@ export async function createSydney(renderer, { base = './assets/', tier = detect
     deck(t, side, out) { const { c, u, x, half } = meta.deck, z = Math.abs(t) <= half ? 58.8 - 2.6 * (t / half) ** 2 : 56.2 - (Math.abs(t) - half) * .024; return out.set(c[0] + side * x[0] + t * u[0], z, -(c[1] + side * x[1] + t * u[1])); },
     update(cam, t) {
       cam.updateMatrixWorld(); root.updateWorldMatrix(true, false); rootInv.copy(root.matrixWorld).invert(); local.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(rootInv); cam.getWorldDirection(dir).transformDirection(rootInv); U.uCam.value.copy(local); const step = Math.min(.1, Math.max(0, t - (api.last ?? t))); api.last = t; if (U.uN.value !== want) dusk(Math.abs(want - U.uN.value) < .012 ? want : U.uN.value + Math.sign(want - U.uN.value) * Math.max(step, .008) * .5); U.uTime.value = t % 7200; renderer.getDrawingBufferSize(size); U.uRes.value.copy(size); U.uRV.value.multiplyMatrices(cam.matrixWorldInverse, root.matrixWorld); U.uRI.value.copy(rootInv); inv.value.multiplyMatrices(rootInv, cam.matrixWorld).multiply(cam.projectionMatrixInverse);
-      for (const o of chunks) { const u = o.userData, c = u.c, d = Math.hypot(local.x - c.mid[0], local.y - c.mid[1], local.z - c.mid[2]) - c.r; if (!u.mirror) o.geometry = d > reach * (u.hero ? 2.2 : .8) ? u.lite : u.full; else o.visible = local.z < 220 && d < (T.name === 'low' ? 520 : 1500); }
+      for (const o of chunks) { const u = o.userData, c = u.c, d = Math.hypot(local.x - c.mid[0], local.y - c.mid[1], local.z - c.mid[2]) - c.r; if (!u.mirror) o.geometry = d > reach * (u.hero ? 2.2 : .8) ? u.lite : u.full; }
       if (first) { for (const q of S) pick(cam, q); first = false; last.copy(local); ld.copy(dir); } else if (stale > 0) { pick(cam, S[turn++ % S.length]); stale--; } else if (local.distanceToSquared(last) > 60 || dir.dot(ld) < .9985) { last.copy(local); ld.copy(dir); stale = S.length; } },
     dispose() { root.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); for (const x of [...Object.values(live), light, light2 ?? light, shadow, ao, mat, ripple, cloud, skylo, mid, road2, green2, sun2, dark, U.uGlow.value]) x.dispose(); } };
   return api;

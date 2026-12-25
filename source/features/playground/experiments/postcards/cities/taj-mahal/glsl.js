@@ -70,12 +70,12 @@ void main(){ vec3 v=uCam-vP; float d=length(v); v/=d; vec2 p=vP.xy; const mat2 R
   float swell=vn2(p*.013+uTime*.01); vec2 g=(texture(uRip,p/23.+vec2(uTime*.010,uTime*.005)).rg-.5)*.34+R*(texture(uRip,R*p/7.3+vec2(-uTime*.026,uTime*.016)).rg-.5)*.24+(texture(uRip,p/71.-uTime*.003).rg-.5)*.20; g*=mix(.25,1.25,smoothstep(.3,.75,swell));
   vec3 n=normalize(vec3(-g,1.)); float nv=max(dot(n,v),.02), F=.02+.98*pow(1.-nv,5.); F=min(F,.86); vec3 r=reflect(-v,n); r.z=abs(r.z)+.02; r=normalize(r); float sh=1.-lit(vec3(p+g*9.,.4)), hz=1.-exp(-pow(d*.00034,1.25));
   vec3 deep=mix(vec3(.030,.098,.150),vec3(.046,.126,.180),vn2(p*.012+2.))*mix(1.,.62,sh); deep*=mix(vec3(1.),vec3(.075,.095,.145),uN);
-  float s=dot(g,normalize(v.xy+1e-5)), w=mix(.10,.20,smoothstep(20.,330.,d)), cut=smoothstep(-w,w,s-.085)*.55; if(uMirror<.5) cut=1.; vec3 S=uN>.5?uMoon:uSun, sky=above(r,3.5); float sp=max(dot(r,S),0.); sp=(pow(sp,700.)*9.+pow(sp,60.)*.30)*(1.-sh*(1.-uN));
+  float s=dot(g,normalize(v.xy+1e-5)), w=mix(.10,.20,smoothstep(20.,330.,d)), cut=smoothstep(-w,w,s-.085)*.55; cut=mix(1.,cut,uMirror); vec3 S=uN>.5?uMoon:uSun, sky=above(r,3.5); float sp=max(dot(r,S),0.); sp=(pow(sp,700.)*9.+pow(sp,60.)*.30)*(1.-sh*(1.-uN));
   vec3 c=deep*(1.-F)+sky*F*cut+mix(vec3(1.,.88,.70),vec3(.16,.19,.25),uN)*sp*.5; float al=1.-F*(1.-cut); al=mix(al,1.,hz*.55); o=vec4(show(haze(c,vP))*al,al); }`;
 export const poolF = COMMON + WAVES + /* glsl */ `
 // The garden channels: shallow, still, with a pale turquoise bed that shows when you look down.
 void main(){ vec3 v=uCam-vP; float d=length(v); v/=d; vec2 p=vP.xy; vec2 g=((texture(uRip,p/9.+vec2(uTime*.008,uTime*.006)).rg-.5)+(texture(uRip,p.yx/3.7-vec2(uTime*.011,-uTime*.009)).rg-.5)*.7)*.045; vec3 n=normalize(vec3(-g,1.)); float nv=max(dot(n,v),.02), F=min(.03+.97*pow(1.-nv,4.6),.93); vec3 r=reflect(-v,n); r.z=abs(r.z)+.01; r=normalize(r); vec3 k=nearLit(p); vec3 L=SUNL*uSun.z*k.r+uML*uMoon.z*k.g+SKYL*k.b;
-  float bed=vn2(p*.9)*.5+vn2(p*3.1)*.5; vec3 deep=mix(vec3(.190,.360,.320),vec3(.250,.430,.385),bed)*L*.66; float s=dot(g,normalize(v.xy+1e-5)), cut=uMirror<.5||vP.z>uPl+.3?1.:smoothstep(.010,.030,s)*.5; vec3 S=uN>.5?uMoon:uSun; float sp=pow(max(dot(r,S),0.),900.)*7.*mix(k.r,k.g,uN);
+  float bed=vn2(p*.9)*.5+vn2(p*3.1)*.5; vec3 deep=mix(vec3(.190,.360,.320),vec3(.250,.430,.385),bed)*L*.66; float s=dot(g,normalize(v.xy+1e-5)), cut=vP.z>uPl+.3?1.:mix(1.,smoothstep(.010,.030,s)*.5,uMirror); vec3 S=uN>.5?uMoon:uSun; float sp=pow(max(dot(r,S),0.),900.)*7.*mix(k.r,k.g,uN);
   vec3 c=deep*(1.-F)+above(r,2.)*F*cut+mix(vec3(1.,.88,.70),vec3(.16,.19,.25),uN)*sp; float al=1.-F*(1.-cut); o=vec4(show(haze(c,vP))*al,al); }`;
 export const lampV = COMMON + V + /* glsl */ `
 in vec3 position; in vec4 iA; in vec4 iB; uniform vec2 uRes; out vec2 vQ; out vec3 vC; out float vK;

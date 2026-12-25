@@ -4,12 +4,13 @@
 // The group is Y-up and in metres. Origin: the middle of the pylon, at water level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import * as SHORE from './shore.js';
 import { take as fetch } from '../early';
 
 export const TIERS = {
-  low:    { name: 'low',    dpr: 1.25, parts: 700, reach: 80, near3d: [6, 230, 4.6], tanks: 90, houses: 8500,  trees: 6500,  mirrorHouses: 0,    mirrorTrees: 0,    leafy: false, aniso: 1, lod: 1.25, near: 2048, layer: 256 },
-  medium: { name: 'medium', dpr: 1.75, parts: 1400, reach: 110, near3d: [12, 360, 6], tanks: 200, houses: 12000, trees: 12000,  mirrorHouses: 500,  mirrorTrees: 700,  leafy: true,  aniso: 4, lod: 1.0, near: 2048, layer: 256 },
-  high:   { name: 'high',   dpr: 2, parts: 5000, reach: 190, near3d: [44, 800, 9],    tanks: 500, houses: 26000, trees: 26000, mirrorHouses: 2600, mirrorTrees: 3000, leafy: true,  aniso: 8, lod: .5, near: 2048, layer: 512 },
+  low:    { name: 'low',    dpr: 1.25, parts: 700, reach: 80, near3d: [6, 230, 4.6], tanks: 90, houses: 8500,  trees: 6500,  shore: 0,   leafy: false, aniso: 1, lod: 1.25, near: 2048, layer: 256 },
+  medium: { name: 'medium', dpr: 1.75, parts: 1400, reach: 110, near3d: [12, 360, 6], tanks: 200, houses: 12000, trees: 12000,  shore: 1, leafy: true,  aniso: 4, lod: 1.0, near: 2048, layer: 256 },
+  high:   { name: 'high',   dpr: 2, parts: 5000, reach: 190, near3d: [44, 800, 9],    tanks: 500, houses: 26000, trees: 26000, shore: 2, leafy: true,  aniso: 8, lod: .5, near: 2048, layer: 512 },
 };
 /** Same idea as Window Seat: little memory means the lean set; phones that will not say get the middle one. */
 export function detectTier(gl) {
@@ -103,19 +104,23 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
     house.setAttribute('position', new THREE.BufferAttribute(new Int8Array(p), 3)); house.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(n), 3)); }
   const card = new THREE.BufferGeometry(); { const k = .56, p = [[-k, -1], [k, -1], [1, -k], [1, k], [k, 1], [-k, 1], [-1, k], [-1, -k]]; card.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p.flatMap(q => [...q, 0])), 3)); card.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]); }
   const S = [], uNearK = { value: 0 };
-  const stream = (key, geo, words, cap, v, f, u, mirror, opt = {}) => {
+  // What stands by the water is mirrored whole, all the time. Picking the nearest for each view made reflections come and go.
+  const mirrored = [], shore = (lists, src, words, g2) => { // the upside-down copy keeps its own short list, which never changes
+    const at = lists.flatMap(l => { let i = 0; return l.split('.').map(s => i += parseInt(s, 36)); }), a = new Int16Array(at.length * words), b = new THREE.InstancedInterleavedBuffer(a, words); g2.setAttribute('iP', new THREE.InterleavedBufferAttribute(b, 4, 0)); if (words > 4) g2.setAttribute('iS', new THREE.InterleavedBufferAttribute(b, 4, 4));
+    const fill = () => { let n = 0; for (const i of at) if (src[i * words + 2]) { for (let j = 0; j < words; j++) a[n * words + j] = src[i * words + j]; n++; } g2.instanceCount = n; b.needsUpdate = true; }; fill(); mirrored.push(fill); };
+  const stream = (key, geo, words, cap, v, f, u, opt = {}) => {
     const M = meta[key], src = view(Int16Array, M.o, M.n * words), buf = new THREE.InstancedInterleavedBuffer(new Int16Array(Math.min(cap, M.n) * words), words); buf.setUsage(THREE.DynamicDrawUsage); const g = inst(geo, 0); g.setAttribute('iP', new THREE.InterleavedBufferAttribute(buf, 4, 0)); if (words > 4) g.setAttribute('iS', new THREE.InterleavedBufferAttribute(buf, 4, 4));
-    const m = both(() => mat(v, f, u, opt), 0), mesh = put(g, m[0], 5, key), g2 = inst(geo, 0); for (const k in g.attributes) g2.setAttribute(k, g.attributes[k]); const mm = mirror ? put(g2, m[1], -10, key + ' mirror') : null;
-    S.push({ M, src, buf, g, g2, mm, words, cap: Math.min(cap, M.n), mirror, k: key === 'houses' ? 1 : .85 }); return mesh; };
-  stream('houses', house, 8, T.houses, G.houseV, G.houseF, { uLay: { value: layers }, uMean, uWin, uRoom, uRect, uTint: { value: TINT } }, T.mirrorHouses, { side: THREE.DoubleSide });
-  stream('trees', card, 4, T.trees, G.treeV, G.treeF, { uPl: { value: plants }, uSize: { value: meta.plants.map(p => p[0]) }, uNearK }, T.mirrorTrees, { side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, // soft edges must not make the canvas itself see-through
+    const m = both(() => mat(v, f, u, opt), 0), mesh = put(g, m[0], 5, key); if (SHORE[key] && T.shore) { const g2 = inst(geo, 0); shore(SHORE[key].slice(0, T.shore), src, words, g2); put(g2, m[1], -10, key + ' mirror'); }
+    S.push({ M, src, buf, g, words, cap: Math.min(cap, M.n), k: key === 'houses' ? 1 : .85 }); return mesh; };
+  stream('houses', house, 8, T.houses, G.houseV, G.houseF, { uLay: { value: layers }, uMean, uWin, uRoom, uRect, uTint: { value: TINT } }, { side: THREE.DoubleSide });
+  stream('trees', card, 4, T.trees, G.treeV, G.treeF, { uPl: { value: plants }, uSize: { value: meta.plants.map(p => p[0]) }, uNearK }, { side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, // soft edges must not make the canvas itself see-through
      ...(T.leafy ? { defines: { LEAFY: 1 } } : {}) });
   // --- water tanks on stands
   { const p = [], n = [], q = [], tri = (a, b, c, part) => { const u = new THREE.Vector3(...a), v = new THREE.Vector3(...b), w = new THREE.Vector3(...c), m = v.clone().sub(u).cross(w.clone().sub(u)).normalize(); for (const x of [a, b, c]) { p.push(...x); n.push(m.x, m.y, m.z); q.push(part); } }, quad = (a, b, c, d, k) => { tri(a, b, c, k); tri(a, c, d, k); };
     for (const [x, y] of [[-.62, -.62], [.62, -.62], [.62, .62], [-.62, .62]]) { const t = .06, k = [[x - t, y - t], [x + t, y - t], [x + t, y + t], [x - t, y + t]]; for (let i = 0; i < 4; i++) { const a = k[i], b = k[(i + 1) % 4]; quad([...a, 0], [...b, 0], [...b, 1], [...a, 1], 0); } }
     { const t = .8, k = [[-t, -t], [t, -t], [t, t], [-t, t]]; for (let i = 0; i < 4; i++) { const a = k[i], b = k[(i + 1) % 4]; quad([...a, -.08], [...b, -.08], [...b, 0], [...a, 0], 1); } }
     const N = 10, ring = [[.72, 0], [.75, .12], [.75, 1.15], [.60, 1.42], [.22, 1.52]], at = (r, i, z) => [r * Math.cos(i * 6.2832 / N), r * Math.sin(i * 6.2832 / N), z]; for (let j = 0; j < 4; j++) for (let i = 0; i < N; i++) quad(at(ring[j][0], i, ring[j][1]), at(ring[j][0], i + 1, ring[j][1]), at(ring[j + 1][0], i + 1, ring[j + 1][1]), at(ring[j + 1][0], i, ring[j + 1][1]), 1); for (let i = 1; i < N - 1; i++) tri(at(.22, 0, 1.52), at(.22, i, 1.52), at(.22, i + 1, 1.52), 1);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n), 3)); g.setAttribute('part', new THREE.BufferAttribute(new Float32Array(q), 1)); stream('tanks', g, 4, T.tanks, G.tankV, G.plainF, {}, 0); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n), 3)); g.setAttribute('part', new THREE.BufferAttribute(new Float32Array(q), 1)); stream('tanks', g, 4, T.tanks, G.tankV, G.plainF, {}); }
   // --- what sticks out of the walls: only on houses close by, only on the sides you can see, never more than the cap
   const PW = 16, pBuf = new THREE.InstancedInterleavedBuffer(new Int16Array(T.parts * PW), PW); pBuf.setUsage(THREE.DynamicDrawUsage); let pGeo;
   { const p = [], n = [], f = (a, b, c, d, m) => { for (const v of [a, b, c, a, c, d]) { p.push(...v); n.push(...m); } }; f([-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1], [0, 0, 1]); f([-1, 1, 1], [1, 1, 1], [1, 1, 0], [-1, 1, 0], [0, 1, 0]); f([-1, -1, 0], [1, -1, 0], [1, -1, 1], [-1, -1, 1], [0, -1, 0]); f([1, -1, 1], [1, -1, 0], [1, 1, 0], [1, 1, 1], [1, 0, 0]); f([-1, -1, 0], [-1, -1, 1], [-1, 1, 1], [-1, 1, 0], [-1, 0, 0]);
@@ -158,7 +163,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
     let th = T.lod * .0042 * vf / .47, tot = 0;
     for (let tries = 0; tries < 14; tries++) { tot = 0; for (let i = 0; i < k; i++) { const q = M[tid[i]], e = q[5], need = th * dst[i] * s.k * (dst[i] > 900 ? 1.35 : 1); let j = 0; while (j < 8 && e[j + 1] >= need) j++; const n = e[0] < need ? 0 : j === 8 ? q[1] : Math.max(1, Math.round((j + (e[j] - need) / Math.max(.01, e[j] - e[j + 1])) / 8 * q[1])); cnt[i] = Math.min(n, q[1]); tot += cnt[i]; } if (tot <= s.cap) break; th *= 1.22; }
     let o = 0; const out = s.buf.array, w = s.words, src = s.src; for (let i = 0; i < k; i++) { const c = order[i], q = M[tid[c]], n = Math.min(cnt[c], s.cap - o) * w; if (n <= 0) continue; const a = q[0] * w, b = o * w; for (let j = 0; j < n; j++) out[b + j] = src[a + j]; o += n / w; }
-    if (record) s.used = Array.from({ length: k }, (_, c) => [tid[c], cnt[c]]); s.buf.clearUpdateRanges(); s.buf.addUpdateRange(0, o * w); s.buf.needsUpdate = true; s.g.instanceCount = o; if (s.mm) s.g2.instanceCount = Math.min(o, s.mirror);
+    if (record) s.used = Array.from({ length: k }, (_, c) => [tid[c], cnt[c]]); s.buf.clearUpdateRanges(); s.buf.addUpdateRange(0, o * w); s.buf.needsUpdate = true; s.g.instanceCount = o;
   };
   // --- night: fetched the first time it is wanted
   let night = null, want = 0, extras = [];
@@ -181,7 +186,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
   // --- everything the opening view could do without: the rest of the city, sharper surfaces, 3D plants
   const swap = (was, now) => { root.traverse(o => { for (const u of Object.values(o.material?.uniforms ?? {})) if (u.value === was) u.value = now; }); was.dispose(); return now; };
   const refine = async (quiet = async () => {}) => {
-    stage = 'full/'; const u = await gunzip(await get('full/city.pack')); await quiet(); new Uint8Array(blob.buffer, blob.byteOffset, blob.length).set(u); at.set(1e9, 0, 0); nAt.set(1e9, 0, 0); stale = S.length;
+    stage = 'full/'; const u = await gunzip(await get('full/city.pack')); await quiet(); new Uint8Array(blob.buffer, blob.byteOffset, blob.length).set(u); for (const f of mirrored) f(); at.set(1e9, 0, 0); nAt.set(1e9, 0, 0); stale = S.length;
     const next = async (was, load) => { const t = await load(); await quiet(); signal?.throwIfAborted(); renderer.initTexture(t); await new Promise(r => setTimeout(r, 60)); await quiet(); return swap(was, t); }; // one at a time, with a rest between uploads
     matmap = await next(matmap, () => some('matmap', small(2048, 2048)).then(halved)); layers = await next(layers, () => etc ? etcPic('layers', { repeat: true }) : layersFromStrip()); plants = await next(plants, () => some('plants', { aniso: 2, ...small(1536, 1536) })); near = await next(near, () => some('near')); far = await next(far, () => some('far', { w: 2048, h: 1384 })); // whole blocks of four, or it could not be packed
     await quiet(); await loadNear();
@@ -189,7 +194,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
   const api = {
     group, tier: T, etc, meta, refine, /** With `record`: which houses, trees and tanks the last view drew, for opening-lists.json. */ get used() { return S.map(s => s.used); }, get gpuTextureBytes() { return gpuBytes; }, get geometryBytes() { return geoBytes(); }, sun: U.uSun.value.clone(),
     /** For a machine that is still slow at its lowest sharpness: fewer trees, twice at most. Never fewer buildings. */
-    ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S.slice(1)) { s.cap = Math.max(20, Math.round(s.cap * .7)); if (s.mm) s.mirror = Math.round(s.mirror * .4); } ncap = Math.round(ncap * .6); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
+    ease() { if (api.eased >= 2) return false; api.eased++; for (const s of S.slice(1)) { s.cap = Math.max(20, Math.round(s.cap * .7)); } ncap = Math.round(ncap * .6); nAt.set(1e9, 0, 0); stale = S.length; return true; }, eased: 0,
     /** Day or night. The first call for night downloads about a megabyte, then the light changes over two seconds. */
     nightFiles: [`${base}full/night.json`, ...['lightn', 'glow', 'windows', 'rooms'].map(n => `${base}full/${n}.${etc ? 'pack' : 'webp'}`)], prepareNight: () => loadNight(),
     async setNight(on, instant = false) { if (on) await loadNight(); want = on ? 1 : 0; if (instant) dusk(want); }, get night() { return want === 1; },

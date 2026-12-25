@@ -28,6 +28,10 @@ interface CityTripOptions {
   /** Whether this visitor has asked for night before, in any city. */
   hasFoundNight: Cell<boolean>;
   onFindNight: () => void;
+  /** Whether the address says to be in the city. The trip follows it. */
+  isWanted: Cell<boolean>;
+  onEnter: () => void;
+  onLeave: () => void;
 }
 
 /**
@@ -36,15 +40,19 @@ interface CityTripOptions {
  */
 export function useCityTrip(options: CityTripOptions) {
   const { city, findCard, hasFoundNight, onFindNight } = options;
+  const { isWanted, onEnter, onLeave } = options;
   const phase = Cell.source<TripPhase>("loading");
   const progress = Cell.source(0);
-  // Someone who taps before the city is ready is let in as soon as it is.
-  const isWaiting = Cell.source(false);
   const isNight = Cell.source(false);
   // True while the night is being fetched.
   const isLighting = Cell.source(false);
   const isNightReady = Cell.source(false);
   const isDayComplete = Cell.source(false);
+  // Someone who taps before the city is ready is let in as soon as it is.
+  const isWaiting = Cell.derived(() => {
+    if (!isWanted.get()) return false;
+    return ["loading", "ready", "opening"].includes(phase.get());
+  });
   /** The night is here, and this visitor does not know about it yet. */
   const isNightWaiting = Cell.derived(() => {
     return isNightReady.get() && !hasFoundNight.get();
@@ -57,26 +65,22 @@ export function useCityTrip(options: CityTripOptions) {
 
   const canvasRef = Cell.source<HTMLCanvasElement | null>(null);
   let stage: CityStage | null = null;
+  let isLevelling = false;
 
   const open = async () => {
-    isWaiting.set(true);
+    if (isLevelling) return;
+    isLevelling = true;
     await wait(CARD_LEVELS);
-    if (!stage || phase.peek() !== "ready") return;
+    isLevelling = false;
+    if (!stage || phase.peek() !== "ready" || !isWanted.peek()) return;
     phase.set("opening");
     await stage.enter();
-    Cell.batch(() => {
-      isWaiting.set(false);
-      phase.set("inside");
-    });
+    phase.set("inside");
+    follow();
   };
 
-  const enter = () => {
-    if (phase.peek() === "ready" && !isWaiting.peek()) void open();
-    else if (phase.peek() === "loading") isWaiting.set(true);
-  };
-
-  const leave = async () => {
-    if (phase.peek() !== "inside" || !stage) return;
+  const close = async () => {
+    if (!stage) return;
     Cell.batch(() => {
       phase.set("leaving");
       isNight.set(false);
@@ -84,6 +88,21 @@ export function useCityTrip(options: CityTripOptions) {
     });
     await stage.leave();
     phase.set("ready");
+    follow();
+  };
+
+  /**
+   * Goes where the address says, once whatever is moving has come to rest: back
+   * may well be pressed while the city is still opening.
+   */
+  const follow = () => {
+    if (isWanted.peek() && phase.peek() === "ready") void open();
+    if (!isWanted.peek() && phase.peek() === "inside") void close();
+  };
+  isWanted.listen(follow);
+
+  const enter = () => {
+    if (["loading", "ready"].includes(phase.peek())) onEnter();
   };
 
   const prepareNight = () => {
@@ -128,7 +147,7 @@ export function useCityTrip(options: CityTripOptions) {
       await stage.load((amount) => progress.set(amount));
       if (isGone) return;
       phase.set("ready");
-      if (isWaiting.peek()) return open();
+      if (isWanted.peek()) return open();
       if (isShortOfData()) return;
       await wait(REST_FOLLOWS);
       stage?.refine();
@@ -137,10 +156,8 @@ export function useCityTrip(options: CityTripOptions) {
       if (isGone) return;
       // It stays a postcard, which is a fine thing to be.
       console.warn("The city did not load", error);
-      Cell.batch(() => {
-        phase.set("failed");
-        isWaiting.set(false);
-      });
+      phase.set("failed");
+      onLeave();
     });
 
     const handleResize = () => stage?.resize();
@@ -165,7 +182,7 @@ export function useCityTrip(options: CityTripOptions) {
     isNightWaiting,
     canvasRef,
     enter,
-    leave,
+    leave: onLeave,
     prepareNight,
     toggleNight,
   };

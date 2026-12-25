@@ -75,7 +75,7 @@ void main(){ vec3 d=normalize(vD); vec3 u=vec3(d.xy,abs(d.z)); float el=degrees(
 export const lampV = COMMON + V + /* glsl */ `
 in vec3 position; in vec4 iA; in vec4 iB; uniform vec2 uRes; uniform float uFlip; out vec2 vQ; out vec3 vC; out float vK; flat out float vCo;
 void main(){ vec3 p=iA.xyz; bool bloom=iB.w>3.5&&iB.w<4.5; vCo=bloom?0.:1.; if(bloom) p+=normalize(uCam-p)*3.; if(uFlip<0.) p.z=-p.z; vec4 c=projectionMatrix*modelViewMatrix*vec4(p,1.); float d=length(p-uCam), k=projectionMatrix[1][1]*uRes.y*.5/max(c.w,.01), r=iA.w*k, R=clamp(r*1.35,3.2,uRes.y*.18); vK=min(1.,(iB.w<1.5&&uFlip>0.?.13:.42)+r/2.6)*(1.-smoothstep(6000.,11000.,d))*uN; if(iB.w>1.5&&iB.w<2.5) vK*=.75; if(bloom&&uFlip>0.) vK*=.8;
-  vec2 s=vec2(R); if(uFlip<0.){ s=vec2(max(R*1.1,4.2),clamp(26.*k*(.35+.65*clamp(uCam.z/60.,0.,1.)),R*5.,uRes.y*.20)); vK*=.42*(1.-smoothstep(500.,3500.,d)*.55); if(iA.z>45.) vK=0.; } vQ=position.xy; vC=iB.rgb/255.; c.xy+=position.xy*s*2./uRes*c.w; if(uFlip>0.) c.z-=.0004*c.w; gl_Position=c.w>.5?c:vec4(2.,2.,2.,1.); }`;
+  vec2 s=vec2(R); if(uFlip<0.){ s=vec2(max(R*1.1,4.2),clamp(26.*k*(.35+.65*clamp(uCam.z/60.,0.,1.)),R*5.,uRes.y*.20)); vK*=.42*(1.-smoothstep(500.,3500.,d)*.55)*(1.-smoothstep(50.,180.,uCam.z)); if(iA.z>45.) vK=0.; } vQ=position.xy; vC=iB.rgb/255.; c.xy+=position.xy*s*2./uRes*c.w; if(uFlip>0.) c.z-=.0004*c.w; gl_Position=c.w>.5?c:vec4(2.,2.,2.,1.); }`;
 export const lampF = COMMON + /* glsl */ `
 in vec2 vQ; in vec3 vC; in float vK; flat in float vCo; uniform float uFlip; out vec4 o;
 void main(){ float r=dot(vQ,vQ); if(r>1.) discard; float e=1.-r; vec3 c; if(uFlip<0.){ float x=vQ.x+.22*sin(vQ.y*17.+uTime*1.6)+.13*sin(vQ.y*41.-uTime*2.3), w=.72+.28*sin(vQ.y*29.+uTime*1.1); c=vC*vC*e*w*exp(-x*x*7.)*(1.-vQ.y*vQ.y)*1.05; } else c=vC*vC*(e*e*e*.26+exp(-r*16.)*.5)+vec3(exp(-r*70.))*vCo; o=vec4(c*vK,1.); }`;
@@ -143,8 +143,18 @@ void main(){ vec2 sh=shade(vP+vec3(vN.xy*8.,1.)); vec3 vL2=vL*sh.y+SUNL*max(vSn,
   o=vec4(show(haze(murk(c),vP)),1.); }`;
 export const landF = COMMON + SPILL + /* glsl */ `
 uniform sampler2D uFar; uniform sampler2DArray uMat; uniform sampler2DArray uMatB; uniform float uPair; uniform sampler2DArray uLay; uniform vec4 uReg[2]; uniform vec3 uRoof[2]; in vec3 vP; out vec4 o;
+#ifdef RICH
+// For strong machines: a surface seen close up. The picture is laid at whatever size suits the distance, from s metres up to big, so it is neither a blur nearby nor grain far off.
+vec3 fine(vec2 u,vec2 gx,vec2 gy,float l,float s,float big,float d){ float z=clamp(log2(max(d,1.)/(s*4.5)),0.,log2(big/s)), a=floor(z), t=smoothstep(.2,.8,z-a), k=exp2(-a)/s; vec2 r=vec2(.8,.6);
+  vec3 A=lin(textureGrad(uLay,vec3(u*k,l),gx*k,gy*k).rgb), B=lin(textureGrad(uLay,vec3(u*k*.5,l),gx*k*.5,gy*k*.5).rgb); k*=.37; vec3 C=lin(textureGrad(uLay,vec3(vec2(u.x*r.x-u.y*r.y,u.x*r.y+u.y*r.x)*k+.3,l),gx*k,gy*k).rgb); return mix(mix(A,B,t),C,.38); }
+#endif
 vec3 mt(vec2 u,float l,vec2 x,vec2 y){ return lin(textureGrad(uLay,vec3(u,l),x,y).rgb); }
 void main(){ vec2 p=vP.xy, dx=dFdx(p), dy=dFdy(p), b=(p-vec2(-3200.,-3000.))/vec2(8800.,9000.); vec3 N=normalize(cross(dFdx(vP),dFdy(vP))); float d=length(vP-uCam); vec2 e=min(b,1.-b); vec3 f=lin(textureGrad(uFar,clamp(b,.002,.998),dx/8800.,dy/9000.).rgb), gw=glow(p), sp=spill(vP)*uN; f=mix(vec3(.105,.125,.115),f*1.05,smoothstep(0.,.02,min(e.x,e.y))); vec2 sd=shade(vP+vec3(0.,0.,1.)); vec3 day=SUNL*.707*.80*sd.x+SKYL*sd.y, c=f*day*mix(1.,.9,uN)+f*gw*1.1;
+#ifdef RICH
+  if(d<3000.){ float near=1.-smoothstep(1100.,3000.,d), lost=(1.-smoothstep(.148,.166,b.x))*smoothstep(.322,.345,b.y); float q0=textureLod(uLay,vec3(p*.0007,25.),3.).g, q1=texture(uLay,vec3(p.yx*.013,25.)).g; // a corner of the photo is missing: yards and rough grass there instead
+    f=mix(f,mix(vec3(.185,.175,.158),vec3(.085,.100,.040),smoothstep(.47,.60,q0*.85+q1*.15)),lost); float lum=dot(f,vec3(.3,.55,.15)), leaf=smoothstep(1.30,1.75,f.g/max(f.b,.004))*smoothstep(.74,.88,f.g/max(f.r,.004)); f=mix(f,mix(vec3(lum)*vec3(1.07,1.,.89),f,.55),1.-leaf); f=mix(f,mix(f,lum*vec3(.92,1.12,.42),.45),leaf); // dry grass is olive in the photo, and still grass
+    vec3 t=vec3(0.); if(leaf<1.) t+=(1.-leaf)*fine(p,dx,dy,17.,3.7,22.,d)/vec3(.278,.259,.233); if(leaf>0.) t+=leaf*fine(p,dx,dy,19.,5.3,22.,d)/vec3(.209,.226,.087); f*=mix(vec3(1.),clamp(t,.3,2.)*mix(.78,1.18,smoothstep(.3,.7,q1)),near); c=f*day*mix(1.,.9,uN)+f*gw*1.1; }
+#endif
   float w=0.; vec2 a=vec2(0.); float L=0.; for(int i=0;i<2;i++){ vec2 u=(p-uReg[i].xy)/uReg[i].zw, q=min(u,1.-u); float k=smoothstep(0.,.01,min(q.x,q.y)); if(k>w){ w=k; a=u; L=float(i); } } w*=1.-smoothstep(900.,2200.,d);
   if(abs(N.z)<.35){ vec2 t=normalize(vec2(-N.y,N.x)); vec3 s=lin(texture(uLay,vec3(dot(p,t)/2.6,vP.z/1.75,37.)).rgb)*vec3(.82,.79,.74); float nl=max(dot(vec3(N.xy*sign(dot(N.xy,uCam.xy-p)),0.),uSun),0.); c=s*(SUNL*nl+SKYL*.6)*mix(vec3(.42,.46,.36),vec3(1.),smoothstep(.1,1.1,vP.z))+s*gw*.6; }
   else if(w>0.){ vec4 m=texture(uMat,vec3(a,L)); if(uPair>0.) m=vec4(m.rg,texture(uMatB,vec3(a,L)).rg); float q=lin(texture(uLay,vec3(p*.043,25.)).rgb).g*2., q2=lin(texture(uLay,vec3(p.yx*.31,25.)).rgb).g*2., j=(q2-1.)*.06, aa=clamp(length(dx)*.6,.03,.25);

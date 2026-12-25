@@ -34,7 +34,14 @@ export function createHistoryMirror(initialPath: string | null) {
     return stack.at(-2) ?? null;
   };
 
-  return { record };
+  /** The browser's own back button reports no load, only the page it is at. */
+  const follow = (fullPath: string) => {
+    const at = stack.indexOf(fullPath);
+    if (at !== -1) stack.length = at + 1;
+    return stack.at(-2) ?? null;
+  };
+
+  return { record, follow };
 }
 
 /** How a back link names the page it returns to. */

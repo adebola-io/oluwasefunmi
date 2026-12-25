@@ -1,4 +1,4 @@
-import { useRouteQuery, type RouteComponent } from "retend/router";
+import type { RouteComponent } from "retend/router";
 import { useBackNavigation } from "@/components/layout/useBackNavigation";
 import { PlaygroundLayout } from "@/features/playground/components/PlaygroundLayout";
 import { Cell, For, If, onSetup } from "retend";
@@ -11,6 +11,7 @@ import { cityCards as cards, type CityCard } from "./postcards/cityCards";
 import { CityCredits } from "./postcards/CityCredits";
 import { CityWindow } from "./postcards/CityWindow";
 import { NightButton } from "./postcards/NightButton";
+import { type CardAddress, useCardAddress } from "./postcards/useCardAddress";
 import { type CityTrip, useCityTrip } from "./postcards/useCityTrip";
 import { useEntrance } from "./postcards/useEntrance";
 
@@ -151,6 +152,7 @@ function findCard() {
 
 interface CityTripProps {
   card: CityCard;
+  address: CardAddress;
   hasFoundNight: Cell<boolean>;
   onFindNight: () => void;
   onStart: (trip: CityTrip | null) => void;
@@ -158,13 +160,16 @@ interface CityTripProps {
 
 /** Lives as long as a city's card is picked; its city is let go with it. */
 function CityTripView(props: CityTripProps) {
-  const { card, hasFoundNight, onFindNight, onStart } = props;
+  const { card, address, hasFoundNight, onFindNight, onStart } = props;
   const hasNight = card.city.hasNight === true;
   const trip = useCityTrip({
     city: card.city,
     findCard,
     hasFoundNight,
     onFindNight,
+    isWanted: address.isOpen,
+    onEnter: address.open,
+    onLeave: address.close,
   });
   onSetup(() => {
     onStart(trip);
@@ -186,18 +191,19 @@ function useWayBack(trip: Cell<CityTrip | null>, putDown: () => void) {
   const back = useBackNavigation("/");
   const isInside = Cell.derived(() => trip.get()?.phase.get() === "inside");
   const backLabel = Cell.derived(() => {
-    return isInside.get() ? "back to the cards" : back.label.get();
+    if (isInside.get()) return "back to the card";
+    return trip.get() ? "back to the cards" : back.label.get();
   });
 
   const stepOut = () => {
     const phase = trip.peek()?.phase.peek();
-    if (phase === "inside") void trip.peek()?.leave();
+    if (phase === "inside") trip.peek()?.leave();
     else if (!phase || ["loading", "ready", "failed"].includes(phase)) {
       putDown();
     }
   };
   const handleBack = () => {
-    if (trip.peek()?.phase.peek() === "inside") stepOut();
+    if (trip.peek()) stepOut();
     else return back.goBack();
   };
 
@@ -218,8 +224,7 @@ const Postcards: RouteComponent = () => {
   // stays away from then on.
   const hasFoundNight = Cell.source(false);
   const { width, height } = useWindowSize();
-  const query = useRouteQuery();
-  const selectedPostcardName = query.get("Selected");
+  const address = useCardAddress();
   const tableRef = Cell.source<HTMLElement | null>(null);
   const phase = useEntrance(tableRef);
   const isSettled = Cell.derived(() => phase.get() === "settled");
@@ -227,21 +232,14 @@ const Postcards: RouteComponent = () => {
     getArrangement(width.get() || 1200, height.get() || 800)
   );
   const selected = Cell.derived(() => {
-    if (!selectedPostcardName.get()) return null;
-    return cards.find((s) => s.name === selectedPostcardName.get()) || null;
+    return cards.find((s) => s.name === address.picked.get()) ?? null;
   });
 
-  const handleSelect = (postcard: CityCard) => {
-    query.set("Selected", postcard.name);
-  };
+  const handleSelect = (postcard: CityCard) => address.pick(postcard.name);
 
   const handleFindNight = () => hasFoundNight.set(true);
 
-  const handleOutsideClick = () => {
-    query.delete("Selected");
-  };
-
-  const { backLabel, handleBack } = useWayBack(trip, handleOutsideClick);
+  const { backLabel, handleBack } = useWayBack(trip, address.putDown);
 
   return (
     <PlaygroundLayout
@@ -261,7 +259,7 @@ const Postcards: RouteComponent = () => {
             "before:transition-opacity before:duration-500 before:ease-[cubic-bezier(0.32,0.72,0,1)]",
             { "before:opacity-80 before:pointer-events-auto!": selected },
           ]}
-          onClick--self={handleOutsideClick}
+          onClick--self={address.putDown}
         >
           {For(cards, (card, index) => {
             return (
@@ -279,6 +277,7 @@ const Postcards: RouteComponent = () => {
           {If(selected, (card) => (
             <CityTripView
               card={card}
+              address={address}
               hasFoundNight={hasFoundNight}
               onFindNight={handleFindNight}
               onStart={(next) => trip.set(next)}
