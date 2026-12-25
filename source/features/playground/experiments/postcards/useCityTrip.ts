@@ -1,6 +1,7 @@
 import { Cell, onConnected } from "retend";
 import type { City } from "./cities/city";
 import type { CardLayers, CityStage } from "./cities/cityStage";
+import { askEarly } from "./cities/early";
 
 export type TripPhase =
   | "loading"
@@ -11,7 +12,7 @@ export type TripPhase =
   | "failed";
 
 // The card takes 450ms to reach the middle. The heavy work waits for it, so
-// the flight stays smooth; the files are already on their way by then.
+// the flight stays smooth; the first files are on their way by then.
 const CARD_ARRIVES = 480;
 // How long the card takes to come level, with its light and postmark gone.
 const CARD_LEVELS = 260;
@@ -116,6 +117,9 @@ export function useCityTrip(options: CityTripOptions) {
 
   onConnected(canvasRef, (canvas) => {
     let isGone = false;
+    const callOff = askEarly([city.drawing, ...city.first]);
+    // If this fails, so does the city, and that is where it is dealt with.
+    city.code().catch(() => undefined);
 
     const load = async () => {
       const [{ CityStage }] = await Promise.all([
@@ -147,6 +151,7 @@ export function useCityTrip(options: CityTripOptions) {
     window.addEventListener("resize", handleResize);
     return () => {
       isGone = true;
+      callOff();
       window.removeEventListener("resize", handleResize);
       stage?.dispose();
       stage = null;

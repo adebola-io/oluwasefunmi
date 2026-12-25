@@ -58,6 +58,11 @@ export function createVeil(drawing: ImageBitmap) {
   texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
   texture.colorSpace = THREE.NoColorSpace;
   texture.needsUpdate = true;
+  // Once it is on the graphics chip, the page has no more use for its own copy.
+  texture.onUpdate = () => {
+    texture.onUpdate = null;
+    drawing.close();
+  };
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute(

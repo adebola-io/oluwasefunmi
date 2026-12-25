@@ -142,12 +142,12 @@ void main(){ vec2 sh=shade(vP+vec3(vN.xy*8.,1.)); vec3 vL2=vL*sh.y+SUNL*max(vSn,
     if(!gl_FrontFacing) c=vec3(.28)*vL2*.7; else { vec3 r=reflect(v,vN); r.z=abs(r.z); float f=pow(1.-abs(dot(v,vN)),5.), g=tw?(gl?.10:.05)*(1.-smoothstep(.05,.30,dot(t,vec3(.333))))+(gl?.55:.12)*f:gl?.26+.60*f:(l==6.||l==8.)?.06+.3*f:.02+.18*f; c+=skyBase(r)*g*mix(1.,.45,uN)*(1.-par); if(uN>0.&&par<.5) c+=lights(vUv,l,vS,fw,texture(uWin,vec3(vUv,tw?l-15.:l)).r,tw?.22:uMean[int(l)]); } }
   o=vec4(show(haze(murk(c),vP)),1.); }`;
 export const landF = COMMON + SPILL + /* glsl */ `
-uniform sampler2D uFar; uniform sampler2DArray uMat; uniform sampler2DArray uLay; uniform vec4 uReg[2]; uniform vec3 uRoof[2]; in vec3 vP; out vec4 o;
+uniform sampler2D uFar; uniform sampler2DArray uMat; uniform sampler2DArray uMatB; uniform float uPair; uniform sampler2DArray uLay; uniform vec4 uReg[2]; uniform vec3 uRoof[2]; in vec3 vP; out vec4 o;
 vec3 mt(vec2 u,float l,vec2 x,vec2 y){ return lin(textureGrad(uLay,vec3(u,l),x,y).rgb); }
 void main(){ vec2 p=vP.xy, dx=dFdx(p), dy=dFdy(p), b=(p-vec2(-3200.,-3000.))/vec2(8800.,9000.); vec3 N=normalize(cross(dFdx(vP),dFdy(vP))); float d=length(vP-uCam); vec2 e=min(b,1.-b); vec3 f=lin(textureGrad(uFar,clamp(b,.002,.998),dx/8800.,dy/9000.).rgb), gw=glow(p), sp=spill(vP)*uN; f=mix(vec3(.105,.125,.115),f*1.05,smoothstep(0.,.02,min(e.x,e.y))); vec2 sd=shade(vP+vec3(0.,0.,1.)); vec3 day=SUNL*.707*.80*sd.x+SKYL*sd.y, c=f*day*mix(1.,.9,uN)+f*gw*1.1;
   float w=0.; vec2 a=vec2(0.); float L=0.; for(int i=0;i<2;i++){ vec2 u=(p-uReg[i].xy)/uReg[i].zw, q=min(u,1.-u); float k=smoothstep(0.,.01,min(q.x,q.y)); if(k>w){ w=k; a=u; L=float(i); } } w*=1.-smoothstep(900.,2200.,d);
   if(abs(N.z)<.35){ vec2 t=normalize(vec2(-N.y,N.x)); vec3 s=lin(texture(uLay,vec3(dot(p,t)/2.6,vP.z/1.75,37.)).rgb)*vec3(.82,.79,.74); float nl=max(dot(vec3(N.xy*sign(dot(N.xy,uCam.xy-p)),0.),uSun),0.); c=s*(SUNL*nl+SKYL*.6)*mix(vec3(.42,.46,.36),vec3(1.),smoothstep(.1,1.1,vP.z))+s*gw*.6; }
-  else if(w>0.){ vec4 m=texture(uMat,vec3(a,L)); float q=lin(texture(uLay,vec3(p*.043,25.)).rgb).g*2., q2=lin(texture(uLay,vec3(p.yx*.31,25.)).rgb).g*2., j=(q2-1.)*.06, aa=clamp(length(dx)*.6,.03,.25);
+  else if(w>0.){ vec4 m=texture(uMat,vec3(a,L)); if(uPair>0.) m=vec4(m.rg,texture(uMatB,vec3(a,L)).rg); float q=lin(texture(uLay,vec3(p*.043,25.)).rgb).g*2., q2=lin(texture(uLay,vec3(p.yx*.31,25.)).rgb).g*2., j=(q2-1.)*.06, aa=clamp(length(dx)*.6,.03,.25);
     float br=smoothstep(.5-aa,.5+aa,m.r+j*.3), st=smoothstep(.5-aa,.5+aa,m.g+j*.3), gr=smoothstep(.42,.58,m.b+(q-1.)*.10+j*1.4);
     vec3 g=mix(mt(p/3.7,17.,dx/3.7,dy/3.7),mt(p.yx/9.1+.2,17.,dx.yx/9.1,dy.yx/9.1),.5)*vec3(.62,.63,.66)*mix(1.,q,.25);
     if(gr>0.){ vec3 G=mix(mt(p/5.3,19.,dx/5.3,dy/5.3),mt(p.yx/17.3+.3,19.,dx.yx/17.3,dy.yx/17.3),.5); G*=vec3(.95,.93,.92)*mix(1.,q,.30)*mix(1.,.5+.5*lin(texture(uLay,vec3(p*.009,25.)).rgb).g*2.,.45); g=mix(g,G,gr); }

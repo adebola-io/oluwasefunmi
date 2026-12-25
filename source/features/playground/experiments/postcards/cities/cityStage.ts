@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { City, CityScene, Place } from "./city";
+import { take } from "./early";
 import { createFrameMask } from "./frameMask";
 import { readGround } from "./groundMap";
+import { createLeanPictures } from "./lean";
 import { createPace } from "./pace";
 import { createVeil } from "./veil";
 
@@ -47,6 +49,14 @@ const HEAD_HEIGHT = 2.2;
 // The longest a frame may count for. A late frame then slows the movement
 // down for a moment instead of making it jump.
 const LONGEST_FRAME = 0.034;
+// While nobody turns the view only water and flags move, and half the frames
+// show that just as well. The first touch brings them all back.
+const STILL_AFTER = 0.7;
+const STILL_FRAME = 0.028;
+// How long night takes to fall, with room to spare.
+const DUSK_SECONDS = 4;
+// Less than half a millimetre is not a movement.
+const MOVED = 2.5e-7;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -95,12 +105,17 @@ export class CityStage {
   private veil: ReturnType<typeof createVeil> | null = null;
   private mask: ReturnType<typeof createFrameMask> | null = null;
   private pace: ReturnType<typeof createPace> | null = null;
+  private readonly lean: ReturnType<typeof createLeanPictures>;
   private refining: Promise<void> | null = null;
   private step: Step | null = null;
   private frame = 0;
   private last = 0;
   private clock = 0;
   private settled = 0;
+  /** Where the camera stood in the last frame, and for how long already. */
+  private readonly seenFrom = new THREE.Vector3();
+  private readonly seenAt = new THREE.Vector3();
+  private still = 0;
   private inside = false;
   private nightTurn = 0;
   private width = 1;
@@ -119,6 +134,7 @@ export class CityStage {
       alpha: true,
     });
     this.renderer.autoClear = false;
+    this.lean = createLeanPictures(this.renderer);
     this.scene.matrixAutoUpdate = false;
     this.eye = toVector(city.opening.eye);
     this.target = toVector(city.opening.target);
@@ -151,7 +167,7 @@ export class CityStage {
   async load(onProgress: (progress: number) => void) {
     const { signal } = this.abort;
     // The last tenth is the warm-up, so the ring never sits full and waiting.
-    const drawing = fetch(this.city.drawing, { signal })
+    const drawing = take(this.city.drawing, { signal })
       .then((response) => response.blob())
       .then((blob) =>
         createImageBitmap(blob, {
@@ -203,17 +219,20 @@ export class CityStage {
    * see surfaces sharpen; if the card is opened meanwhile, it waits its turn.
    */
   refine() {
-    const { cityScene } = this;
+    const { cityScene, lean } = this;
     const { signal } = this.abort;
     if (!cityScene || this.refining) return;
-    const quiet = async () => {
-      while (this.step) {
-        signal.throwIfAborted();
-        await nextFrame();
-      }
-    };
+    const { group } = cityScene;
+    const quiet = () => this.quiet();
+    // Each sharper picture is packed as it arrives, before the next one comes.
+    // The ones it takes over from are about to go, so they are not worth it.
+    const passing = lean.current(group);
     this.refining = cityScene
-      .refine(quiet)
+      .refine(async () => {
+        await quiet();
+        await lean.sweep(group, quiet, passing);
+      })
+      .then(() => lean.sweep(group, quiet))
       .then(async () => {
         await quiet();
         if (!this.inside) await this.warmUp(signal);
@@ -222,6 +241,16 @@ export class CityStage {
         // The opening version stays, which is still a whole city.
         if (!signal.aborted) console.warn(error);
       });
+  }
+
+  /** Waits until no movement is playing that a held-up frame would show in. */
+  private async quiet() {
+    const { signal } = this.abort;
+    signal.throwIfAborted();
+    while (this.step) {
+      await nextFrame();
+      signal.throwIfAborted();
+    }
   }
 
   /** Grows the card's picture until it is the page, and fades into the city. */
@@ -266,7 +295,7 @@ export class CityStage {
 
   /** Lets night fall or day break, once everything for it is ready. */
   async setNight(on: boolean) {
-    const { cityScene } = this;
+    const { cityScene, lean } = this;
     const turn = ++this.nightTurn;
     if (on) {
       await cityScene?.prepareNight?.();
@@ -274,7 +303,11 @@ export class CityStage {
       // Changed their mind, or left, while it loaded.
       if (turn !== this.nightTurn) return;
     }
+    this.still = -DUSK_SECONDS;
     await cityScene?.setNight?.(on, this.calm);
+    // The night's own pictures. Nobody has to wait for it, and leaving ends it.
+    if (!on || !cityScene) return;
+    lean.sweep(cityScene.group, () => this.quiet()).catch(() => undefined);
   }
 
   /** Back to the opening view, into the drawing, and down onto the card. */
@@ -308,6 +341,7 @@ export class CityStage {
   }
 
   resize() {
+    this.still = 0;
     if (this.cityScene) this.fit();
     if (this.inside) this.look(1, 0, 0);
   }
@@ -580,17 +614,36 @@ export class CityStage {
     const loop = (now: number) => {
       this.frame = requestAnimationFrame(loop);
       const real = this.last ? (now - this.last) / 1000 : 0;
-      this.last = now;
       const seconds = Math.min(LONGEST_FRAME, Math.max(0, real));
+      const isTurning = this.inside && this.isTurning();
+      if (isTurning || this.step || !this.inside) {
+        this.still = Math.min(0, this.still);
+      }
+      if (this.still > STILL_AFTER && real < STILL_FRAME) return;
+      this.last = now;
       // Before drawing: changing the sharpness empties the canvas.
       if (this.inside) {
         this.settled += seconds;
-        if (this.settled > 1) this.pace?.tick(real);
+        // Held back on purpose is not the same as slow.
+        if (this.settled > 1 && this.still <= STILL_AFTER) {
+          this.pace?.tick(real);
+        }
       }
+      this.still += seconds;
       this.step?.(seconds);
       this.draw(seconds);
     };
     this.frame = requestAnimationFrame(loop);
+  }
+
+  /** Takes in what the visitor did, and tells whether it moved the view. */
+  private isTurning() {
+    const { camera, controls } = this;
+    controls.update();
+    return (
+      camera.position.distanceToSquared(this.seenFrom) > MOVED ||
+      controls.target.distanceToSquared(this.seenAt) > MOVED
+    );
   }
 
   private stop() {
@@ -627,7 +680,6 @@ export class CityStage {
     if (!this.cityScene) return;
     if (!this.calm) this.clock += seconds;
     if (this.inside) {
-      controls.update();
       const { x, y, z } = camera.position;
       const lowest = this.lowest(x, z);
       camera.position.y = Math.max(y, lowest);
@@ -637,6 +689,8 @@ export class CityStage {
       const { target } = controls;
       const floor = Math.min(this.target.y, this.lowest(target.x, target.z));
       target.y = Math.max(target.y, floor);
+      this.seenFrom.copy(camera.position);
+      this.seenAt.copy(target);
     }
     camera.lookAt(controls.target);
     if (this.inside && this.focusDepth()) this.look(1, 0, 0);

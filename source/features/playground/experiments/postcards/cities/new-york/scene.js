@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the axis of the pedestal, at water level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 
 export const TIERS = {
   low:    { name: 'low',    dpr: 1.25, near3d: [6, 300, 4.6], houses: 3500,  trees: 3200,  mirrorHouses: 0,    mirrorTrees: 0,    leafy: false, aniso: 2, lod: 1.25, fig: [70, 330], solid: .55, layer: 256 },
@@ -50,10 +51,12 @@ export async function createLiberty(renderer, { base = './assets/', tier = detec
     const t = new THREE.DataArrayTexture(a, s, s, n); t.format = THREE.RGBAFormat; t.generateMipmaps = true; gpuBytes += a.length * 1.333; return setup(t, { repeat });
   };
   const small = (w, h) => stage === 'first/' ? {} : T.name === 'high' ? {} : { w, h };       // only used by a phone that cannot read ETC2
+  // The ground's mask is four unrelated things in one. Where the chip packs it tightly, that is in two pictures, and this is the second.
+  const HALF = { uMatB: { value: null }, uPair: { value: 0 } }, halved = t => { t.userData.split = second => { HALF.uMatB.value = second; HALF.uPair.value = 1; }; return t; };
   const some = (n, o) => etc ? etcPic(n, o) : pic(n, o);
   const metaP = get('meta.json').then(r => r.json());
   let [meta, blob, far, layers, ripple, cloud, shadeT, plants, matmap, lady] = await Promise.all([
-    metaP, get('first/city.pack').then(gunzip), some('far'), etc ? etcPic('layers', { repeat: true }) : metaP.then(m => layersFromStrip('layers', undefined, true, false, 2, m.nl)), pic('ripple', { repeat: true }), some('sky', { repeat: true, ...small(2048, 512) }), some('shade'), some('plants', { aniso: 2, ...small(1536, 1536) }), etc ? etcPic('matmap') : layersFromStrip('matmap', T.name === 'high' ? 1536 : 1024, false, true), some('lady', small(1024, 1024))]);
+    metaP, get('first/city.pack').then(gunzip), some('far'), etc ? etcPic('layers', { repeat: true }) : metaP.then(m => layersFromStrip('layers', undefined, true, false, 2, m.nl)), pic('ripple', { repeat: true }), some('sky', { repeat: true, ...small(2048, 512) }), some('shade'), some('plants', { aniso: 2, ...small(1536, 1536) }), (etc ? etcPic('matmap') : layersFromStrip('matmap', T.name === 'high' ? 1536 : 1024, false, true)).then(halved), some('lady', small(1024, 1024))]);
   signal?.throwIfAborted();
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n);
   const az = 160 * Math.PI / 180, el = 45 * Math.PI / 180, U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.24, 1.141, .992) }, uKL: { value: new THREE.Vector3(.275, .369, .523) } };
@@ -95,7 +98,7 @@ export async function createLiberty(renderer, { base = './assets/', tier = detec
     const g = inst(q, n); g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(Bb, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 4, true));
     both(() => mat(G.wireV, G.wireF, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0).forEach((m, k) => { if (!k || T.name === 'high') put(g, m, k ? 40 : 60, k ? 'cables mirror' : 'cables'); }); }
   // --- ground, sky, water
-  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(view(Float32Array, meta.land.v, meta.land.n * 3), 3)); g.setIndex(new THREE.BufferAttribute(view(meta.land.big ? Uint32Array : Uint16Array, meta.land.i, meta.land.k), 1)); put(g, mat(G.landV, G.landF, { uFar: { value: far }, uMat: { value: matmap }, uLay: { value: layers }, uRoof, uReg: { value: meta.reg.map(r => new THREE.Vector4(...r)) } }, { side: THREE.DoubleSide }), 10, 'land'); }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(view(Float32Array, meta.land.v, meta.land.n * 3), 3)); g.setIndex(new THREE.BufferAttribute(view(meta.land.big ? Uint32Array : Uint16Array, meta.land.i, meta.land.k), 1)); put(g, mat(G.landV, G.landF, { uFar: { value: far }, uMat: { value: matmap }, ...HALF, uLay: { value: layers }, uRoof, uReg: { value: meta.reg.map(r => new THREE.Vector4(...r)) } }, { side: THREE.DoubleSide }), 10, 'land'); }
   const inv = { value: new THREE.Matrix4() };
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); put(g, mat(G.skyV, G.skyF, { uCloud: { value: cloud }, uInv: inv }, { depthWrite: false }), 20, 'sky'); }
   { const g = new THREE.BufferGeometry(), r = 16000; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-r, -r, 0, r, -r, 0, r, r, 0, -r, r, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);

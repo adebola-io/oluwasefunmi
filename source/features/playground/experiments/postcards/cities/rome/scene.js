@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the centre of the Colosseum, 23 m above sea level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 
 export const TIERS = {
   low:    { name: 'low',    dpr: 1.25, near3d: [6, 380, 4.6],  build: 42000, houses: 1500, trees: 4300,  walls: 1200, leafy: false, relief: false, aniso: 2, lod: 1.35, layer: 256 },

@@ -4,6 +4,7 @@
 // Y-up, metres. East is +X, north is -Z, height 0 is the usual level of the Seine.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 
 // px: how many pixels one frame may hold to begin with. full: how far every ledge is kept.
 // tree, dorm, chim, lamp: the smallest that is still drawn, as height over distance. Things shrink away smoothly at that size; nothing is switched off.

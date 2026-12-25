@@ -68,20 +68,15 @@ function loop(slug: string, alt: string): CardImage {
 }
 
 // Every experiment, each card a short screen recording of its main motion,
-// filmed at 2x and looped, the newest first. Postcards has no recording yet,
-// so it leads with a still.
+// filmed at 2x and looped. The newest comes first.
 export const PLAYGROUND_CARDS: HomeCard[] = [
-  // No recording filmed yet: a still of the scatter stands in, so the
-  // experiment is still listed. Swap in loop("postcards", ...) once one exists.
   {
     title: "postcards",
     href: "/playground/postcards",
-    image: {
-      kind: "photo",
-      src: "/images/home/playground/postcards.webp",
-      alt: "Perforated postcards scattered across a black page",
-      fit: "cover",
-    },
+    image: loop(
+      "postcards",
+      "Hand-drawn city postcards, picked up one by one and tilted"
+    ),
   },
   {
     title: "window-seat",

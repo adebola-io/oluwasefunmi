@@ -23,3 +23,10 @@
 :root:has(.window[data-open]) header h1 {
   opacity: 0;
 }
+
+/* Blurring what is behind the button would mean blurring the city again in
+   every frame. A darker button reads just as well. */
+:root:has(.window[data-open]) header button {
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: none;
+}

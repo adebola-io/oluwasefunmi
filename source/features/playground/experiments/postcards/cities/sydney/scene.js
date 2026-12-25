@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the Opera House, at harbour level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 import { squash, family } from '../squash.js';
 
 export const TIERS = { // mp: the most pixels to draw, in millions, whatever the screen

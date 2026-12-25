@@ -55,6 +55,10 @@ export interface City {
   opening: Opening;
   /** The square drawing at full size, shown while the card fills the screen. */
   drawing: string;
+  /** Fetches the city's code. Cheap to call again. */
+  code(): Promise<unknown>;
+  /** The files every visit starts with, whatever the machine. */
+  first: string[];
   /** How close and how far the visitor may go. */
   reach: [nearest: number, farthest: number];
   /** How far the eye reaches, in metres, for a city with a longer view. */

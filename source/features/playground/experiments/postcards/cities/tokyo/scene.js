@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the main hall, at the level of the temple yard. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 
 export const TIERS = {
   low:    { name: 'low',    dpr: 1.25, near3d: [5, 230, 4.2],  build: 16000, houses: 1500, trees: 1500, leafy: false, relief: false, aniso: 2, lod: 1.35, layer: 256, full: 26, budget: 40000 },

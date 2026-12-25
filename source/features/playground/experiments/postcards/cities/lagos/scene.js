@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the pylon, at water level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 
 export const TIERS = {
   low:    { name: 'low',    dpr: 1.25, parts: 700, reach: 80, near3d: [6, 230, 4.6], tanks: 90, houses: 8500,  trees: 6500,  mirrorHouses: 0,    mirrorTrees: 0,    leafy: false, aniso: 1, lod: 1.25, near: 2048, layer: 256 },
@@ -50,10 +51,12 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
     const t = new THREE.DataArrayTexture(a, s, s, n); t.format = THREE.RGBAFormat; t.generateMipmaps = true; gpuBytes += a.length * 1.333; return setup(t, { repeat });
   };
   const small = (w, h) => stage === 'first/' ? {} : T.name === 'high' ? {} : { w, h };       // only used by a phone that cannot read ETC2
+  // The ground's mask is four unrelated things in one. Where the chip packs it tightly, that is in two pictures, and this is the second.
+  const HALF = { uMatB: { value: null }, uPair: { value: 0 } }, halved = t => { t.userData.split = second => { HALF.uMatB.value = second; HALF.uPair.value = 1; }; return t; };
   const some = (n, o) => etc ? etcPic(n, o) : pic(n, o);
   let [meta, blob, map, light, near, far, layers, ripple, cloud, wsh, plants, matmap] = await Promise.all([
     get('meta.json').then(r => r.json()), get('first/city.pack').then(gunzip), some('bridge', small(1024, 1024)), some('light'),
-    some('near'), some('far'), etc ? etcPic('layers', { repeat: true }) : layersFromStrip(), pic('ripple', { repeat: true }), pic('cloud', { mip: false, repeat: true }), pic('wshadow', {}), some('plants', { aniso: 2, ...small(1536, 1536) }), some('matmap', small(2048, 2048))]);
+    some('near'), some('far'), etc ? etcPic('layers', { repeat: true }) : layersFromStrip(), pic('ripple', { repeat: true }), pic('cloud', { mip: false, repeat: true }), pic('wshadow', {}), some('plants', { aniso: 2, ...small(1536, 1536) }), some('matmap', small(2048, 2048)).then(halved)]);
   signal?.throwIfAborted();
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n);
   const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(4.1015) * .829, Math.cos(4.1015) * .829, .5592) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.24, 1.066, .843) }, uKL: { value: new THREE.Vector3(.286, .374, .506) } };
@@ -88,7 +91,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
     const g = inst(q, n); g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(Bb, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 4, true));
     both(() => mat(G.wireV, G.wireF, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0).forEach((m, k) => { let q = g; if (k) { q = g.clone(); q.instanceCount = meta.bridgeWires; } put(q, m, k ? 40 : 60, k ? 'cables mirror' : 'cables'); }); }
   // --- ground, sky, water
-  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(view(Float32Array, meta.land.v, meta.land.n * 3), 3)); g.setIndex(new THREE.BufferAttribute(view(Uint16Array, meta.land.i, meta.land.k), 1)); put(g, mat(G.landV, G.landF, { uNear: { value: near }, uFar: { value: far }, uMat: { value: matmap }, uLay: { value: layers }, uMean }), 10, 'land'); }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(view(Float32Array, meta.land.v, meta.land.n * 3), 3)); g.setIndex(new THREE.BufferAttribute(view(Uint16Array, meta.land.i, meta.land.k), 1)); put(g, mat(G.landV, G.landF, { uNear: { value: near }, uFar: { value: far }, uMat: { value: matmap }, ...HALF, uLay: { value: layers }, uMean }), 10, 'land'); }
   const inv = { value: new THREE.Matrix4() };
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); put(g, mat(G.skyV, G.skyF, { uCloud: { value: cloud }, uInv: inv }, { depthWrite: false }), 20, 'sky'); }
   { const g = new THREE.BufferGeometry(), r = 16000; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-r, -r, 0, r, -r, 0, r, r, 0, -r, r, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -161,7 +164,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
   let night = null, want = 0, extras = [];
   const rest = () => new Promise(r => setTimeout(r, 34)); // two frames, so nothing heavy lands on top of something else heavy
   const loadNight = () => night ??= (async () => {
-    const [j, ln, gl_, wn, rm] = await Promise.all([fetch(base + 'full/night.json').then(r => r.json()), some('lightn'), some('glow'), etc ? etcPic('windows', { repeat: true }) : layersFromStrip('windows', 256), etc ? etcPic('rooms') : layersFromStrip('rooms', 256, false)]);
+    const [j, ln, gl_, wn, rm] = await Promise.all([fetch(base + 'full/night.json').then(r => r.json()), some('lightn'), some('glow', { w: 2048, h: 1384 }), etc ? etcPic('windows', { repeat: true }) : layersFromStrip('windows', 256), etc ? etcPic('rooms') : layersFromStrip('rooms', 256, false)]);
     const bin = atob(j.z), raw = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i); const u = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     for (const t of [ln, gl_, wn, rm]) { await rest(); renderer.initTexture(t); }
     let o = 0; for (const [i, n] of j.n.entries()) { await rest(); const a = new THREE.BufferAttribute(u.slice(o, o + n * 4), 4, true); o += n * 4; for (const c of chunks) if (c.userData.c === meta.bridge[i]) { c.userData.full.setAttribute('nit', a); c.userData.lite.setAttribute('nit', a); } }
@@ -180,7 +183,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
   const refine = async (quiet = async () => {}) => {
     stage = 'full/'; const u = await gunzip(await get('full/city.pack')); await quiet(); new Uint8Array(blob.buffer, blob.byteOffset, blob.length).set(u); at.set(1e9, 0, 0); nAt.set(1e9, 0, 0); stale = S.length;
     const next = async (was, load) => { const t = await load(); await quiet(); signal?.throwIfAborted(); renderer.initTexture(t); await new Promise(r => setTimeout(r, 60)); await quiet(); return swap(was, t); }; // one at a time, with a rest between uploads
-    matmap = await next(matmap, () => some('matmap', small(2048, 2048))); layers = await next(layers, () => etc ? etcPic('layers', { repeat: true }) : layersFromStrip()); plants = await next(plants, () => some('plants', { aniso: 2, ...small(1536, 1536) })); near = await next(near, () => some('near')); far = await next(far, () => some('far'));
+    matmap = await next(matmap, () => some('matmap', small(2048, 2048)).then(halved)); layers = await next(layers, () => etc ? etcPic('layers', { repeat: true }) : layersFromStrip()); plants = await next(plants, () => some('plants', { aniso: 2, ...small(1536, 1536) })); near = await next(near, () => some('near')); far = await next(far, () => some('far', { w: 2048, h: 1384 })); // whole blocks of four, or it could not be packed
     await quiet(); await loadNear();
   };
   const api = {

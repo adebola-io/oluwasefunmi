@@ -138,11 +138,11 @@ void main(){ vec3 v=normalize(vP-uCam), n=normalize(vN), r=reflect(v,n); r.z=abs
 export const plainF = COMMON + MURK + /* glsl */ `in vec3 vL; in vec3 vP; in vec3 vQ; out vec4 o; void main(){ o=vec4(show(haze(murk(vL),vP)),1.); }`;
 export const landV = COMMON + V + /* glsl */ `in vec3 position; out vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 export const landF = COMMON + /* glsl */ `
-uniform sampler2D uNear; uniform sampler2D uFar; uniform sampler2D uMat; uniform sampler2DArray uLay; uniform vec3 uMean[8]; in vec3 vP; out vec4 o;
+uniform sampler2D uNear; uniform sampler2D uFar; uniform sampler2D uMat; uniform sampler2D uMatB; uniform float uPair; uniform sampler2DArray uLay; uniform vec3 uMean[8]; in vec3 vP; out vec4 o;
 // The map says what each spot is made of; its soft edges are cut sharp here, so a 1 m map gives crisp kerbs at any distance.
 vec3 mt(vec2 u,float l,vec2 x,vec2 y){ return lin(textureGrad(uLay,vec3(u,l),x,y).rgb); }
 void main(){ vec2 p=vP.xy, a=(p-vec2(-1000.,-1450.))/2700., b=(p-vec2(-3000.,-2400.))/vec2(7100.,4800.); vec2 e=min(a,1.-a), dx=dFdx(p), dy=dFdy(p); float k=smoothstep(0.,.03,min(e.x,e.y)), d=length(vP-uCam);
-  vec3 n=texture(uNear,a).rgb, f=texture(uFar,b).rgb, c=lin(mix(f,n,k)), gw=glow(p); c=c*mix(vec3(1.),vec3(.030,.043,.075),uN)+c*gw*.9; vec4 m=texture(uMat,a); m=vec4((m.a-.1608)/.8392,m.g,m.b,m.r); float w=k*(1.-smoothstep(500.,1300.,d));
+  vec3 n=texture(uNear,a).rgb, f=texture(uFar,b).rgb, c=lin(mix(f,n,k)), gw=glow(p); c=c*mix(vec3(1.),vec3(.030,.043,.075),uN)+c*gw*.9; vec4 m=texture(uMat,a); if(uPair>0.) m=vec4(m.rg,texture(uMatB,a).rg); m=vec4((m.a-.1608)/.8392,m.g,m.b,m.r); float w=k*(1.-smoothstep(500.,1300.,d));
   if(w>0.){ float q=lin(texture(uLay,vec3(p*.043,29.)).rgb).g*2., q2=lin(texture(uLay,vec3(p.yx*.31,29.)).rgb).g*2., j=(q2-1.)*.05, aa=clamp(length(dx)*.35,.02,.25);
     float road=smoothstep(.5-aa,.5+aa,m.r+j*.35), kerb=smoothstep(.36-aa,.36+aa,m.r)*(1.-road), gr=smoothstep(.46,.72,m.b+(q-1.)*.34+j*2.), pv=smoothstep(.40,.50,m.g+j);
     vec3 S=mix(mt(p/3.3,21.,dx/3.3,dy/3.3),mt(p.yx/7.9+.4,21.,dx.yx/7.9,dy.yx/7.9),.45)*vec3(.98,1.02,1.16); vec3 g=S*vec3(.92,.95,.98);

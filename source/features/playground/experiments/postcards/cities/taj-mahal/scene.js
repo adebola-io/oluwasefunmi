@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the tomb, at river level. East is +X, the garden is towards +Z (south).
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 import { squash, family } from '../squash.js';
 
 export const TIERS = {

@@ -121,14 +121,14 @@ void main(){ int fl=int(vI.w+.5); bool city=(fl&4)!=0, cut=(fl&8)!=0, nowin=(fl&
   if(l==float(CLOCK_)&&uN>0.) c+=a*.0;
   o=vec4(show(haze(murk(c),vP)),al); }`;
 export const landF = COMMON + /* glsl */ `
-uniform sampler2D uMat; uniform sampler2D uFar; uniform sampler2DArray uCol; uniform vec4 uTile[7]; in vec3 vP; out vec4 o;
+uniform sampler2D uMat; uniform sampler2D uMatB; uniform float uPair; uniform sampler2D uFar; uniform sampler2DArray uCol; uniform vec4 uTile[7]; in vec3 vP; out vec4 o;
 // Real surfaces, photographed from above, at their true size. The second reading is turned and shifted, and noise chooses between the two, so no pattern repeats.
 vec3 one(int i,vec2 p,vec2 dx,vec2 dy){ vec4 t=uTile[i]; return lin(textureGrad(uCol,vec3(p*t.xy,t.z),dx*t.xy,dy*t.xy).rgb); }
 vec3 two(int i,vec2 p,vec2 dx,vec2 dy,float n){ mat2 R=mat2(.8,.6,-.6,.8); vec3 a=one(i,p,dx,dy), b=one(i,R*p*.87+3.7,R*dx*.87,R*dy*.87); return mix(a,b,smoothstep(.35,.65,n)); }
 void main(){ vec2 p=vP.xy, u=(p+800.)/1600., e2=min(u,1.-u), dx=dFdx(p), dy=dFdy(p); float k=smoothstep(0.,.02,min(e2.x,e2.y)), d=length(vP-uCam); vec3 g=vec3(0.);
   if(k<1.){ vec3 f=texture(uFar,(p+4100.)/8200.).rgb; g=mix(vec3(.185,.178,.165),vec3(.070,.098,.036),f.g*.9); g=mix(g,vec3(.150,.140,.128),f.r*.8); g=mix(g,vec3(.10,.13,.12),f.b); }
   float n1=vn2(p*.23), n2=vn2(p*.045+7.), sh=1.;
-  if(k>0.){ vec3 m=textureLod(uMat,u,0.).rgb; float w=clamp((abs(dx.x)+abs(dx.y)+abs(dy.x)+abs(dy.y))*.4,.03,.4), road=smoothstep(.5-w,.5+w,m.r), kerb=smoothstep(.30-w,.30+w,m.r)*(1.-road), gr=smoothstep(.5-w*.6,.5+w*.6,m.g)*(1.-road), st=smoothstep(.5-w,.5+w,m.b)*max(road,.6); vec3 n=vec3(0.);
+  if(k>0.){ vec3 m=textureLod(uMat,u,0.).rgb; if(uPair>0.) m.b=textureLod(uMatB,u,0.).r; float w=clamp((abs(dx.x)+abs(dx.y)+abs(dy.x)+abs(dy.y))*.4,.03,.4), road=smoothstep(.5-w,.5+w,m.r), kerb=smoothstep(.30-w,.30+w,m.r)*(1.-road), gr=smoothstep(.5-w*.6,.5+w*.6,m.g)*(1.-road), st=smoothstep(.5-w,.5+w,m.b)*max(road,.6); vec3 n=vec3(0.);
     float pv=(1.-road)*(1.-gr)*(1.-kerb);
     if(road*(1.-st)>.004){ float pt=smoothstep(.47,.53,vn2(p*.06+3.)*.75+n1*.25); vec3 t=pt<.004?two(0,p,dx,dy,n1):pt>.996?two(6,p,dx,dy,n1):mix(one(0,p,dx,dy),one(6,p,dx,dy),pt); t*=mix(.70,1.,smoothstep(.52,.80,m.r))*vec3(.80,.81,.84); n+=t*road*(1.-st); }
     if(st>.004) n+=one(2,p,dx,dy)*st*.92*mix(road,1.,1.-road);

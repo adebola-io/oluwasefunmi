@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the statue's terrace, at sea level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { take as fetch } from '../early';
 
 export const TIERS = {
   low:    { name: 'low',    dpr: 1.25, near3d: [6, 380, 4.6],   houses: 5200,  trees: 4200,  lamps: 9000,  leafy: false, aniso: 2, lod: 1.3, layer: 256 },
