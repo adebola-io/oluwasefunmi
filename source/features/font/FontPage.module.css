@@ -211,6 +211,9 @@
 
 .card {
   display: grid;
+  /* Lets the box get narrower than the line already written in it, so the
+     pen can wrap the text again when a window shrinks. */
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--color-v3-card-line);

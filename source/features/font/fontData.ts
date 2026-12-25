@@ -11,6 +11,6 @@ export const characterGroups = [
   { label: "Numbers", chars: [..."0123456789"] },
   {
     label: "Punctuation and symbols",
-    chars: [..."!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~–—‘’“”…₦"],
+    chars: [..."!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~–—‘’“”…₦♥"],
   },
 ];

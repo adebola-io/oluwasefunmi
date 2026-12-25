@@ -5,15 +5,6 @@ export type TabId = "playground" | "works" | "notes" | "bookmarks";
 /** Phones show notes and bookmarks as one wide card per row. */
 export type TabLayout = "grid" | "list";
 
-/** Each mark's size and colour live in HomePage.module.css. */
-export type LogoSize =
-  | "indigo"
-  | "quizwiz"
-  | "retend"
-  | "enjoy"
-  | "whirlwind"
-  | "vizitly";
-
 /**
  * A short looping recording (H.264, plays everywhere), its first frame, and
  * that frame as a CSS gradient to paint before either loads.
@@ -26,12 +17,13 @@ export interface LoopImage {
   alt: string;
 }
 
+export type PhotoFit = "contain" | "cover" | "page";
+
 export type CardImage =
-  | { kind: "photo"; src: string; alt: string; fit: "contain" | "cover" }
+  /** "page" keeps the full width and trims only the foot, under the label. */
+  | { kind: "photo"; src: string; alt: string; fit: PhotoFit }
   | LoopImage
-  | { kind: "logo"; src: string; alt: string; size: LogoSize }
-  | { kind: "mask"; alt: string; size: LogoSize }
-  /** No mark exists yet: the name stands in for one. */
+  /** Nothing to picture: the name stands in for one. */
   | { kind: "wordmark"; alt: string }
   | { kind: "none"; alt: string };
 
@@ -76,8 +68,8 @@ function loop(slug: string, alt: string): CardImage {
 }
 
 // Every experiment, each card a short screen recording of its main motion,
-// filmed at 2x and looped. Postcards has no recording yet, so it leads with a
-// still, and the design's order follows it.
+// filmed at 2x and looped, the newest first. Postcards has no recording yet,
+// so it leads with a still.
 export const PLAYGROUND_CARDS: HomeCard[] = [
   // No recording filmed yet: a still of the scatter stands in, so the
   // experiment is still listed. Swap in loop("postcards", ...) once one exists.
@@ -90,6 +82,14 @@ export const PLAYGROUND_CARDS: HomeCard[] = [
       alt: "Perforated postcards scattered across a black page",
       fit: "cover",
     },
+  },
+  {
+    title: "window-seat",
+    href: "/playground/window-seat",
+    image: loop(
+      "window-seat",
+      "A toy train you step into, with a new world after each tunnel"
+    ),
   },
   {
     title: "vinyl-player",
@@ -144,73 +144,47 @@ export const PLAYGROUND_CARDS: HomeCard[] = [
   },
 ];
 
+/** The top of a project's own site. */
+function screenshot(slug: string, alt: string): CardImage {
+  const src = `/images/home/works/${slug}.webp`;
+  return { kind: "photo", src, alt, fit: "page" };
+}
+
 export const WORK_CARDS: HomeCard[] = [
   {
     title: "Indigo",
     href: "https://indigoemr.com",
     external: true,
-    image: { kind: "mask", alt: "Indigo logo", size: "indigo" },
+    image: screenshot("indigo", "The inventory page of Indigo"),
   },
   {
     title: "retend",
     href: "https://retend.dev",
     external: true,
-    image: {
-      kind: "logo",
-      src: "/images/home/retend-logo.svg",
-      alt: "retend logo",
-      size: "retend",
-    },
+    image: screenshot("retend", "A train ticket form beside its retend code"),
   },
   {
     title: "enjoy your day",
-    href: "https://enjoy-your-day.pages.dev",
+    href: "https://enjoy-your-day.adebolaakomolafe.workers.dev",
     external: true,
-    image: {
-      kind: "logo",
-      src: "/images/home/enjoy-your-day.png",
-      alt: "enjoy your day logo",
-      size: "enjoy",
-    },
+    image: screenshot(
+      "enjoy-your-day",
+      "A stack of colourful goals for the day, on a phone"
+    ),
   },
   {
     title: "quizwiz",
     href: "https://quizwiz-game.vercel.app",
     external: true,
-    image: { kind: "mask", alt: "quizwiz logo", size: "quizwiz" },
-  },
-  {
-    title: "whirlwind",
-    href: "https://github.com/adebola-io/whirlwind",
-    external: true,
-    image: {
-      kind: "logo",
-      src: "/images/home/whirlwind-logo.svg",
-      alt: "whirlwind logo",
-      size: "whirlwind",
-    },
-  },
-  {
-    title: "vizitly",
-    href: "https://www.vizitly.io",
-    external: true,
-    image: {
-      kind: "logo",
-      src: "/images/home/vizitly-logo.svg",
-      alt: "vizitly logo",
-      size: "vizitly",
-    },
+    image: screenshot("quizwiz", "A question mark in a ring of green circles"),
   },
   {
     title: "cells",
-    href: "https://github.com/adebola-io/cells",
+    href: "https://cells.adebolaakomolafe.workers.dev",
     external: true,
-    image: { kind: "wordmark", alt: "cells" },
-  },
-  {
-    title: "siphon",
-    href: "https://www.npmjs.com/package/siphon-cli",
-    external: true,
-    image: { kind: "wordmark", alt: "siphon" },
+    image: screenshot(
+      "cells",
+      "The cells manual, with code and the values it holds"
+    ),
   },
 ];

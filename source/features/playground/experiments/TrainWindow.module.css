@@ -1,0 +1,109 @@
+.app {
+  min-height: 100vh;
+}
+
+/* On mobile GPUs, backdrop-filter over a full-screen 60fps WebGL canvas forces
+   a full-framebuffer readback every frame. Use clean high-opacity dark pills
+   inside this experiment instead. */
+.app :global(header button),
+.app > :last-child {
+  backdrop-filter: none;
+}
+
+.app :global(header button) {
+  background: rgb(14 14 18 / 0.86);
+}
+
+.frame {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #070708;
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  user-select: none;
+  outline: none;
+}
+
+/* Inside, a finger turns the view, so the browser must not scroll with it. */
+.isInside .stage {
+  touch-action: pinch-zoom;
+}
+
+.clickable .stage {
+  cursor: pointer;
+}
+
+/* Shown in place of the picture when the browser has no WebGL. */
+.notice {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(80cqw, 24rem);
+  height: fit-content;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---------- Stop and go ---------- */
+
+/* Page furniture, not part of the picture. It only shows once you are inside. */
+.hold {
+  position: absolute;
+  left: 50%;
+  bottom: 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 5.5rem;
+  justify-content: center;
+  padding: 0.6rem 1.1rem 0.6rem 0.95rem;
+  appearance: none;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(14 14 18 / 0.86);
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.9rem;
+  line-height: 1.25;
+  cursor: pointer;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s,
+    color 0.2s ease;
+}
+
+.isInside .hold {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.hold:hover,
+.hold:focus-visible {
+  color: #fff;
+}
+
+.holdIcon {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: currentColor;
+}
+
+/* The train already stands still for anyone who asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .hold {
+    display: none;
+  }
+}

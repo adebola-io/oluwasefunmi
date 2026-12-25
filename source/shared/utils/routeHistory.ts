@@ -17,8 +17,7 @@ export function createHistoryMirror(initialPath: string | null) {
   const stack: string[] = initialPath ? [initialPath] : [];
 
   const record = (event: RouteLoadCompletedEvent) => {
-    const { fullPath, replace, newHistoryLength, oldHistoryLength } =
-      event.detail;
+    const { fullPath, replace, newHistoryLength, oldHistoryLength } = event;
     // The first load reports the page already at the top.
     if (stack.at(-1) === fullPath && newHistoryLength >= oldHistoryLength) {
       return stack.at(-2) ?? null;

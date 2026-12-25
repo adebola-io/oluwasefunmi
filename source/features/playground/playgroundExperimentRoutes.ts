@@ -8,6 +8,12 @@ export const playgroundExperimentRoutes = [
     ),
   },
   {
+    path: "/window-seat",
+    component: lazy(
+      () => import("@/features/playground/experiments/TrainWindow")
+    ),
+  },
+  {
     path: "/movie-canvas",
     component: lazy(
       () => import("@/features/playground/experiments/MovieCanvas")

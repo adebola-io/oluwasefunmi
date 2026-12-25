@@ -1,6 +1,6 @@
 import { CardLoop } from "./CardLoop";
 import { RevealImage } from "./RevealImage";
-import type { HomeCard, LogoSize } from "./data";
+import type { HomeCard, PhotoFit } from "./data";
 import classes from "./HomePage.module.css";
 
 interface CardImageProps {
@@ -11,13 +11,10 @@ interface CardLabelProps {
   card: HomeCard;
 }
 
-const LOGO_CLASSES: Record<LogoSize, string> = {
-  indigo: classes.logoIndigo,
-  quizwiz: classes.logoQuizwiz,
-  retend: classes.logoRetend,
-  enjoy: classes.logoEnjoy,
-  whirlwind: classes.logoWhirlwind,
-  vizitly: classes.logoVizitly,
+const FIT_CLASSES: Record<PhotoFit, string> = {
+  contain: classes.shotImgContain,
+  cover: classes.shotImgCover,
+  page: classes.shotImgPage,
 };
 
 export function CardImage(props: CardImageProps) {
@@ -27,30 +24,8 @@ export function CardImage(props: CardImageProps) {
   if (image.kind === "loop") return <CardLoop image={image} />;
 
   if (image.kind === "photo") {
-    const fitClass =
-      image.fit === "contain" ? classes.shotImgContain : classes.shotImgCover;
+    const fitClass = FIT_CLASSES[image.fit];
     return <RevealImage src={image.src} alt={image.alt} class={fitClass} />;
-  }
-
-  if (image.kind === "mask") {
-    return (
-      <span
-        role="img"
-        aria-label={image.alt}
-        class={[classes.workLogo, LOGO_CLASSES[image.size]]}
-      />
-    );
-  }
-
-  if (image.kind === "logo") {
-    return (
-      <img
-        src={image.src}
-        alt={image.alt}
-        loading="lazy"
-        class={[classes.workLogo, LOGO_CLASSES[image.size]]}
-      />
-    );
   }
 
   if (image.kind === "wordmark") {
