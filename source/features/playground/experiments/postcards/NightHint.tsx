@@ -14,19 +14,20 @@ const DAY_FIRST = 10_000;
  */
 export function useNightHint(trip: CityTrip) {
   const hasHadDay = Cell.source(false);
-  // The night is only fetched once the whole day is there.
-  const isPossible = Cell.derived(() => {
-    return trip.phase.get() === "inside" && trip.isNightWaiting.get();
+  const isDayOut = Cell.derived(() => {
+    return trip.phase.get() === "inside" && trip.isDayComplete.get();
   });
-  const isShown = Cell.derived(() => isPossible.get() && hasHadDay.get());
+  const isShown = Cell.derived(() => {
+    return isDayOut.get() && hasHadDay.get() && trip.isNightWaiting.get();
+  });
 
   let timer = 0;
 
-  // Each visit starts with the day again.
-  isPossible.listen((possible) => {
+  // Each visit starts with the day again. The night may well arrive meanwhile.
+  isDayOut.listen((isOut) => {
     window.clearTimeout(timer);
     hasHadDay.set(false);
-    if (!possible) return;
+    if (!isOut) return;
     timer = window.setTimeout(() => hasHadDay.set(true), DAY_FIRST);
   });
 

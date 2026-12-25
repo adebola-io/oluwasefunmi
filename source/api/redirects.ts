@@ -1,4 +1,4 @@
-import type { Hono } from "hono";
+import type { Server } from "./server";
 
 /**
  * The old list pages, now tabs on the home page. Permanent redirects keep
@@ -11,7 +11,7 @@ export const LIST_PAGE_REDIRECTS: Record<string, string> = {
   "/bookmarks": "/?tab=bookmarks",
 };
 
-export function registerRedirects(app: Hono) {
+export function registerRedirects(app: Server) {
   for (const [from, to] of Object.entries(LIST_PAGE_REDIRECTS)) {
     app.get(from, (c) => c.redirect(to, 301));
     app.get(`${from}/`, (c) => c.redirect(to, 301));

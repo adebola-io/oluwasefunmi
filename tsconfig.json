@@ -20,5 +20,5 @@
     },
     "skipLibCheck": true
   },
-  "include": ["source"]
+  "include": ["source", "router.server.ts", "vite.config.ts"]
 }

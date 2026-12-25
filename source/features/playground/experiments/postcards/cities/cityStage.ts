@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { City, CityScene, Place } from "./city";
-import { askEarly, isShortOfData, take } from "./early";
+import { askEarly, isSavingData, take } from "./early";
 import { createFrameMask } from "./frameMask";
 import { readGround } from "./groundMap";
 import { createLeanPictures } from "./lean";
@@ -123,6 +123,8 @@ export class CityStage {
   private callOffNight: (() => void) | null = null;
   /** Called when the night can be had without waiting for a download. */
   onNightReady: (() => void) | null = null;
+  /** Called when all of the city is there by day, with the visitor in it. */
+  onDayComplete: (() => void) | null = null;
   private width = 1;
   private height = 1;
 
@@ -291,7 +293,11 @@ export class CityStage {
     // The city is a place, not a picture: drift a little closer to show it.
     if (!this.calm) this.driftCloser();
     this.refine();
-    void this.refining?.then(() => this.askForNight());
+    void this.refining?.then(() => {
+      if (this.abort.signal.aborted) return;
+      this.onDayComplete?.();
+      this.askForNight();
+    });
   }
 
   /**
@@ -300,20 +306,23 @@ export class CityStage {
    */
   private askForNight() {
     const files = this.cityScene?.nightFiles;
-    if (!files || this.isNightComing || this.abort.signal.aborted) return;
-    if (isShortOfData()) return;
+    if (!files || this.isNightComing || isSavingData()) return;
     this.isNightComing = true;
     const night = askEarly(files, "low");
     this.callOffNight = night.callOff;
     void night.arrived.then((isHere) => {
       if (isHere) this.onNightReady?.();
+      // Tried again on the next visit, or when night is asked for.
+      else this.isNightComing = false;
     });
   }
 
   /** Unpacks the night just ahead of being asked for it. */
-  prepareNight() {
+  async prepareNight() {
     this.isNightComing = true;
-    return this.cityScene?.prepareNight?.();
+    await this.cityScene?.prepareNight?.();
+    // Someone may only have brushed past the moon, and not know what it does.
+    this.onNightReady?.();
   }
 
   /** Lets night fall or day break, once everything for it is ready. */

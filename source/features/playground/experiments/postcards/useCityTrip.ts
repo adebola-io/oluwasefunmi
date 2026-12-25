@@ -44,6 +44,7 @@ export function useCityTrip(options: CityTripOptions) {
   // True while the night is being fetched.
   const isLighting = Cell.source(false);
   const isNightReady = Cell.source(false);
+  const isDayComplete = Cell.source(false);
   /** The night is here, and this visitor does not know about it yet. */
   const isNightWaiting = Cell.derived(() => {
     return isNightReady.get() && !hasFoundNight.get();
@@ -88,7 +89,7 @@ export function useCityTrip(options: CityTripOptions) {
   const prepareNight = () => {
     if (phase.peek() !== "inside") return;
     // If this fails, pressing the button tries again.
-    stage?.prepareNight()?.catch(() => undefined);
+    stage?.prepareNight().catch(() => undefined);
   };
 
   const toggleNight = async () => {
@@ -123,6 +124,7 @@ export function useCityTrip(options: CityTripOptions) {
       if (isGone || !card) return;
       stage = new CityStage(city, canvas, card);
       stage.onNightReady = () => isNightReady.set(true);
+      stage.onDayComplete = () => isDayComplete.set(true);
       await stage.load((amount) => progress.set(amount));
       if (isGone) return;
       phase.set("ready");
@@ -159,6 +161,7 @@ export function useCityTrip(options: CityTripOptions) {
     isBusy,
     isNight,
     isLighting,
+    isDayComplete,
     isNightWaiting,
     canvasRef,
     enter,

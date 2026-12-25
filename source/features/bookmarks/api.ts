@@ -1,4 +1,4 @@
-import type { Hono } from "hono";
+import type { Server } from "@/api/server";
 import { bookmarks } from "./data/bookmarks";
 import { BOOKMARK_THUMBNAILS } from "./data/thumbnails";
 import { BOOKMARKS_API_PATH } from "./paths";
@@ -42,7 +42,7 @@ export function getBookmarksPage(page: number): BookmarksPage {
   };
 }
 
-export function registerBookmarksApi(app: Hono) {
+export function registerBookmarksApi(app: Server) {
   app.get(BOOKMARKS_API_PATH, (c) => {
     const page = Number(c.req.query("page") ?? "1");
     c.header("cache-control", "public, max-age=300");

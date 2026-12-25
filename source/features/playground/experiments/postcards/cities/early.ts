@@ -18,6 +18,17 @@ export function isShortOfData() {
 }
 
 /**
+ * Whether to leave out what was not asked for altogether. Browsers call many a
+ * working 4G connection "3g", so that alone is no reason.
+ */
+export function isSavingData() {
+  const { connection } = navigator as ConnectedNavigator;
+  if (!connection) return false;
+  const { saveData, effectiveType = "4g" } = connection;
+  return Boolean(saveData) || ["slow-2g", "2g"].includes(effectiveType);
+}
+
+/**
  * Brings a file all the way in. Left unread, a large one would stop after its
  * first part and wait for somebody to want the rest.
  */
