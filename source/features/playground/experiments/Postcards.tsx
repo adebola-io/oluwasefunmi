@@ -237,6 +237,11 @@ const Postcards: RouteComponent = () => {
 
   const handleSelect = (postcard: CityCard) => address.pick(postcard.name);
 
+  // A stray tap must not undo a city that is opening or closing.
+  const handleTableTap = () => {
+    if (!trip.peek()?.isBusy.peek()) void address.putDown();
+  };
+
   const handleFindNight = () => hasFoundNight.set(true);
 
   const { backLabel, handleBack } = useWayBack(trip, address.putDown);
@@ -259,7 +264,7 @@ const Postcards: RouteComponent = () => {
             "before:transition-opacity before:duration-500 before:ease-[cubic-bezier(0.32,0.72,0,1)]",
             { "before:opacity-80 before:pointer-events-auto!": selected },
           ]}
-          onClick--self={address.putDown}
+          onClick--self={handleTableTap}
         >
           {For(cards, (card, index) => {
             return (
