@@ -12,26 +12,56 @@ const MAIN: Place[] = [
   [438, 1205, 19],
 ];
 
-/** The big ones go up from Ellis Island, and everything it has with them. */
+/** All round the statue, and the big ones behind it from Ellis Island. */
 export const plan: FireworksPlan = {
-  view: { eye: [-195, -305, 42], target: [-25, 15, 112] },
   seconds: 60,
-  reach: 900,
+  reach: 270,
   isByWater: true,
   pace: [1.2, 0.9, 1, 1.1, 1.2, 1.1, 1.5, 3, 4],
   sources: [
+    // The lawns and the plaza of Liberty Island, round the statue.
+    {
+      spots: [
+        [64, 60, 4],
+        [-62, 87, 4],
+        [-96, 140, 4],
+        [-40, -53, 5],
+        [68, 2, 5],
+        [-92, 6, 5],
+        [-132, 41, 9],
+        [74, 28, 4],
+        [-128, 150, 4],
+        [-133, 71, 9],
+        [-103, 166, 4],
+        [-75, 115, 4],
+      ],
+      stray: 40,
+      heights: [45, 260],
+      sizes: [30, 90],
+      shots: {
+        peony: 4,
+        chrysanthemum: 3,
+        palm: 2,
+        willow: 1,
+        ring: 1,
+        crackle: 1,
+      },
+      colours: [INK.red, INK.white, INK.blue, INK.gold, INK.green],
+      every: 0.95,
+      runs: [1, 2],
+    },
     // Ellis Island, by the great hall and on the flat roof behind it.
     {
       spots: MAIN,
       stray: 45,
-      heights: [270, 560],
+      heights: [150, 560],
       sizes: [115, 215],
       shots: { peony: 4, chrysanthemum: 3, palm: 2, willow: 2, ring: 1 },
       colours: [INK.red, INK.white, INK.blue, INK.gold, INK.green],
       every: 1.2,
       runs: [1, 2],
     },
-    // Straight up from the same places.
+    // Straight up from Ellis Island.
     {
       spots: MAIN,
       aim: [0, 0, 60],
@@ -47,7 +77,7 @@ export const plan: FireworksPlan = {
     {
       spots: MAIN,
       stray: 60,
-      heights: [250, 480],
+      heights: [150, 480],
       sizes: [80, 120],
       shots: { salute: 3, crackle: 1 },
       colours: [INK.white],
@@ -82,7 +112,7 @@ export const plan: FireworksPlan = {
         [-88, 2912, 3],
       ],
       stray: 60,
-      heights: [230, 480],
+      heights: [120, 480],
       sizes: [60, 120],
       shots: { peony: 3, crackle: 2, salute: 2 },
       colours: [INK.red, INK.blue, INK.gold, INK.white, INK.green],

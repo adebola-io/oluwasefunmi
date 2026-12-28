@@ -171,8 +171,6 @@ export async function createFireworksSound() {
     { speed = 1, isDull = false, after = 0 } = {}
   ) => {
     if (!context || !out || !echo || context.state !== "running") return;
-    // Light is here at once and sound is not. Half the true wait feels right.
-    const late = Math.min(1.5, (distance / 343) * 0.5);
     const near = Math.min(1.6, usual / Math.max(60, distance));
     const source = context.createBufferSource();
     source.buffer = buffer;
@@ -188,7 +186,8 @@ export async function createFireworksSound() {
     source.connect(air).connect(pan).connect(level);
     level.connect(out);
     level.connect(echo);
-    source.start(context.currentTime + late + after);
+    // Right with the light. The true wait makes it anyone's guess which was which.
+    source.start(context.currentTime + after);
   };
 
   const handleHide = () => {
@@ -200,7 +199,7 @@ export async function createFireworksSound() {
     /** Browsers only allow sound from inside a press, so this goes there. */
     wake() {
       if (!context) {
-        context = new AudioContext({ latencyHint: "playback" });
+        context = new AudioContext({ latencyHint: "interactive" });
         const limit = context.createDynamicsCompressor();
         limit.threshold.value = -16;
         limit.ratio.value = 7;

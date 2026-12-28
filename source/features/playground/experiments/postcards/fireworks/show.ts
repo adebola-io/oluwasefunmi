@@ -23,10 +23,10 @@ export const KINDS = {
 
 export type Kind = keyof typeof KINDS;
 /** The kinds that are shot, rather than left to burn where they stand. */
-export type Shot = Exclude<Kind, "fall">;
+export type ShellKind = Exclude<Kind, "fall">;
 
 /** How long each burns once it opens, in seconds. */
-const LIFE: Record<Shot, number> = {
+const LIFE: Record<ShellKind, number> = {
   peony: 1.9,
   chrysanthemum: 2.7,
   willow: 4.6,
@@ -44,11 +44,6 @@ interface Wheel {
   hub: Place;
   radius: number;
   facing: [east: number, north: number];
-}
-
-interface View {
-  eye: Place;
-  target: Place;
 }
 
 /** One place that fireworks are shot from, and what goes up there. */
@@ -76,7 +71,7 @@ export interface Source {
   /** How wide they open, from the middle, in metres. */
   sizes: Range;
   /** What goes up, and how often against the rest. */
-  shots: Partial<Record<Shot, number>>;
+  shots: Partial<Record<ShellKind, number>>;
   colours: string[];
   /** Seconds from one to the next, on average. They keep no time. */
   every: number;
@@ -97,8 +92,6 @@ export interface Fall {
 
 /** What one city's fireworks are like. */
 export interface FireworksPlan {
-  /** Where they are best watched from. */
-  view: View;
   seconds: number;
   sources: Source[];
   falls?: Fall[];
@@ -111,6 +104,21 @@ export interface FireworksPlan {
   reach: number;
   /** Whether the sea or a river lies at height 0, to glitter in. */
   isByWater: boolean;
+}
+
+/** What whoever is watching can see just now. */
+export interface Sight {
+  /** Whether something shot from one place to the other opens in the picture. */
+  sees(from: Place, at: Place): boolean;
+  /** The widest a shell may open there without filling the picture. */
+  widest(place: Place): number;
+}
+
+/** One shot in the show. Where it goes up is only settled when it does. */
+export interface Shot {
+  starts: number;
+  /** Nothing, if it would go up where nobody is looking. */
+  light(sight: Sight): Cue | null;
 }
 
 export interface Cue {
@@ -145,15 +153,29 @@ export const INK = {
 
 const GRAVITY = 9.8;
 const LONGEST_CLIMB = 2.6;
+/** How many places are looked at before giving up on being seen. */
+const TRIES = 24;
+/**
+ * Of those that nobody would see, this share goes up all the same. With none in
+ * sight for some seconds, as when looking closely at a building, it is most of
+ * them: the show is still on, and is heard and lights up the walls.
+ */
+const UNSEEN = 0.12;
+const UNSEEN_UP_CLOSE = 0.6;
+const LONG_UNSEEN = 3;
+/** The smallest that is worth sending up, in metres. */
+const SMALLEST = 7;
 const USUAL_PACE = [1.5, 0.8, 0.7, 0.9, 1.1, 0.9, 1.4, 2.4, 3.4];
 
 /**
  * Writes a city's show. Nothing in it is laid out: every source goes off in its
- * own time, wherever it happens to, and only the pace is given.
+ * own time, wherever it happens to, and only the pace is given. The camera is
+ * never moved for it, so shells look for a place in the picture instead.
  */
-export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
+export function composeShow(plan: FireworksPlan, dice: () => number): Shot[] {
   const { seconds, sources, falls = [], pace = USUAL_PACE } = plan;
-  const cues: Cue[] = [];
+  const show: Shot[] = [];
+  let lastSeen = 0;
   const between = ([low, high]: Range) => low + (high - low) * dice();
   // More often near 0 than far away from it.
   const stray = () => dice() + dice() + dice() - 1.5;
@@ -165,7 +187,7 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
   };
 
   const pick = (shots: Source["shots"]) => {
-    const all = Object.entries(shots) as [Shot, number][];
+    const all = Object.entries(shots) as [ShellKind, number][];
     let left = dice() * all.reduce((sum, [, often]) => sum + often, 0);
     return (all.find(([, often]) => (left -= often) <= 0) ?? all[0])[0];
   };
@@ -194,32 +216,65 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
     return { spot, aim: [...aim] };
   };
 
-  const shoot = (source: Source, time: number, kind: Shot, first: string) => {
-    const { colours, heights, sizes, stray: far = 25 } = source;
+  /** One way it could go: from where, which way, and where it opens. */
+  const plot = (source: Source, isMine: boolean) => {
+    const { heights, stray: far = 25 } = source;
     const { spot, aim } = findPlace(source);
     const lean = aim.map((v) => v + stray() * far);
+    const up = Math.max(spot[2] + 15, between(heights));
+    // What opens low has not had the time to drift far.
+    const drift = Math.min(1, (up - spot[2]) / 120);
+    const opens = [spot[0] + lean[0] * drift, spot[1] + lean[1] * drift, up];
+    const from = spot as Place;
+    return { from, lean, at: isMine ? from : (opens as Place) };
+  };
+
+  const shoot = (
+    source: Source,
+    starts: number,
+    kind: ShellKind,
+    first: string
+  ) => {
+    const { colours, sizes } = source;
     const isMine = kind === "mine";
     const isGold = kind === "willow" || kind === "palm";
     const second = colours[Math.floor(dice() * colours.length)];
-    const up = isMine ? spot[2] : Math.max(spot[2] + 15, between(heights));
-    // As long as it takes to be thrown that high, but nobody waits that long.
-    const rise = Math.sqrt((2 * (up - spot[2])) / GRAVITY);
-    const climbs = isMine
-      ? 0
-      : Math.min(LONGEST_CLIMB, rise * 0.36) + 0.25 * dice();
-    const from = isMine ? [lean[0], lean[1], Math.max(lean[2], 8)] : spot;
-    const at = isMine ? spot : [spot[0] + lean[0], spot[1] + lean[1], up];
-    cues.push({
-      kind,
-      opens: time + climbs,
-      climbs,
-      life: LIFE[kind] * (0.85 + 0.3 * dice()),
-      from: from as Place,
-      at: at as Place,
-      size: between(sizes) * (kind === "willow" ? 1.25 : 1),
-      inks: isGold ? [INK.gold, INK.ember] : [first, second],
-      fullness: 0.55 + 0.45 * dice(),
-    });
+    const light = ({ sees, widest }: Sight): Cue | null => {
+      let way = plot(source, isMine);
+      for (let i = 0; i < TRIES && !sees(way.from, way.at); i++) {
+        way = plot(source, isMine);
+      }
+      const { from, lean, at } = way;
+      if (sees(from, at)) lastSeen = starts;
+      else {
+        const isUpClose = starts - lastSeen > LONG_UNSEEN;
+        if (dice() > (isUpClose ? UNSEEN_UP_CLOSE : UNSEEN)) return null;
+      }
+      const climb = at[2] - from[2];
+      // As long as it takes to be thrown that high, but nobody waits that long.
+      const rise = Math.sqrt((2 * climb) / GRAVITY);
+      const climbs = isMine
+        ? 0
+        : Math.min(LONGEST_CLIMB, rise * 0.36) + 0.25 * dice();
+      const thrown = [lean[0], lean[1], Math.max(lean[2], 8)] as Place;
+      const wide = between(sizes) * (kind === "willow" ? 1.25 : 1);
+      // One that opens low is a small one, or it would reach the ground.
+      const room = isMine
+        ? widest(at) * 1.5
+        : Math.min(widest(at), climb * 0.6);
+      return {
+        kind,
+        opens: starts + climbs,
+        climbs,
+        life: LIFE[kind] * (0.85 + 0.3 * dice()),
+        from: isMine ? thrown : from,
+        at,
+        size: Math.max(SMALLEST, Math.min(wide, room * (0.7 + 0.3 * dice()))),
+        inks: isGold ? [INK.gold, INK.ember] : [first, second],
+        fullness: 0.55 + 0.45 * dice(),
+      };
+    };
+    show.push({ starts, light });
   };
 
   for (const source of sources) {
@@ -240,19 +295,20 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
   }
 
   for (const { from, to, drop, during } of falls) {
-    const [starts, stops] = during.map((share) => share * seconds);
-    cues.push({
+    const opens = during[0] * seconds + dice();
+    const cue: Cue = {
       kind: "fall",
-      opens: starts + dice(),
+      opens,
       climbs: 0,
-      life: stops - starts,
+      life: (during[1] - during[0]) * seconds,
       from: to,
       at: from,
       size: drop,
       inks: [INK.gold, INK.silver],
       fullness: 1,
-    });
+    };
+    show.push({ starts: opens, light: () => cue });
   }
 
-  return cues.sort((a, b) => a.opens - a.climbs - (b.opens - b.climbs));
+  return show.sort((a, b) => a.starts - b.starts);
 }

@@ -2,9 +2,8 @@ import { INK, type FireworksPlan } from "../../fireworks/show";
 
 /** The bridge is the star: it is shot from end to end, and pours. */
 export const plan: FireworksPlan = {
-  view: { eye: [470, -150, 40], target: [-150, 190, 104] },
   seconds: 66,
-  reach: 320,
+  reach: 300,
   isByWater: true,
   sources: [
     // Along the deck, straight at the harbour.
@@ -29,7 +28,7 @@ export const plan: FireworksPlan = {
         [-370, 630, 128],
       ],
       aim: [20, -10, 0],
-      heights: [205, 300],
+      heights: [145, 300],
       sizes: [38, 62],
       shots: { peony: 3, crackle: 2, ring: 1 },
       colours: [INK.pink, INK.blue, INK.gold, INK.violet, INK.red],
@@ -47,7 +46,7 @@ export const plan: FireworksPlan = {
         [-458, 212, 19],
       ],
       stray: 30,
-      heights: [170, 300],
+      heights: [60, 300],
       sizes: [55, 95],
       shots: { chrysanthemum: 3, willow: 2, peony: 3, crackle: 2, palm: 1 },
       colours: [INK.aqua, INK.gold, INK.pink, INK.white, INK.violet],
@@ -65,7 +64,7 @@ export const plan: FireworksPlan = {
         [-339, 858, 27],
       ],
       stray: 30,
-      heights: [180, 320],
+      heights: [70, 320],
       sizes: [60, 105],
       shots: { chrysanthemum: 3, willow: 2, peony: 3, crackle: 2 },
       colours: [INK.aqua, INK.gold, INK.pink, INK.white, INK.violet],
@@ -84,7 +83,7 @@ export const plan: FireworksPlan = {
         [-964, 904, 14],
       ],
       stray: 50,
-      heights: [230, 430],
+      heights: [70, 430],
       sizes: [95, 160],
       shots: { chrysanthemum: 2, willow: 2, peony: 2 },
       colours: [INK.gold, INK.blue, INK.red, INK.aqua],
@@ -114,7 +113,7 @@ export const plan: FireworksPlan = {
         [-602, 10, 34],
       ],
       stray: 20,
-      heights: [90, 180],
+      heights: [50, 180],
       sizes: [22, 44],
       shots: { salute: 2, crackle: 2, peony: 2 },
       colours: [INK.gold, INK.white, INK.pink, INK.aqua],

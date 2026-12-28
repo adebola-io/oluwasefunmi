@@ -1,12 +1,45 @@
 import { INK, type FireworksPlan } from "../../fireworks/show";
 
-/** A bright, quick show from Green Point, behind the stadium. */
+/** A bright, quick show from Green Point, all round the stadium. */
 export const plan: FireworksPlan = {
-  view: { eye: [-440, 150, 105], target: [25, 25, 104] },
   seconds: 58,
   reach: 260,
   isByWater: true,
   sources: [
+    // The fields right round the stadium.
+    {
+      spots: [
+        [101, -140, 19],
+        [197, -15, 16],
+        [149, -159, 15],
+        [123, -209, 14],
+        [10, -178, 18],
+        [309, 57, 14],
+        [-35, -186, 14],
+        [-42, 262, 10],
+        [-96, 292, 9],
+        [69, 223, 11],
+        [194, 90, 16],
+        [-192, -148, 12],
+        [-166, 178, 10],
+        [54, 338, 7],
+        [134, 186, 11],
+        [-62, -260, 13],
+        [-42, 324, 9],
+        [-267, -7, 11],
+        [-22, 209, 13],
+        [46, -249, 14],
+        [6, 250, 11],
+        [238, 84, 21],
+      ],
+      stray: 30,
+      heights: [55, 275],
+      sizes: [28, 85],
+      shots: { peony: 4, ring: 2, crackle: 3, chrysanthemum: 2, palm: 2 },
+      colours: [INK.yellow, INK.green, INK.red, INK.blue, INK.pink, INK.white],
+      every: 0.75,
+      runs: [1, 3],
+    },
     // The park beside the stadium.
     {
       spots: [
@@ -21,11 +54,11 @@ export const plan: FireworksPlan = {
         [432, -154, 21],
         [397, 10, 13],
       ],
-      heights: [130, 275],
+      heights: [70, 275],
       sizes: [55, 100],
       shots: { peony: 4, ring: 2, crackle: 3, chrysanthemum: 2, palm: 2 },
       colours: [INK.yellow, INK.green, INK.red, INK.blue, INK.pink, INK.white],
-      every: 0.8,
+      every: 1.4,
       runs: [1, 3],
     },
     // Rockets along the promenade and the Waterfront.
@@ -49,7 +82,7 @@ export const plan: FireworksPlan = {
         [749, 140, 5],
       ],
       stray: 30,
-      heights: [70, 150],
+      heights: [45, 150],
       sizes: [22, 46],
       shots: { peony: 2, salute: 2, crackle: 2 },
       colours: [INK.red, INK.green, INK.gold, INK.aqua],

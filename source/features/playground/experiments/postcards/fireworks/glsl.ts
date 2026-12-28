@@ -32,6 +32,8 @@ float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
 vec3 ball(float n){ float z=hash(n)*2.-1., a=hash(n+.37)*6.2831853, r=sqrt(1.-z*z); return vec3(cos(a)*r,z,sin(a)*r); }
 // Some go up brightly and some hardly glow, but none are out of sight.
 float glowUp(int s){ return mix(.42,1.,fract(sin(uHow[s].w*3937.)*43758.5453)); }
+// How thick a spark is at the least, in metres. Small shells have small ones.
+float least(int s){ return clamp(uHow[s].x/60.,.2,1.); }
 // Thrown up fast and slowing down, but still on its way when it opens.
 vec3 rise(int s,float t){ float q=clamp(1.+t/uFrom[s].w,0.,1.); return mix(uFrom[s].xyz,uAt[s].xyz,q*(1.65-.65*q)); }
 // Thrown out fast, held back by the air, and pulled down once it has slowed.
@@ -40,7 +42,7 @@ vec3 fly(vec3 way,float size,float hold,float pull,float t){ float s=1.-exp(-hol
 Spark climbing(int s,float age,float lag){ // embers dropping off behind the shell, which is the first of them
   float climb=uFrom[s].w, size=uHow[s].x, ember=aSpark.y*1.7-.02; Spark k; k.shine=0.; if(ember>1.) return k; bool head=ember<.03;
   float back=head?lag*.05:ember*ember*.8+lag*.03, t=age-back; if(t<=-climb) return k; k.p=rise(s,t); if(!head) k.p+=ball(aSpark.z)*size*.10*ember-vec3(0.,size*.06*ember,0.);
-  k.ink=vec3(1.,.70,.36); k.heat=1.-max(ember,0.); k.wide=size*(head?.020:.009)+(head?.7:.2); k.shine=glowUp(s)*(head?1.1:.5*(1.-ember)*(1.-ember)); return k; }
+  k.ink=vec3(1.,.70,.36); k.heat=1.-max(ember,0.); k.wide=size*(head?.020:.009)+(head?.7:.2)*least(s); k.shine=glowUp(s)*(head?1.1:.5*(1.-ember)*(1.-ember)); return k; }
 
 // Pours from a line for as long as it lasts, each spark over and over.
 Spark pouring(int s,float age,float lag){
@@ -49,7 +51,7 @@ Spark pouring(int s,float age,float lag){
   k.wide=1.9; k.shine=(1.-x*x)*1.5*(.7+.5*hash(floor(uTime*20.)+n)); k.ink=mix(uInk[s],uInk2[s],hash(n+.7)*.6); k.heat=(1.-x)*.7; return k; }
 
 Spark burst(int s,int kind,float age,float lag){
-  float size=uHow[s].x, own=uHow[s].w, share=aSpark.y, id=aSpark.z+own*57., luck=hash(id+.83), x=age/uHow[s].y, hold=2.5, pull=size*.16, tail=.26; Spark k; k.ink=uInk[s]; k.wide=size*.014+.45;
+  float size=uHow[s].x, own=uHow[s].w, share=aSpark.y, id=aSpark.z+own*57., luck=hash(id+.83), x=age/uHow[s].y, hold=2.5, pull=size*.16, tail=.26; Spark k; k.ink=uInk[s]; k.wide=size*.014+.45*least(s);
   // Evenly round a ball, and then a little off, as they really fly.
   float up=1.-2.*share, turn=aSpark.z*2.3999632+own*40.; vec3 star=vec3(vec2(cos(turn),sin(turn))*sqrt(max(0.,1.-up*up)),up).xzy+ball(id)*.13;
   // No shell opens perfectly round, or throws every star as far.
@@ -73,8 +75,8 @@ Spark burst(int s,int kind,float age,float lag){
 
 // The way a shell came, from the ground up. It hangs there a moment after the bang.
 Spark trace(int s,float age,float lag){
-  Spark k; k.shine=0.; float climb=uFrom[s].w, top=min(age,0.), low=max(-climb,age-1.7); if(climb<=0.||age<-climb||age>1.1||low>=top) return k;
-  float t=mix(top,low,lag), since=age-t; k.p=rise(s,t); k.p.xz+=uWind*since*.4; k.shine=glowUp(s)*exp(-since*2.3)*(1.-smoothstep(.2,1.1,age)); k.ink=mix(vec3(1.,.42,.14),vec3(1.,.86,.62),k.shine)*(.85+.3*hash(floor(uTime*16.)+lag*9.)); k.wide=uHow[s].x*.011+.55; k.heat=0.; return k; }
+  Spark k; k.shine=0.; float climb=uFrom[s].w, top=min(age,0.), low=max(-climb,age-2.6); if(climb<=0.||age<-climb||age>1.1||low>=top) return k;
+  float t=mix(top,low,lag), since=age-t; k.p=rise(s,t); k.p.xz+=uWind*since*.4; k.shine=glowUp(s)*exp(-since*1.35)*(1.-smoothstep(.2,1.1,age)); k.ink=mix(vec3(1.,.42,.14),vec3(1.,.86,.62),k.shine)*(.85+.3*hash(floor(uTime*16.)+lag*9.)); k.wide=uHow[s].x*.011+.55*least(s); k.heat=0.; return k; }
 
 Spark spark(float lag){
   int s=int(aSpark.x+.5), kind=int(uHow[s].z+.5); float age=uAt[s].w; if(aSpark.z<0.) return trace(s,age,lag);
@@ -114,7 +116,8 @@ void main(){ float l=max(vInk.r,max(vInk.g,vInk.b)), a=1.-vQ.x*vQ.x, r=dot(vQ,vQ
 export const glowV = /* glsl */ `${SHARED}
 uniform vec4 uPuff[${PUFFS}]; uniform vec2 uPuffHow[${PUFFS}]; uniform vec4 uGlint[${GLINTS}]; uniform vec3 uGlintInk[${GLINTS}]; uniform float uReach;
 in float aSlot; out vec2 vQ; out vec4 vLit; flat out float vOwn; out float vAge;
-void place(vec3 p,float wide,float left){ float cut=sqrt(max(0.,1.-left)); vQ=position.xy*cut; vec4 c=projectionMatrix*viewMatrix*vec4(p,1.); c.xy+=vQ*wide*vec2(projectionMatrix[0][0],projectionMatrix[1][1]); gl_Position=c; }
+// Its front counts for what is before and behind it, or the ground would cut it off in a line.
+void place(vec3 p,float wide,float left){ float cut=sqrt(max(0.,1.-left)); vQ=position.xy*cut; mat4 V=projectionMatrix*viewMatrix; vec4 c=V*vec4(p,1.), f=V*vec4(p+normalize(cameraPosition-p)*wide,1.); c.xy+=vQ*wide*vec2(projectionMatrix[0][0],projectionMatrix[1][1]); c.z=f.w>0.?f.z/f.w*c.w:c.z; gl_Position=c; }
 void smoke(int s){ float age=uPuff[s].w, size=uPuffHow[s].x; if(age<0.||age>14.) return; vec3 p=uPuff[s].xyz+vec3(uWind.x,.4,uWind.y)*age-vec3(0.,size*.12*(1.-exp(-age)),0.), l=vec3(.012,.013,.017);
   for(int i=0;i<${GLINTS};i++){ vec3 d=uGlint[i].xyz-p; l+=uGlintInk[i]*uGlint[i].w*.42/(1.+dot(d,d)/(uReach*uReach*.35)); } l*=1.5*uGain/(1.+2.4*max(l.r,max(l.g,l.b))); // however much light, smoke is only smoke
   float bright=max(l.r,max(l.g,l.b)), a=smoothstep(0.,.5,age)*exp(-age*.22)*.55*uFade*min(1.,bright*4.); if(a*bright<.0035) return; vLit=vec4(l,a); vOwn=uPuffHow[s].y; vAge=age; place(p,size*(.75+.9*(1.-exp(-age*.35))),sqrt(.0022/(a*bright))); }

@@ -1,13 +1,40 @@
 import { INK, type FireworksPlan } from "../../fireworks/show";
 
-/** Never near the tomb: the town and the far bank, small and scattered. */
+/** Small and scattered: the gardens, the town and the far bank. */
 export const plan: FireworksPlan = {
-  view: { eye: [-24, -345, 34], target: [0, 0, 74] },
   seconds: 60,
   reach: 260,
   isByWater: true,
   pace: [1.2, 0.8, 0.8, 1, 1, 0.8, 1.2, 1.7, 2.2],
   sources: [
+    // The gardens on either side, small ones and few.
+    {
+      spots: [
+        [-35, -255, 1],
+        [-69, -111, 1],
+        [33, -237, 1],
+        [135, 87, 1],
+        [25, -115, 1],
+        [-31, -175, 1],
+        [175, -15, 1],
+        [161, 19, 1],
+        [119, -143, 1],
+        [133, -99, 1],
+        [167, -125, 1],
+        [-115, -87, 1],
+        [-155, -171, 1],
+        [-97, -135, 1],
+        [105, -167, 1],
+        [-67, -143, 1],
+      ],
+      stray: 22,
+      heights: [35, 150],
+      sizes: [14, 42],
+      shots: { peony: 4, chrysanthemum: 2, crackle: 2, palm: 1 },
+      colours: [INK.gold, INK.green, INK.pink, INK.white, INK.red],
+      every: 1.1,
+      runs: [1, 3],
+    },
     // The fields across the river.
     {
       spots: [
@@ -25,8 +52,8 @@ export const plan: FireworksPlan = {
         [-129, 485, 7],
       ],
       stray: 40,
-      heights: [140, 290],
-      sizes: [48, 92],
+      heights: [45, 290],
+      sizes: [35, 92],
       shots: { chrysanthemum: 3, willow: 3, peony: 3, crackle: 1 },
       colours: [INK.amber, INK.gold, INK.pink, INK.green, INK.white],
       every: 0.85,
@@ -60,8 +87,8 @@ export const plan: FireworksPlan = {
         [-531, 585, 7],
       ],
       stray: 30,
-      heights: [70, 160],
-      sizes: [20, 44],
+      heights: [40, 160],
+      sizes: [16, 44],
       shots: { crackle: 3, salute: 2, peony: 3, palm: 2 },
       colours: [INK.gold, INK.red, INK.green, INK.violet],
       every: 0.6,

@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Fireworks } from "../fireworks/fireworks";
-import type { FireworksPlan } from "../fireworks/show";
 import type { FireworksSound } from "../fireworks/sound";
 import type { City, CityScene, Place } from "./city";
 import { askEarly, isSavingData, take } from "./early";
@@ -60,9 +59,7 @@ const STILL_FRAME = 0.028;
 const DUSK_SECONDS = 4;
 // The first shell waits for the last of the daylight.
 const UNTIL_DARK = 1.7;
-// The way to where the fireworks are best seen: long enough to be a walk.
-const STROLL_SECONDS = [3.5, 6.5];
-// How far up one may look from there. The usual view stops at the horizon.
+// How far up one may look while they last. The usual view stops at the horizon.
 const LOOK_UP = 1.78;
 // Less than half a millimetre is not a movement.
 const MOVED = 2.5e-7;
@@ -86,7 +83,6 @@ const nextFrame = () =>
 type Step = (seconds: number) => boolean;
 
 interface Celebration {
-  plan: FireworksPlan;
   fireworks: Fireworks;
   sound: FireworksSound;
 }
@@ -385,8 +381,7 @@ export class CityStage {
     const sound = await createFireworksSound();
     this.sound = sound;
     await this.quiet();
-    const { eye, target } = plan.view;
-    const usual = toVector(eye).distanceTo(toVector(target)) + plan.reach;
+    const usual = this.eye.distanceTo(this.target) + plan.reach;
     const hear = (place: Place) => {
       const way = toVector(place).sub(this.camera.position);
       const distance = way.length();
@@ -405,18 +400,22 @@ export class CityStage {
     this.scene.add(fireworks.group);
     await this.renderer.compileAsync(fireworks.group, this.camera, this.scene);
     fireworks.group.visible = false;
-    return { plan, fireworks, sound };
+    return { fireworks, sound };
   }
 
-  /** Walks to the best spot and lets them off. Best begun as night falls. */
+  /** Lets them off, in whatever view there is. Best begun as night falls. */
   async startFireworks(isDark: boolean) {
     const celebration = await this.prepareFireworks();
     if (!this.inside) return;
-    const { plan, fireworks } = celebration;
+    const { fireworks } = celebration;
     this.show = celebration;
     fireworks.group.visible = true;
     fireworks.start(isDark ? 0 : UNTIL_DARK);
-    this.strollTo(toVector(plan.view.eye), toVector(plan.view.target));
+    // Nothing moves by itself, but whoever wants to may look up.
+    this.controls.maxPolarAngle = Math.max(
+      LOOK_UP,
+      this.controls.maxPolarAngle
+    );
   }
 
   /** Has to be called from inside a press, or browsers keep it silent. */
@@ -674,45 +673,24 @@ export class CityStage {
   private driftCloser() {
     const from = this.camera.position.clone();
     const to = from.clone().lerp(this.controls.target, 0.09);
-    this.wander(DRIFT_SECONDS, (t) =>
-      this.camera.position.lerpVectors(from, to, t)
-    );
-  }
-
-  private strollTo(eye: THREE.Vector3, target: THREE.Vector3) {
-    this.controls.maxPolarAngle = Math.max(
-      LOOK_UP,
-      this.controls.maxPolarAngle
-    );
-    const { away, place } = this.planSwing(eye, target);
-    const [quickest, slowest] = STROLL_SECONDS;
-    const seconds = this.calm ? 0 : Math.min(slowest, quickest + away);
-    this.wander(seconds, place);
-  }
-
-  /** Moves by itself from 0 to 1, until it arrives or somebody takes over. */
-  private wander(seconds: number, place: (t: number) => void) {
     let spent = 0;
     const cancel = () => {
       this.controls.removeEventListener("start", cancel);
-      if (this.step === move) this.step = null;
+      if (this.step === drift) this.step = null;
     };
-    const move: Step = (passed) => {
-      spent += passed;
-      const t = seconds ? clamp(spent / seconds) : 1;
-      place(smooth(t));
+    const drift: Step = (seconds) => {
+      spent += seconds;
+      const t = clamp(spent / DRIFT_SECONDS);
+      this.camera.position.lerpVectors(from, to, smooth(t));
       if (t === 1) cancel();
       return t < 1;
     };
     this.controls.addEventListener("start", cancel);
-    this.step = move;
+    this.step = drift;
   }
 
-  /**
-   * Plans the way from here to another view, round what is being looked at
-   * instead of through it. `away` tells how far that is, roughly.
-   */
-  private planSwing(eye: THREE.Vector3, lookAt: THREE.Vector3) {
+  /** Swings back round to the opening view, with the drawing coming up last. */
+  private async flyToOpening(cover: (amount: number) => void) {
     const { camera, controls } = this;
     // Lets go of any swing still left in the controls from the last drag.
     controls.enableDamping = false;
@@ -722,7 +700,9 @@ export class CityStage {
     const from = new THREE.Spherical().setFromVector3(
       camera.position.clone().sub(controls.target)
     );
-    const to = new THREE.Spherical().setFromVector3(eye.clone().sub(lookAt));
+    const to = new THREE.Spherical().setFromVector3(
+      this.eye.clone().sub(this.target)
+    );
     // The short way round.
     const turn =
       THREE.MathUtils.euclideanModulo(
@@ -734,27 +714,19 @@ export class CityStage {
       Math.abs(turn) * 0.45 +
       Math.abs(to.phi - from.phi) * 0.45 +
       Math.abs(Math.log(to.radius / from.radius)) * 0.35 +
-      target.distanceTo(lookAt) / 500;
+      target.distanceTo(this.target) / 500;
+    const flight = this.calm ? 0 : Math.min(LONGEST_FLIGHT, 0.45 + away * 0.55);
     const now = new THREE.Spherical();
-    const place = (t: number) => {
-      controls.target.lerpVectors(target, lookAt, t);
+
+    await this.play((seconds) => {
+      const t = flight ? smooth(clamp(seconds / flight)) : 1;
+      controls.target.lerpVectors(target, this.target, t);
       now.set(
         from.radius * Math.pow(to.radius / from.radius, t),
         mix(from.phi, to.phi, t),
         from.theta + turn * t
       );
       camera.position.setFromSpherical(now).add(controls.target);
-    };
-    return { away, place };
-  }
-
-  /** Swings back round to the opening view, with the drawing coming up last. */
-  private async flyToOpening(cover: (amount: number) => void) {
-    const { away, place } = this.planSwing(this.eye, this.target);
-    const flight = this.calm ? 0 : Math.min(LONGEST_FLIGHT, 0.45 + away * 0.55);
-
-    await this.play((seconds) => {
-      place(flight ? smooth(clamp(seconds / flight)) : 1);
       const covered = clamp(
         (seconds - (flight - DRAWING_SECONDS * 0.8)) / DRAWING_SECONDS
       );

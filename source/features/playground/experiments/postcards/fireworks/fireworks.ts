@@ -12,7 +12,14 @@ import {
   streakF,
   streakV,
 } from "./glsl";
-import { composeShow, type Cue, type FireworksPlan, KINDS } from "./show";
+import {
+  composeShow,
+  type Cue,
+  type FireworksPlan,
+  KINDS,
+  type Shot,
+  type Sight,
+} from "./show";
 
 const FADE_SECONDS = 0.9;
 /** What has poured out goes on falling for a moment. */
@@ -22,6 +29,10 @@ const FAINT = 0.03;
 /** The fewest sparks that still make a flower, for one far away. */
 const FEWEST = 22;
 const ARMS_OF_A_PALM = 52;
+/** How far to the sides, down and up from the middle counts as in the picture. */
+const PICTURE = { side: 0.86, down: -0.4, up: 0.95 };
+/** Closer than this, in metres, is too close. */
+const TOO_CLOSE = 90;
 /** How many of the fullest shells' sparks can be in the air together. */
 const CROWD = 10;
 
@@ -179,7 +190,7 @@ export function createFireworks(options: FireworksOptions) {
     add(water, 99);
   }
 
-  let cues: Cue[] = [];
+  let shots: Shot[] = [];
   let next = 0;
   let clock = 0;
   let puff = 0;
@@ -187,6 +198,22 @@ export function createFireworks(options: FireworksOptions) {
   const burning = list<Burning | null>(SHELLS, () => null);
   const size = new THREE.Vector2();
   const ink = new THREE.Color();
+
+  const spot = new THREE.Vector3();
+  const lens = new THREE.Matrix4();
+  /** What half the picture's narrow side covers, at one metre away. */
+  let narrow = 0.2;
+  const awayFrom = ([east, north, up]: Place) =>
+    spot.set(east, up, -north).distanceTo(uniforms.uEye.value);
+  const sight: Sight = {
+    sees(from, at) {
+      if (awayFrom(from) < TOO_CLOSE || awayFrom(at) < TOO_CLOSE) return false;
+      const { x, y, z } = spot.applyMatrix4(lens);
+      const { side, down, up } = PICTURE;
+      return Math.abs(x) < side && y > down && y < up && z < 1;
+    },
+    widest: (place) => awayFrom(place) * narrow * 0.72,
+  };
 
   const paint = (vector: THREE.Vector3, colour: string) => {
     // Kept as written: these are added to the finished picture.
@@ -213,11 +240,10 @@ export function createFireworks(options: FireworksOptions) {
    */
   const countSparks = ({ kind, size, at, fullness }: Cue) => {
     if (kind === "fall") return fullest;
-    const [east, north, up] = at;
-    const { x, y, z } = uniforms.uEye.value;
-    const away = Math.hypot(east - x, up - y, -north - z);
     const looks =
-      (size * uniforms.uPixels.value) / away / uniforms.uPixelsHigh.value;
+      (size * uniforms.uPixels.value) /
+      awayFrom(at) /
+      uniforms.uPixelsHigh.value;
     const share = Math.min(1, 0.25 + looks * 5.5);
     const most = kind === "palm" ? Math.min(fullest, ARMS_OF_A_PALM) : fullest;
     const flying = burning.reduce(
@@ -338,12 +364,10 @@ export function createFireworks(options: FireworksOptions) {
       uniforms.uFade.value = Math.max(0, left);
     }
     let hasChanged = false;
-    while (
-      !isEnding &&
-      next < cues.length &&
-      cues[next].opens - cues[next].climbs <= clock
-    ) {
-      light(cues[next++]);
+    while (!isEnding && next < shots.length && shots[next].starts <= clock) {
+      const cue = shots[next++].light(sight);
+      if (!cue) continue;
+      light(cue);
       hasChanged = true;
     }
     for (const cloud of uniforms.uPuff.value) {
@@ -373,7 +397,7 @@ export function createFireworks(options: FireworksOptions) {
     group,
     /** Begins the show, after some seconds of quiet. */
     start(quiet: number) {
-      cues = composeShow(plan, dice);
+      shots = composeShow(plan, dice);
       next = 0;
       clock = -quiet;
       isEnding = false;
@@ -399,9 +423,12 @@ export function createFireworks(options: FireworksOptions) {
       uniforms.uPixels.value =
         (size.y * camera.projectionMatrix.elements[5]) / 2;
       uniforms.uEye.value.copy(camera.position);
+      const { elements } = camera.projectionMatrix;
+      narrow = 1 / Math.max(elements[0], elements[5]);
+      lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       tick(seconds);
       if (isEnding) return uniforms.uFade.value > 0;
-      return next < cues.length || burning.some((shell) => shell !== null);
+      return next < shots.length || burning.some((shell) => shell !== null);
     },
     dispose() {
       for (const fire of firelight.uFire.value) fire.w = 0;

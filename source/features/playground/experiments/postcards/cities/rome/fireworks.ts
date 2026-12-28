@@ -11,18 +11,56 @@ const MAIN: Place[] = [
   [-542, -456, -3],
 ];
 
-/** Golden fans over the Circus Maximus, and the rooftops joining in. */
+/** Golden fans over the Circus Maximus, and every square and roof joins in. */
 export const plan: FireworksPlan = {
-  view: { eye: [265, 215, 72], target: [0, 0, 92] },
   seconds: 62,
-  reach: 340,
+  reach: 260,
   isByWater: false,
   sources: [
+    // The squares and gardens round the Colosseum.
+    {
+      spots: [
+        [-155, -124, -1],
+        [-50, -144, 11],
+        [144, -48, 7],
+        [-104, -120, 3],
+        [176, 28, 7],
+        [170, -99, 25],
+        [-168, 61, 11],
+        [142, 108, 19],
+        [117, -80, 8],
+        [-67, 234, 33],
+        [-88, -163, 10],
+        [198, -123, 9],
+        [-230, 42, 4],
+        [131, 52, 5],
+        [149, 165, 21],
+        [-14, 173, 13],
+        [101, 130, 16],
+        [-176, -11, 0],
+        [69, -121, 8],
+        [-86, 117, 1],
+      ],
+      stray: 26,
+      heights: [45, 220],
+      sizes: [22, 70],
+      shots: {
+        palm: 3,
+        peony: 4,
+        chrysanthemum: 2,
+        crackle: 2,
+        willow: 1,
+        salute: 1,
+      },
+      colours: [INK.red, INK.white, INK.green, INK.gold],
+      every: 0.8,
+      runs: [1, 3],
+    },
     // The Circus Maximus.
     {
       spots: MAIN,
       stray: 32,
-      heights: [190, 370],
+      heights: [100, 370],
       sizes: [62, 115],
       shots: { palm: 3, peony: 3, chrysanthemum: 2, crackle: 2, willow: 1 },
       colours: [INK.red, INK.white, INK.green, INK.gold],
@@ -72,7 +110,7 @@ export const plan: FireworksPlan = {
         [-416, -868, 39],
       ],
       stray: 26,
-      heights: [85, 190],
+      heights: [50, 190],
       sizes: [24, 56],
       shots: { salute: 4, peony: 3, crackle: 3 },
       colours: [INK.red, INK.gold, INK.green, INK.white, INK.blue],
