@@ -52,7 +52,7 @@ export function useCityTrip(options: CityTripOptions) {
   const isNightReady = Cell.source(false);
   const isDayComplete = Cell.source(false);
   const isNewYear = useNewYear(city.timeZone);
-  // It is January 1 there, the night is here, and so is all they need.
+  // The new year is on there, the night is here, and so is all they need.
   const areFireworksReady = Cell.source(false);
   const isCelebrating = Cell.source(false);
   // Someone who taps before the city is ready is let in as soon as it is.

@@ -11,7 +11,7 @@ interface FireworksButtonProps {
 // The sparks that fly off the button, by the way they go.
 const SPARKS = Array.from({ length: 9 }, (_, i) => `${i * 40 + 12}deg`);
 
-/** On New Year's Day only: lets off the city's fireworks, by night. */
+/** Only around the new year: lets off the city's fireworks, by night. */
 export function FireworksButton(props: FireworksButtonProps) {
   const { hasFoundFireworks, trip } = props;
   const { isCelebrating } = trip;

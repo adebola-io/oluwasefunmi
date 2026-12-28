@@ -3,7 +3,7 @@ import { isNewYearIn, isNewYearNear } from "./newYear";
 
 const LOOK_AGAIN = 10_000;
 
-/** Whether it is January 1 in a place, also for those waiting for midnight. */
+/** Whether a place is seeing in the new year, also for those waiting for it. */
 export function useNewYear(timeZone: string) {
   const isNewYear = Cell.source(isNewYearIn(timeZone));
 
