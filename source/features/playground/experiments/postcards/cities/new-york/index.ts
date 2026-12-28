@@ -8,6 +8,8 @@ export const newYork: City = {
   code,
   first: ["/cities/new-york/meta.json", "/cities/new-york/first/city.pack"],
   hasNight: true,
+  timeZone: "America/New_York",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [105, -225, 142], target: [0, 0, 42], angle: 44 },
   reach: [9, 2600],
   // Clear of the fort's walls, and at head height on Liberty Island.

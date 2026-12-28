@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the tomb, at river level. East is +X, the garden is towards +Z (south).
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 import { squash, family } from '../squash.js';
 
@@ -49,7 +50,7 @@ export async function createTaj(renderer, { base = './assets/', tier = detectTie
   signal?.throwIfAborted();
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n), dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true;
   const SUN = [new THREE.Vector3(1.52, 1.24, .90), new THREE.Vector3(0, 0, 0)], SKY = [new THREE.Vector3(.395, .455, .545), new THREE.Vector3(.105, .130, .190)], MOON = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(.370, .430, .555)];
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: toward(232, 27) }, uMoon: { value: toward(146, 50) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: SUN[0].clone() }, uKL: { value: SKY[0].clone() }, uML: { value: MOON[0].clone() }, uPl: { value: meta.plane }, uGlow: { value: dark }, uShade: { value: shade }, uNear: { value: near }, uSkyAo: { value: nearsky }, uFine: { value: fine }, uCoarse: { value: coarse }, uLight: { value: light } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: toward(232, 27) }, uMoon: { value: toward(146, 50) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: SUN[0].clone() }, uKL: { value: SKY[0].clone() }, uML: { value: MOON[0].clone() }, uPl: { value: meta.plane }, uGlow: { value: dark }, uShade: { value: shade }, uNear: { value: near }, uSkyAo: { value: nearsky }, uFine: { value: fine }, uCoarse: { value: coarse }, uLight: { value: light } };
   const code = n => { const i = meta.fine.indexOf(n); return i >= 0 ? i : meta.fine.length + meta.coarse.indexOf(n); }, metres = n => meta.size[meta.coarse.indexOf(n)][0];
   const defines = { NICH_: code('niche'), BLOC_: code('block'), PLIN_: code('plinth'), MFLO_: code('mfloor'), GOLD_: code('gold'), MINA_: code('minar'), ROOF_: code('roof'), HOUS_: code('h1') };
   const group = new THREE.Group(); group.name = 'Taj Mahal'; const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; group.add(root);

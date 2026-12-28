@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the clock tower, at river level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 
 export const TIERS = {
@@ -60,7 +61,7 @@ export async function createWestminster(renderer, { base = './assets/', tier = d
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n), sunv = new THREE.Vector3(...(a => [Math.sin(a[0]) * Math.cos(a[1]), Math.cos(a[0]) * Math.cos(a[1]), Math.sin(a[1])])([126, 38].map(x => x * Math.PI / 180)));
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true;
   const DAY = [new THREE.Vector3(1.20, 1.07, .90), new THREE.Vector3(.405, .455, .515)], NITE = [new THREE.Vector3(.020, .026, .040), new THREE.Vector3(.030, .034, .050)];
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: sunv }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: DAY[0].clone() }, uKL: { value: DAY[1].clone() }, uGlow: { value: dark }, uShadow: { value: shadow }, uAo: { value: ao } }, uLightN = { value: dark };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: sunv }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: DAY[0].clone() }, uKL: { value: DAY[1].clone() }, uGlow: { value: dark }, uShadow: { value: shadow }, uAo: { value: ao } }, uLightN = { value: dark };
   const k = meta.layers, defines = { GLASS_: k.glassy, POST_: k.postwar, CLOCK_: k.clockframe, YORK_: k.yorkstone, TARM_: k.tarmac, SETT_: k.setts, GRAS_: k.grass, FLAT_: k.flat, SLAT_: k.slate, IRON_: k.iron, PLAT_: k.plates };
   const tileOf = n => new THREE.Vector4(1 / meta.size[k[n]][0], 1 / meta.size[k[n]][1], k[n], 0), TURN = Math.PI * 2 / 180, hub = { value: new THREE.Vector4(meta.eye[0], meta.eye[1], meta.eye[2], 0) }, axle = { value: new THREE.Vector2(meta.eye[3], meta.eye[4]) }; // one turn of the wheel in three minutes, ten times its real pace, or you would not see it move
   const group = new THREE.Group(); group.name = 'Westminster'; const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; group.add(root);

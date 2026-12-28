@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the pylon, at water level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import * as SHORE from './shore.js';
 import { take as fetch } from '../early';
 
@@ -60,7 +61,7 @@ export async function createLagos(renderer, { base = './assets/', tier = detectT
     some('near'), some('far'), etc ? etcPic('layers', { repeat: true }) : layersFromStrip(), pic('ripple', { repeat: true }), pic('cloud', { mip: false, repeat: true }), pic('wshadow', {}), some('plants', { aniso: 2, ...small(1536, 1536) }), some('matmap', small(2048, 2048)).then(halved)]);
   signal?.throwIfAborted();
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n);
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(4.1015) * .829, Math.cos(4.1015) * .829, .5592) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.24, 1.066, .843) }, uKL: { value: new THREE.Vector3(.286, .374, .506) } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(4.1015) * .829, Math.cos(4.1015) * .829, .5592) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.24, 1.066, .843) }, uKL: { value: new THREE.Vector3(.286, .374, .506) } };
   // One-pixel black stand-ins until night is asked for, so daytime downloads and stores nothing extra.
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const darkA = new THREE.DataArrayTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, 1); darkA.needsUpdate = true;
   U.uGlow = { value: dark }; const uWin = { value: darkA }, uRoom = { value: darkA }, uLightN = { value: dark };

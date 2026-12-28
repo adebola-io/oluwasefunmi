@@ -8,6 +8,8 @@ export const sydney: City = {
   code,
   first: ["/cities/sydney/meta.json", "/cities/sydney/first/scene.pack"],
   hasNight: true,
+  timeZone: "Australia/Sydney",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [285, -228, 150], target: [-60, 48, 38], angle: 46 },
   reach: [12, 1500],
   credits: [

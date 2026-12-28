@@ -14,7 +14,11 @@ export function NightButton(props: NightButtonProps) {
   const { name, trip } = props;
   const { isNight, isLighting } = trip;
   const isPointedAt = Cell.source(false);
-  const isHintShown = useNightHint(trip);
+  const isHintWanted = useNightHint(trip);
+  // The fireworks sit where it would be written, and show the night as well.
+  const isHintShown = Cell.derived(() => {
+    return isHintWanted.get() && !trip.areFireworksReady.get();
+  });
   // Pulses once the hint has pointed at it, until it is pressed.
   const isPulsing = Cell.derived(() => {
     return isPointedAt.get() && isHintShown.get();

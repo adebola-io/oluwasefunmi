@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the centre of the Colosseum, 23 m above sea level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 
 export const TIERS = {
@@ -69,7 +70,7 @@ export async function createRome(renderer, { base = './assets/', tier = detectTi
   light.minFilter = THREE.LinearFilter; // neighbours in the light map have nothing to do with each other
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n);
   const az = 278.8 * Math.PI / 180, el = 26.3 * Math.PI / 180, SUN = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)), MOON = new THREE.Vector3(-.62, -.55, .56).normalize();
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: SUN.clone() }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.27, 1, .70) }, uKL: { value: new THREE.Vector3(.45, .53, .66) } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: SUN.clone() }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.27, 1, .70) }, uKL: { value: new THREE.Vector3(.45, .53, .66) } };
   // One-pixel black stand-ins until night is asked for, so daytime downloads and stores nothing extra.
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const darkA = new THREE.DataArrayTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, 1); darkA.needsUpdate = true;
   U.uGlow = { value: dark };

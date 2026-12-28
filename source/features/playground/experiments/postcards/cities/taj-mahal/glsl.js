@@ -1,4 +1,5 @@
 // Shared by every shader: one sun by day, one full moon by night, one sky, one tone curve. No lights, no shadow maps, no post-processing.
+import { FIRELIGHT, LIT } from '../firelight';
 export const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2DArray;
 uniform vec3 uCam; uniform float uTime; uniform vec3 uSun; uniform vec3 uMoon; uniform float uN; uniform vec3 uSL; uniform vec3 uKL; uniform vec3 uML; uniform float uPl; uniform sampler2D uGlow; uniform sampler2D uShade; uniform sampler2D uNear; uniform sampler2D uSkyAo;
@@ -13,7 +14,7 @@ vec3 skyBase(vec3 d){
 }
 // By day a plain photographic curve: shade stays readable, highlights roll off. By night a deeper one.
 vec3 show(vec3 x){ x=max(x,0.); vec3 d=pow(1.-exp(-1.52*x),vec3(.4545)); d=mix(d,d*d*(3.-2.*d),.60); if(uN<=0.) return d; x*=1.45; { float l=dot(x,vec3(.2126,.7152,.0722)); x=mix(x,l*vec3(.90,.98,1.14),.38*uN*(1.-smoothstep(.5,2.,x.r/max(x.b,1e-4)*.35))); } x=x*sqrt(sqrt(x+.02))*1.10; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); return mix(d,pow(x,vec3(.4545)),uN); }
-vec3 haze(vec3 c,vec3 p){ vec3 v=p-uCam; float d=length(v); float f=1.-exp(-pow(d*mix(.00034,.00022,uN),1.25)); v/=d; v.z=max(v.z,.01); return mix(c,skyBase(v),f); }
+${FIRELIGHT}vec3 haze(vec3 c,vec3 p){ ${LIT}vec3 v=p-uCam; float d=length(v); float f=1.-exp(-pow(d*mix(.00034,.00022,uN),1.25)); v/=d; v.z=max(v.z,.01); return mix(c,skyBase(v),f); }
 #define SUNL uSL
 #define SKYL uKL
 // Light from the street lamps of the town. The monument itself is not lit at night.

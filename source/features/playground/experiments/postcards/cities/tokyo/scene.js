@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the main hall, at the level of the temple yard. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 
 export const TIERS = {
@@ -64,7 +65,7 @@ export async function createSenso(renderer, { base = './assets/', tier = detectT
   const again = []; // what to send to the graphics chip once more when the rest of the city has landed
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n);
   const az = 204.7 * Math.PI / 180, el = 29.3 * Math.PI / 180, SUN = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)), MOON = new THREE.Vector3(-.62, -.55, .56).normalize();
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: SUN.clone() }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.50, 1.18, .83) }, uKL: { value: new THREE.Vector3(.36, .42, .52) } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: SUN.clone() }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.50, 1.18, .83) }, uKL: { value: new THREE.Vector3(.36, .42, .52) } };
   // One-pixel black stand-ins until night is asked for, so daytime downloads and stores nothing extra.
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const darkA = new THREE.DataArrayTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, 1); darkA.needsUpdate = true;
   U.uGlow = { value: dark };

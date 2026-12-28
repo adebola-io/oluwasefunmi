@@ -1,4 +1,5 @@
 // Shared by every shader: one sun, one sky, one tone curve. No lights, no shadow maps, no post-processing.
+import { FIRELIGHT, LIT } from '../firelight';
 export const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2DArray;
 uniform vec3 uCam; uniform float uTime; uniform vec3 uSun; uniform float uN; uniform vec3 uSL; uniform vec3 uKL; uniform sampler2D uGlow;
@@ -9,7 +10,7 @@ vec3 skyBase(vec3 d){
   if(uN>0.){ vec3 n=mix(vec3(.034,.025,.020),vec3(.0035,.0060,.0150),1.-exp(-h*5.5))+vec3(.30,.38,.55)*(pow(s,40.)*.035+pow(s,400.)*.10); c=mix(c,n,uN); } return c;
 }
 vec3 show(vec3 x){ x*=mix(.86,1.45,uN); x=mix(vec3(dot(x,vec3(.2126,.7152,.0722))),x,mix(1.18,1.14,uN)); x=max(x,0.); x=x*sqrt(sqrt(x+.02))*1.10; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); return pow(x,vec3(mix(.432,.4545,uN))); }
-vec3 haze(vec3 c,vec3 p){ vec3 v=p-uCam; float d=length(v); float f=1.-exp(-pow(d*.000165,1.4)); v/=d; v.z=max(v.z,.02); return mix(c,skyBase(v)*vec3(.97,.98,1.),f); }
+${FIRELIGHT}vec3 haze(vec3 c,vec3 p){ ${LIT}vec3 v=p-uCam; float d=length(v); float f=1.-exp(-pow(d*.000165,1.4)); v/=d; v.z=max(v.z,.02); return mix(c,skyBase(v)*vec3(.97,.98,1.),f); }
 #define SUNL uSL
 #define SKYL uKL
 // Light from the mapped road lamps, looked up at any spot in the city.

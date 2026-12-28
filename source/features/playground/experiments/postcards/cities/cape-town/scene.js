@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: beside the middle of the pitch, at sea level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 import { readLater } from '../readLater';
 
@@ -70,7 +71,7 @@ export async function createCapeTown(renderer, { base = './assets/', tier = dete
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n), rad = Math.PI / 180, [az, el] = meta.sun, sunv = new THREE.Vector3(Math.sin(az * rad) * Math.cos(el * rad), Math.cos(az * rad) * Math.cos(el * rad), Math.sin(el * rad));
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true;
   const DAY = [new THREE.Vector3(1.30, 1.10, .86), new THREE.Vector3(.290, .372, .490)], NITE = [new THREE.Vector3(.018, .024, .038), new THREE.Vector3(.022, .027, .044)];
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: sunv }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: DAY[0].clone() }, uKL: { value: DAY[1].clone() }, uGlow: { value: dark }, uShade: { value: shade }, uLow: { value: low }, uMat: { value: mat } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: sunv }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: DAY[0].clone() }, uKL: { value: DAY[1].clone() }, uGlow: { value: dark }, uShade: { value: shade }, uLow: { value: low }, uMat: { value: mat } };
   const group = new THREE.Group(); group.name = 'Cape Town Stadium'; const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; group.add(root);
   const mtl = (v, f, u = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: { ...U, ...u }, ...o });
   const put = (g, m, ord, name) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = ord; o.name = name; o.matrixAutoUpdate = false; root.add(o); return o; };

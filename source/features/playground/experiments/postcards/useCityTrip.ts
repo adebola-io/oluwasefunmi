@@ -2,6 +2,7 @@ import { Cell, onConnected } from "retend";
 import type { City } from "./cities/city";
 import type { CardLayers, CityStage } from "./cities/cityStage";
 import { askEarly, isShortOfData } from "./cities/early";
+import { useNewYear } from "./fireworks/useNewYear";
 
 export type TripPhase =
   | "loading"
@@ -28,6 +29,7 @@ interface CityTripOptions {
   /** Whether this visitor has asked for night before, in any city. */
   hasFoundNight: Cell<boolean>;
   onFindNight: () => void;
+  onFindFireworks: () => void;
   /** Whether the address says to be in the city. The trip follows it. */
   isWanted: Cell<boolean>;
   onEnter: () => void;
@@ -39,7 +41,8 @@ interface CityTripOptions {
  * behind the card, opening into the city, and coming back.
  */
 export function useCityTrip(options: CityTripOptions) {
-  const { city, findCard, hasFoundNight, onFindNight } = options;
+  const { city, findCard, hasFoundNight } = options;
+  const { onFindNight, onFindFireworks } = options;
   const { isWanted, onEnter, onLeave } = options;
   const phase = Cell.source<TripPhase>("loading");
   const progress = Cell.source(0);
@@ -48,6 +51,10 @@ export function useCityTrip(options: CityTripOptions) {
   const isLighting = Cell.source(false);
   const isNightReady = Cell.source(false);
   const isDayComplete = Cell.source(false);
+  const isNewYear = useNewYear(city.timeZone);
+  // It is January 1 there, the night is here, and so is all they need.
+  const areFireworksReady = Cell.source(false);
+  const isCelebrating = Cell.source(false);
   // Someone who taps before the city is ready is let in as soon as it is.
   const isWaiting = Cell.derived(() => {
     if (!isWanted.get()) return false;
@@ -85,6 +92,7 @@ export function useCityTrip(options: CityTripOptions) {
       phase.set("leaving");
       isNight.set(false);
       isLighting.set(false);
+      isCelebrating.set(false);
     });
     await stage.leave();
     phase.set("ready");
@@ -111,9 +119,43 @@ export function useCityTrip(options: CityTripOptions) {
     stage?.prepareNight().catch(() => undefined);
   };
 
+  /** Quietly, once there is a night for them to be seen in. */
+  const prepareFireworks = () => {
+    if (!isNewYear.peek() || !isNightReady.peek() || !stage) return;
+    stage.prepareFireworks().then(
+      () => areFireworksReady.set(true),
+      // A city without fireworks is still a city: the button stays away.
+      () => undefined
+    );
+  };
+  isNewYear.listen(prepareFireworks);
+  isNightReady.listen(prepareFireworks);
+
+  const stopFireworks = () => {
+    stage?.stopFireworks();
+    isCelebrating.set(false);
+  };
+
+  /** Lets night fall if it is still day, and then lets them off. */
+  const toggleFireworks = async () => {
+    if (phase.peek() !== "inside" || !stage) return;
+    if (isCelebrating.peek()) return stopFireworks();
+    stage.wakeSound();
+    onFindFireworks();
+    isCelebrating.set(true);
+    const isDark = isNight.peek();
+    if (!isDark) await toggleNight();
+    // Changed their mind, left, or the night did not come after all.
+    if (!isCelebrating.peek() || !isNight.peek()) {
+      return isCelebrating.set(false);
+    }
+    await stage?.startFireworks(isDark);
+  };
+
   const toggleNight = async () => {
     if (phase.peek() !== "inside" || !stage) return;
     const wanted = !isNight.peek();
+    if (!wanted && isCelebrating.peek()) stopFireworks();
     Cell.batch(() => {
       isNight.set(wanted);
       isLighting.set(wanted);
@@ -144,6 +186,7 @@ export function useCityTrip(options: CityTripOptions) {
       stage = new CityStage(city, canvas, card);
       stage.onNightReady = () => isNightReady.set(true);
       stage.onDayComplete = () => isDayComplete.set(true);
+      stage.onFireworksEnd = () => isCelebrating.set(false);
       await stage.load((amount) => progress.set(amount));
       if (isGone) return;
       phase.set("ready");
@@ -180,11 +223,14 @@ export function useCityTrip(options: CityTripOptions) {
     isLighting,
     isDayComplete,
     isNightWaiting,
+    areFireworksReady,
+    isCelebrating,
     canvasRef,
     enter,
     leave: onLeave,
     prepareNight,
     toggleNight,
+    toggleFireworks,
   };
 }
 

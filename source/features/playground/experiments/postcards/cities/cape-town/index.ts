@@ -8,6 +8,8 @@ export const capeTown: City = {
   code,
   first: ["/cities/cape-town/meta.json", "/cities/cape-town/first/scene.pack"],
   hasNight: true,
+  timeZone: "Africa/Johannesburg",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [-400, -525, 355], target: [25, 30, 10], angle: 44 },
   reach: [14, 2200],
   lowest: () => 3,

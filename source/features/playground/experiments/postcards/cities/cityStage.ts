@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { Fireworks } from "../fireworks/fireworks";
+import type { FireworksPlan } from "../fireworks/show";
+import type { FireworksSound } from "../fireworks/sound";
 import type { City, CityScene, Place } from "./city";
 import { askEarly, isSavingData, take } from "./early";
 import { createFrameMask } from "./frameMask";
@@ -55,6 +58,12 @@ const STILL_AFTER = 0.7;
 const STILL_FRAME = 0.028;
 // How long night takes to fall, with room to spare.
 const DUSK_SECONDS = 4;
+// The first shell waits for the last of the daylight.
+const UNTIL_DARK = 1.7;
+// The way to where the fireworks are best seen: long enough to be a walk.
+const STROLL_SECONDS = [3.5, 6.5];
+// How far up one may look from there. The usual view stops at the horizon.
+const LOOK_UP = 1.78;
 // Less than half a millimetre is not a movement.
 const MOVED = 2.5e-7;
 
@@ -75,6 +84,12 @@ const nextFrame = () =>
 
 /** Moves things on by some seconds. False once it has arrived. */
 type Step = (seconds: number) => boolean;
+
+interface Celebration {
+  plan: FireworksPlan;
+  fireworks: Fireworks;
+  sound: FireworksSound;
+}
 
 /**
  * One city, from the moment its card is picked until the card is put down.
@@ -125,6 +140,12 @@ export class CityStage {
   onNightReady: (() => void) | null = null;
   /** Called when all of the city is there by day, with the visitor in it. */
   onDayComplete: (() => void) | null = null;
+  private celebration: Promise<Celebration> | null = null;
+  private sound: FireworksSound | null = null;
+  /** The show that is on, if there is one. */
+  private show: Celebration | null = null;
+  /** Called when the last ember is out. */
+  onFireworksEnd: (() => void) | null = null;
   private width = 1;
   private height = 1;
 
@@ -342,12 +363,95 @@ export class CityStage {
     lean.sweep(cityScene.group, () => this.quiet()).catch(() => undefined);
   }
 
+  /**
+   * Gets the fireworks and their noise ready, out of sight, so that a press on
+   * the button has nothing left to wait for.
+   */
+  prepareFireworks() {
+    this.celebration ??= this.makeCelebration().catch((error: unknown) => {
+      this.celebration = null;
+      throw error;
+    });
+    return this.celebration;
+  }
+
+  private async makeCelebration(): Promise<Celebration> {
+    const [plan, { createFireworks }, { createFireworksSound }] =
+      await Promise.all([
+        this.city.fireworks(),
+        import("../fireworks/fireworks"),
+        import("../fireworks/sound"),
+      ]);
+    const sound = await createFireworksSound();
+    this.sound = sound;
+    await this.quiet();
+    const { eye, target } = plan.view;
+    const usual = toVector(eye).distanceTo(toVector(target)) + plan.reach;
+    const hear = (place: Place) => {
+      const way = toVector(place).sub(this.camera.position);
+      const distance = way.length();
+      const right = new THREE.Vector3().setFromMatrixColumn(
+        this.camera.matrixWorld,
+        0
+      );
+      return { distance, side: right.dot(way) / distance, usual };
+    };
+    const fireworks = createFireworks({
+      plan,
+      richness: { low: 0, medium: 0.4 }[this.cityScene!.tier.name] ?? 1,
+      onLaunch: (cue) => sound.launch(cue, hear(cue.from)),
+      onOpen: (cue) => sound.open(cue, hear(cue.at)),
+    });
+    this.scene.add(fireworks.group);
+    await this.renderer.compileAsync(fireworks.group, this.camera, this.scene);
+    fireworks.group.visible = false;
+    return { plan, fireworks, sound };
+  }
+
+  /** Walks to the best spot and lets them off. Best begun as night falls. */
+  async startFireworks(isDark: boolean) {
+    const celebration = await this.prepareFireworks();
+    if (!this.inside) return;
+    const { plan, fireworks } = celebration;
+    this.show = celebration;
+    fireworks.group.visible = true;
+    fireworks.start(isDark ? 0 : UNTIL_DARK);
+    this.strollTo(toVector(plan.view.eye), toVector(plan.view.target));
+  }
+
+  /** Has to be called from inside a press, or browsers keep it silent. */
+  wakeSound() {
+    try {
+      this.sound?.wake();
+    } catch {
+      // Fireworks without a sound are still worth seeing.
+    }
+  }
+
+  /** Lets what is in the sky fade, and sends up no more. */
+  stopFireworks() {
+    this.show?.fireworks.end();
+    this.show?.sound.hush();
+  }
+
+  private runShow(seconds: number) {
+    if (!this.show) return;
+    const { fireworks } = this.show;
+    // There is always something moving, so every frame counts.
+    this.still = Math.min(0, this.still);
+    if (fireworks.update(seconds, this.camera, this.renderer)) return;
+    fireworks.group.visible = false;
+    this.show = null;
+    this.onFireworksEnd?.();
+  }
+
   /** Back to the opening view, into the drawing, and down onto the card. */
   async leave() {
     const { veil, mask } = this;
     if (!veil || !mask) return;
     this.inside = false;
     this.controls.enabled = false;
+    this.stopFireworks();
     // The drawing is of the day, so day breaks on the way back to it.
     void this.setNight(false);
     await this.flyToOpening((covered) => veil.cover(covered));
@@ -382,6 +486,13 @@ export class CityStage {
     this.abort.abort();
     this.callOffNight?.();
     this.stop();
+    void this.celebration?.then(
+      ({ sound, fireworks }) => {
+        sound.dispose();
+        fireworks.dispose();
+      },
+      () => undefined
+    );
     this.layers.card.style.cssText = "";
     this.layers.picture.style.visibility = "";
     this.controls.dispose();
@@ -563,24 +674,45 @@ export class CityStage {
   private driftCloser() {
     const from = this.camera.position.clone();
     const to = from.clone().lerp(this.controls.target, 0.09);
+    this.wander(DRIFT_SECONDS, (t) =>
+      this.camera.position.lerpVectors(from, to, t)
+    );
+  }
+
+  private strollTo(eye: THREE.Vector3, target: THREE.Vector3) {
+    this.controls.maxPolarAngle = Math.max(
+      LOOK_UP,
+      this.controls.maxPolarAngle
+    );
+    const { away, place } = this.planSwing(eye, target);
+    const [quickest, slowest] = STROLL_SECONDS;
+    const seconds = this.calm ? 0 : Math.min(slowest, quickest + away);
+    this.wander(seconds, place);
+  }
+
+  /** Moves by itself from 0 to 1, until it arrives or somebody takes over. */
+  private wander(seconds: number, place: (t: number) => void) {
     let spent = 0;
     const cancel = () => {
       this.controls.removeEventListener("start", cancel);
-      if (this.step === drift) this.step = null;
+      if (this.step === move) this.step = null;
     };
-    const drift: Step = (seconds) => {
-      spent += seconds;
-      const t = clamp(spent / DRIFT_SECONDS);
-      this.camera.position.lerpVectors(from, to, smooth(t));
+    const move: Step = (passed) => {
+      spent += passed;
+      const t = seconds ? clamp(spent / seconds) : 1;
+      place(smooth(t));
       if (t === 1) cancel();
       return t < 1;
     };
     this.controls.addEventListener("start", cancel);
-    this.step = drift;
+    this.step = move;
   }
 
-  /** Swings back round to the opening view, with the drawing coming up last. */
-  private async flyToOpening(cover: (amount: number) => void) {
+  /**
+   * Plans the way from here to another view, round what is being looked at
+   * instead of through it. `away` tells how far that is, roughly.
+   */
+  private planSwing(eye: THREE.Vector3, lookAt: THREE.Vector3) {
     const { camera, controls } = this;
     // Lets go of any swing still left in the controls from the last drag.
     controls.enableDamping = false;
@@ -590,9 +722,7 @@ export class CityStage {
     const from = new THREE.Spherical().setFromVector3(
       camera.position.clone().sub(controls.target)
     );
-    const to = new THREE.Spherical().setFromVector3(
-      this.eye.clone().sub(this.target)
-    );
+    const to = new THREE.Spherical().setFromVector3(eye.clone().sub(lookAt));
     // The short way round.
     const turn =
       THREE.MathUtils.euclideanModulo(
@@ -604,19 +734,27 @@ export class CityStage {
       Math.abs(turn) * 0.45 +
       Math.abs(to.phi - from.phi) * 0.45 +
       Math.abs(Math.log(to.radius / from.radius)) * 0.35 +
-      target.distanceTo(this.target) / 500;
-    const flight = this.calm ? 0 : Math.min(LONGEST_FLIGHT, 0.45 + away * 0.55);
+      target.distanceTo(lookAt) / 500;
     const now = new THREE.Spherical();
-
-    await this.play((seconds) => {
-      const t = flight ? smooth(clamp(seconds / flight)) : 1;
-      controls.target.lerpVectors(target, this.target, t);
+    const place = (t: number) => {
+      controls.target.lerpVectors(target, lookAt, t);
       now.set(
         from.radius * Math.pow(to.radius / from.radius, t),
         mix(from.phi, to.phi, t),
         from.theta + turn * t
       );
       camera.position.setFromSpherical(now).add(controls.target);
+    };
+    return { away, place };
+  }
+
+  /** Swings back round to the opening view, with the drawing coming up last. */
+  private async flyToOpening(cover: (amount: number) => void) {
+    const { away, place } = this.planSwing(this.eye, this.target);
+    const flight = this.calm ? 0 : Math.min(LONGEST_FLIGHT, 0.45 + away * 0.55);
+
+    await this.play((seconds) => {
+      place(flight ? smooth(clamp(seconds / flight)) : 1);
       const covered = clamp(
         (seconds - (flight - DRAWING_SECONDS * 0.8)) / DRAWING_SECONDS
       );
@@ -728,6 +866,7 @@ export class CityStage {
     camera.lookAt(controls.target);
     if (this.inside && this.focusDepth()) this.look(1, 0, 0);
     this.cityScene.update(camera, this.clock);
+    this.runShow(seconds);
     renderer.setScissorTest(false);
     if (this.mask?.mesh.visible) {
       // Clear glass everywhere but behind the frame.

@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the axis of the pedestal, at water level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 
 export const TIERS = {
@@ -59,7 +60,7 @@ export async function createLiberty(renderer, { base = './assets/', tier = detec
     metaP, get('first/city.pack').then(gunzip), some('far'), etc ? etcPic('layers', { repeat: true }) : metaP.then(m => layersFromStrip('layers', undefined, true, false, 2, m.nl)), pic('ripple', { repeat: true }), some('sky', { repeat: true, ...small(2048, 512) }), some('shade'), some('plants', { aniso: 2, ...small(1536, 1536) }), (etc ? etcPic('matmap') : layersFromStrip('matmap', T.name === 'high' ? 1536 : 1024, false, true)).then(halved), some('lady', small(1024, 1024))]);
   signal?.throwIfAborted();
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n);
-  const az = 160 * Math.PI / 180, el = 45 * Math.PI / 180, U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.24, 1.141, .992) }, uKL: { value: new THREE.Vector3(.275, .369, .523) } };
+  const az = 160 * Math.PI / 180, el = 45 * Math.PI / 180, U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)) }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: new THREE.Vector3(1.24, 1.141, .992) }, uKL: { value: new THREE.Vector3(.275, .369, .523) } };
   // One-pixel black stand-ins until night is asked for, so daytime downloads and stores nothing extra.
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const darkA = new THREE.DataArrayTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, 1); darkA.needsUpdate = true;
   U.uGlow = { value: dark }; U.uShade = { value: shadeT }; const uWin = { value: darkA }, col = a => new THREE.Vector3(...a), K = meta.L;

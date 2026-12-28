@@ -8,6 +8,8 @@ export const tajMahal: City = {
   code,
   first: ["/cities/taj-mahal/meta.json", "/cities/taj-mahal/first/scene.pack"],
   hasNight: true,
+  timeZone: "Asia/Kolkata",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [-114, -266, 143], target: [0, -18, 29], angle: 44 },
   reach: [8, 1200],
   credits: [
