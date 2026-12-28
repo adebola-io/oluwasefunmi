@@ -13,19 +13,17 @@ export const KINDS = {
   palm: 4,
   /** Goes out in hundreds of small white flashes. */
   crackle: 5,
-  /** Sprays from one spot, for as long as it lasts. */
-  fountain: 6,
-  /** Pours down from a line between two spots. */
-  fall: 7,
+  /** Pours down from a line between two spots, for as long as it lasts. */
+  fall: 6,
   /** Everything at once out of a tube on the ground, one way. */
-  mine: 8,
+  mine: 7,
   /** Barely a shell: a flash, a bang and a little silver. */
-  salute: 9,
+  salute: 8,
 } as const;
 
 export type Kind = keyof typeof KINDS;
 /** The kinds that are shot, rather than left to burn where they stand. */
-export type Shot = Exclude<Kind, "fountain" | "fall">;
+export type Shot = Exclude<Kind, "fall">;
 
 /** How long each burns once it opens, in seconds. */
 const LIFE: Record<Shot, number> = {
@@ -41,7 +39,9 @@ const LIFE: Record<Shot, number> = {
 
 type Range = [low: number, high: number];
 
+/** A standing wheel, shot from all round its rim, and always outwards. */
 interface Wheel {
+  hub: Place;
   radius: number;
   facing: [east: number, north: number];
 }
@@ -53,12 +53,17 @@ interface View {
 
 /** One place that fireworks are shot from, and what goes up there. */
 export interface Source {
-  /** A spot, or anywhere on a line between two. */
-  from: Place | [Place, Place];
+  /**
+   * Where they are lit: solid ground, a quay or a flat roof, and never water,
+   * since there are no boats here to shoot from. The spots and their heights
+   * are read off the city's own model.
+   */
+  spots?: Place[];
+  /** Or anywhere on a line between two, such as along a bridge. */
+  along?: [Place, Place];
+  wheel?: Wheel;
   /** Anywhere this far around that, in metres. */
   around?: number;
-  /** Anywhere on a standing wheel this big, and then always outwards. */
-  wheel?: Wheel;
   /**
    * Which way it is shot, in metres away from straight up. Shells lean that
    * far by the time they open; mines are thrown that way.
@@ -81,14 +86,12 @@ export interface Source {
   during?: Range;
 }
 
-/** Fire that stands or hangs somewhere and burns for a while. */
-export interface Burner {
-  kind: "fountain" | "fall";
+/** Fire that hangs from a line between two spots and pours for a while. */
+export interface Fall {
   from: Place;
-  /** Where a fountain's sparks fly, in metres a second; a fall's other end. */
   to: Place;
-  /** How far a fall pours down, in metres. */
-  drop?: number;
+  /** How far down it goes, in metres. */
+  drop: number;
   during: Range;
 }
 
@@ -98,7 +101,7 @@ export interface FireworksPlan {
   view: View;
   seconds: number;
   sources: Source[];
-  burners?: Burner[];
+  falls?: Fall[];
   /**
    * How busy it is from beginning to end, against the average. The usual show
    * opens loud, takes a breath and then builds.
@@ -144,15 +147,12 @@ const GRAVITY = 9.8;
 const LONGEST_CLIMB = 2.6;
 const USUAL_PACE = [1.5, 0.8, 0.7, 0.9, 1.1, 0.9, 1.4, 2.4, 3.4];
 
-const isLine = (from: Source["from"]): from is [Place, Place] =>
-  Array.isArray(from[0]);
-
 /**
  * Writes a city's show. Nothing in it is laid out: every source goes off in its
  * own time, wherever it happens to, and only the pace is given.
  */
 export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
-  const { seconds, sources, burners = [], pace = USUAL_PACE } = plan;
+  const { seconds, sources, falls = [], pace = USUAL_PACE } = plan;
   const cues: Cue[] = [];
   const between = ([low, high]: Range) => low + (high - low) * dice();
   // More often near 0 than far away from it.
@@ -172,20 +172,21 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
 
   /** Where one is shot from, and which way that place points. */
   const findPlace = (source: Source) => {
-    const { from, around = 0, wheel, aim = [0, 0, 0] } = source;
-    const share = dice();
-    const spot = isLine(from)
-      ? from[0].map((start, i) => start + (from[1][i] - start) * share)
-      : [...from];
+    const { spots, along, wheel, around = 0, aim = [0, 0, 0] } = source;
     if (wheel) {
-      const turn = dice() * Math.PI * 2;
+      // All of the rim but the lowest part, which hangs over whatever is below.
+      const turn = (dice() * 1.4 - 0.2) * Math.PI;
       const [x, y] = wheel.facing;
       const out = [Math.cos(turn) * -y, Math.cos(turn) * x, Math.sin(turn)];
       return {
-        spot: spot.map((v, i) => v + out[i] * wheel.radius),
+        spot: wheel.hub.map((v, i) => v + out[i] * wheel.radius),
         aim: out.map((v, i) => v * 30 + aim[i]),
       };
     }
+    const share = dice();
+    const spot = along
+      ? along[0].map((start, i) => start + (along[1][i] - start) * share)
+      : [...spots![Math.floor(share * spots!.length)]];
     const turn = dice() * Math.PI * 2;
     const away = Math.sqrt(dice()) * around;
     spot[0] += Math.cos(turn) * away;
@@ -238,16 +239,16 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Cue[] {
     }
   }
 
-  for (const burner of burners) {
-    const [starts, stops] = burner.during.map((share) => share * seconds);
+  for (const { from, to, drop, during } of falls) {
+    const [starts, stops] = during.map((share) => share * seconds);
     cues.push({
-      kind: burner.kind,
+      kind: "fall",
       opens: starts + dice(),
       climbs: 0,
       life: stops - starts,
-      from: burner.to,
-      at: burner.from,
-      size: burner.drop ?? 40,
+      from: to,
+      at: from,
+      size: drop,
       inks: [INK.gold, INK.silver],
       fullness: 1,
     });

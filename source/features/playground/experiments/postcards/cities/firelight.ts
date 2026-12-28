@@ -20,7 +20,7 @@ const isNear = isNewYearNear();
 export const FIRELIGHT = isNear
   ? /* glsl */ `
 uniform vec4 uFire[${FIRES}]; uniform vec3 uFireInk[${FIRES}];
-vec3 firelight(vec3 c,vec3 p){ if(uFire[0].w<=0.||uN<=0.) return c; vec3 l=vec3(0.); for(int i=0;i<${FIRES};i++){ vec3 d=uFire[i].xyz-p; l+=uFireInk[i]/(1.+dot(d,d)*uFire[i].w); } return c+(min(c,vec3(.10))+.0012)*l*uN*uN; }
+vec3 firelight(vec3 c,vec3 p){ if(uFire[0].w<=0.||uN<=0.) return c; vec3 l=vec3(0.); for(int i=0;i<${FIRES};i++){ if(uFire[i].w<=0.) break; vec3 d=uFire[i].xyz-p; l+=uFireInk[i]/(1.+dot(d,d)*uFire[i].w); } return c+(min(c,vec3(.10))+.0012)*l*uN*uN; }
 `
   : "";
 

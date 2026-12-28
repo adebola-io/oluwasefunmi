@@ -5,27 +5,25 @@ import {
   GLINTS,
   glintF,
   glintV,
-  haloF,
-  haloV,
+  glowF,
+  glowV,
   PUFFS,
-  riseF,
-  riseV,
   SHELLS,
-  smokeF,
-  smokeV,
-  sparkF,
-  sparkV,
-  trailF,
-  trailV,
+  streakF,
+  streakV,
 } from "./glsl";
 import { composeShow, type Cue, type FireworksPlan, KINDS } from "./show";
 
 const FADE_SECONDS = 0.9;
 /** What has poured out goes on falling for a moment. */
 const LAST_DROPS = 2.6;
-/** How many pieces a trail is made of. */
-const JOINTS = 7;
-const RISER_JOINTS = 14;
+/** Light nobody would miss, on the water or on a wall. */
+const FAINT = 0.03;
+/** The fewest sparks that still make a flower, for one far away. */
+const FEWEST = 22;
+const ARMS_OF_A_PALM = 52;
+/** How many of the fullest shells' sparks can be in the air together. */
+const CROWD = 10;
 
 export interface FireworksOptions {
   plan: FireworksPlan;
@@ -40,6 +38,7 @@ export interface FireworksOptions {
 interface Burning {
   cue: Cue;
   hasOpened: boolean;
+  sparks: number;
 }
 
 const list = <T>(length: number, make: () => T) => Array.from({ length }, make);
@@ -51,93 +50,55 @@ const put = (vector: THREE.Vector4, [east, north, up]: Place) => {
   vector.z = -north;
 };
 
-/** What every spark is born with, for every shell. */
-function readSparks(sparks: number) {
-  const count = SHELLS * sparks;
-  const ways = new Float32Array(count * 4);
-  const places = new Float32Array(count * 2);
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const off = () => (Math.random() - 0.5) * 0.3;
-  for (let at = 0; at < count; at++) {
-    const spark = at % sparks;
-    // All round a ball, and then a little off, as they really fly.
-    const y = 1 - ((spark + 0.5) / sparks) * 2;
-    const round = Math.sqrt(1 - y * y);
-    const turn = spark * golden + at;
-    ways[at * 4] = Math.cos(turn) * round + off();
-    ways[at * 4 + 1] = y + off();
-    ways[at * 4 + 2] = Math.sin(turn) * round + off();
-    ways[at * 4 + 3] = Math.random();
-    places[at * 2] = Math.floor(at / sparks);
-    places[at * 2 + 1] = spark / sparks;
-  }
-  return { ways, places, count };
-}
-
-type Sparks = ReturnType<typeof readSparks>;
-
-function createHeads({ ways, places, count }: Sparks) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("aWay", new THREE.BufferAttribute(ways, 4));
-  geometry.setAttribute("aSpark", new THREE.BufferAttribute(places, 2));
-  geometry.setDrawRange(0, count);
-  return geometry;
-}
-
-/** A strip of so many pieces: its side in x, and how far along it in y. */
-function createRibbon(joints: number) {
+/**
+ * A strip for a spark and its trail in so many pieces, and room for as many
+ * sparks as can ever be in the air. Only the ones that are get drawn.
+ */
+function createStreaks(joints: number, most: number) {
   const geometry = new THREE.InstancedBufferGeometry();
-  const ribbon = Array.from({ length: (joints + 1) * 2 }, (_, i) => [
-    i % 2 ? 1 : -1,
-    // Closer together near the front, where it bends and shines most.
-    (Math.floor(i / 2) / joints) ** 1.4,
-    0,
-  ]);
-  const corners = Array.from({ length: joints }, (_, i) =>
-    [0, 1, 2, 1, 3, 2].map((corner) => corner + i * 2)
+  // Closer together near the spark, where the trail bends and shines most.
+  const along = [
+    -1,
+    ...Array.from({ length: joints + 1 }, (_, i) => (i / joints) ** 1.4),
+  ];
+  const strip = along.flatMap((at) => [-1, at, 0, 1, at, 0]);
+  const corners = along
+    .slice(1)
+    .flatMap((_, i) => [0, 1, 2, 1, 3, 2].map((corner) => corner + i * 2));
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(strip, 3));
+  geometry.setIndex(corners);
+  const sparks = new THREE.InstancedBufferAttribute(
+    new Float32Array(most * 3),
+    3
   );
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(ribbon.flat(), 3)
-  );
-  geometry.setIndex(corners.flat());
-  return geometry;
+  sparks.setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute("aSpark", sparks);
+  geometry.instanceCount = 0;
+  return { geometry, sparks };
 }
 
-function createTrails({ ways, places, count }: Sparks) {
-  const geometry = createRibbon(JOINTS);
-  geometry.setAttribute("aWay", new THREE.InstancedBufferAttribute(ways, 4));
-  geometry.setAttribute(
-    "aSpark",
-    new THREE.InstancedBufferAttribute(places, 2)
+/**
+ * As many eight-sided discs as asked for, each knowing its own number. Squares
+ * would have the chip work on corners that stay empty.
+ */
+function createDiscs(count: number) {
+  const geometry = new THREE.InstancedBufferGeometry();
+  const reach = 1 / Math.cos(Math.PI / 8);
+  const rim = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).flatMap(
+    (turn) => [Math.cos(turn) * reach, Math.sin(turn) * reach, 0]
   );
-  geometry.instanceCount = count;
-  return geometry;
-}
-
-/** Each knows its own number. */
-const numberOff = (geometry: THREE.InstancedBufferGeometry, count: number) => {
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(rim, 3));
+  geometry.setIndex([1, 2, 3, 4, 5, 6].flatMap((i) => [0, i, i + 1]));
   const slots = Float32Array.from({ length: count }, (_, i) => i);
   geometry.setAttribute("aSlot", new THREE.InstancedBufferAttribute(slots, 1));
   geometry.instanceCount = count;
   return geometry;
-};
-
-/** As many squares as asked for, each knowing its own number. */
-function createSquares(count: number) {
-  const geometry = new THREE.InstancedBufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(
-      [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0],
-      3
-    )
-  );
-  geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  return numberOff(geometry, count);
 }
 
-/** Light on light: it only ever adds, and leaves the canvas as solid as it is. */
+/**
+ * Light on light. What leaves its own alpha at 0 only ever adds, and nothing
+ * makes the canvas any less solid than it is.
+ */
 const GLOWING = {
   glslVersion: THREE.GLSL3,
   transparent: true,
@@ -145,7 +106,7 @@ const GLOWING = {
   side: THREE.DoubleSide,
   blending: THREE.CustomBlending,
   blendSrc: THREE.OneFactor,
-  blendDst: THREE.OneFactor,
+  blendDst: THREE.OneMinusSrcAlphaFactor,
   blendSrcAlpha: THREE.ZeroFactor,
   blendDstAlpha: THREE.OneFactor,
 } as const;
@@ -158,8 +119,9 @@ const GLOWING = {
 export function createFireworks(options: FireworksOptions) {
   const { plan, richness, dice = Math.random, onLaunch, onOpen } = options;
   const { reach } = plan;
-  /** For each shell. */
-  const sparks = Math.round(THREE.MathUtils.lerp(80, 190, richness));
+  /** For one that fills the sky. */
+  const fullest = Math.round(THREE.MathUtils.lerp(80, 190, richness));
+  const crowd = fullest * CROWD;
   const blow = dice() * Math.PI * 2;
 
   const uniforms = {
@@ -168,7 +130,6 @@ export function createFireworks(options: FireworksOptions) {
     uHow: { value: list(SHELLS, () => new THREE.Vector4(1, 1, 0, 0)) },
     uInk: { value: list(SHELLS, () => new THREE.Vector3()) },
     uInk2: { value: list(SHELLS, () => new THREE.Vector3()) },
-    uFull: { value: list(SHELLS, () => 1) },
     uWind: {
       value: new THREE.Vector2(Math.cos(blow), Math.sin(blow)).multiplyScalar(
         1.5 + dice() * 2
@@ -182,7 +143,6 @@ export function createFireworks(options: FireworksOptions) {
     uTime: { value: 0 },
     uFade: { value: 1 },
     uGain: { value: 1 },
-    uSparks: { value: sparks },
     uReach: { value: reach },
     uEye: { value: new THREE.Vector3() },
     uGlint: { value: list(GLINTS, () => new THREE.Vector4()) },
@@ -197,25 +157,26 @@ export function createFireworks(options: FireworksOptions) {
     });
 
   const group = new THREE.Group();
-  const add = (mesh: THREE.Points | THREE.Mesh, order: number) => {
+  const add = (mesh: THREE.Mesh, order: number) => {
     mesh.frustumCulled = false;
     mesh.renderOrder = order;
     group.add(mesh);
   };
-  const smoke = glowing(smokeV, smokeF);
-  smoke.blendDst = THREE.OneMinusSrcAlphaFactor;
-  const born = readSparks(sparks);
-  add(new THREE.Mesh(createSquares(PUFFS), smoke), 100);
-  add(new THREE.Mesh(createSquares(SHELLS), glowing(haloV, haloF)), 101);
-  const risers = numberOff(createRibbon(RISER_JOINTS), SHELLS);
-  add(new THREE.Mesh(risers, glowing(riseV, riseF)), 102);
-  add(new THREE.Mesh(createTrails(born), glowing(trailV, trailF)), 102);
-  add(new THREE.Points(createHeads(born), glowing(sparkV, sparkF)), 103);
-  if (plan.isByWater) {
-    const water = new THREE.PlaneGeometry(16000, 16000).rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(water, glowing(glintV, glintF));
-    mesh.position.y = 0.12;
-    add(mesh, 99);
+  const { geometry: streaks, sparks } = createStreaks(
+    Math.round(THREE.MathUtils.lerp(3, 6, richness)),
+    crowd + SHELLS * (FEWEST + 1)
+  );
+  add(new THREE.Mesh(createDiscs(PUFFS + SHELLS), glowing(glowV, glowF)), 100);
+  add(new THREE.Mesh(streaks, glowing(streakV, streakF)), 101);
+  const water = plan.isByWater
+    ? new THREE.Mesh(
+        new THREE.PlaneGeometry(16000, 16000).rotateX(-Math.PI / 2),
+        glowing(glintV, glintF)
+      )
+    : null;
+  if (water) {
+    water.position.y = 0.12;
+    add(water, 99);
   }
 
   let cues: Cue[] = [];
@@ -233,31 +194,71 @@ export function createFireworks(options: FireworksOptions) {
     vector.set(ink.r, ink.g, ink.b);
   };
 
-  const isBurner = ({ kind }: Cue) => kind === "fountain" || kind === "fall";
-
   /** When the sky is as full as it gets, nobody will miss a shell. */
   const findRoom = (cue: Cue) => {
     const free = burning.indexOf(null);
-    if (free >= 0 || !isBurner(cue)) return free;
+    if (free >= 0 || cue.kind !== "fall") return free;
     // What burns for long gets the place of the one that is nearest its end.
     const left = burning.map((shell) =>
-      shell && !isBurner(shell.cue)
+      shell && shell.cue.kind !== "fall"
         ? shell.cue.opens + shell.cue.life
         : Infinity
     );
     return left.indexOf(Math.min(...left));
   };
 
+  /**
+   * Sparks for how big a shell looks from here: a far one needs only a few. In
+   * a crowded sky they share what is left, and nobody can count them.
+   */
+  const countSparks = ({ kind, size, at, fullness }: Cue) => {
+    if (kind === "fall") return fullest;
+    const [east, north, up] = at;
+    const { x, y, z } = uniforms.uEye.value;
+    const away = Math.hypot(east - x, up - y, -north - z);
+    const looks =
+      (size * uniforms.uPixels.value) / away / uniforms.uPixelsHigh.value;
+    const share = Math.min(1, 0.25 + looks * 5.5);
+    const most = kind === "palm" ? Math.min(fullest, ARMS_OF_A_PALM) : fullest;
+    const flying = burning.reduce(
+      (sum, shell) => sum + (shell?.sparks ?? 0),
+      0
+    );
+    const left = (crowd - flying) * 0.5;
+    return Math.round(
+      Math.max(FEWEST, Math.min(most * share * fullness, left))
+    );
+  };
+
+  /** Writes down every spark in the air, so that only those are drawn. */
+  const count = () => {
+    const values = sparks.array as Float32Array;
+    let at = 0;
+    burning.forEach((shell, slot) => {
+      if (!shell) return;
+      // The first is the way it came. There is none for what never climbed.
+      const first = shell.cue.climbs ? -1 : 0;
+      for (let i = first; i < shell.sparks; i++) {
+        values[at++] = slot;
+        values[at++] = (i + 0.5) / shell.sparks;
+        values[at++] = i;
+      }
+    });
+    streaks.instanceCount = at / 3;
+    sparks.clearUpdateRanges();
+    sparks.addUpdateRange(0, at);
+    sparks.needsUpdate = true;
+  };
+
   const light = (cue: Cue) => {
     const slot = findRoom(cue);
     if (slot < 0) return;
-    burning[slot] = { cue, hasOpened: false };
-    const { uFrom, uAt, uHow, uInk, uInk2, uFull } = uniforms;
+    burning[slot] = { cue, hasOpened: false, sparks: countSparks(cue) };
+    const { uFrom, uAt, uHow, uInk, uInk2 } = uniforms;
     put(uFrom.value[slot], cue.from);
     uFrom.value[slot].w = cue.climbs;
     put(uAt.value[slot], cue.at);
     uHow.value[slot].set(cue.size, cue.life, KINDS[cue.kind], dice());
-    uFull.value[slot] = cue.fullness;
     paint(uInk.value[slot], cue.inks[0]);
     paint(uInk2.value[slot], cue.inks[1]);
     if (cue.climbs) onLaunch?.(cue);
@@ -273,7 +274,7 @@ export function createFireworks(options: FireworksOptions) {
   /** How bright a shell shines on what is round it, this long after opening. */
   const shine = (cue: Cue, age: number) => {
     if (age < 0) return 0;
-    if (isBurner(cue)) {
+    if (cue.kind === "fall") {
       return 0.14 * Math.min(1, age, Math.max(0, cue.life - age));
     }
     const flash = Math.exp(-age * 5) * (cue.kind === "salute" ? 2 : 1.2);
@@ -282,41 +283,51 @@ export function createFireworks(options: FireworksOptions) {
     return (flash + glow) * Math.min(1.3, cue.size / (reach * 0.3));
   };
 
+  /** The brightest bursts, the first one first. Kept, to leave no litter. */
+  const brightest = list(GLINTS, () => ({ slot: -1, power: 0 }));
+
+  const rank = (slot: number, power: number) => {
+    let at = GLINTS;
+    while (at > 0 && brightest[at - 1].power < power) at--;
+    if (at === GLINTS) return;
+    const last = brightest.pop()!;
+    last.slot = slot;
+    last.power = power;
+    brightest.splice(at, 0, last);
+  };
+
   /** Hands the brightest bursts to the city, the water and the smoke. */
   const shed = () => {
-    const bright = burning
-      .flatMap((shell, slot) => {
-        const power = shell && shine(shell.cue, uniforms.uAt.value[slot].w);
-        return power ? [{ slot, power: power * uniforms.uFade.value }] : [];
-      })
-      .sort((a, b) => b.power - a.power);
+    let glare = 0;
+    for (const place of brightest) place.power = 0;
+    for (let slot = 0; slot < SHELLS; slot++) {
+      const shell = burning[slot];
+      if (!shell) continue;
+      const shone = shine(shell.cue, uniforms.uAt.value[slot].w);
+      const power = shone * uniforms.uFade.value;
+      glare += power;
+      if (power > FAINT) rank(slot, power);
+    }
     // Eyes get used to the light, so many at once do not go plain white.
-    const glare = bright.reduce((sum, { power }) => sum + power, 0);
     const gain = 1.15 / (1 + Math.max(0, glare - 0.8) * 0.26);
     const change = gain - uniforms.uGain.value;
     // They close quicker than they open again.
     uniforms.uGain.value += change * (change < 0 ? 0.6 : 0.12);
-    for (let i = 0; i < GLINTS; i++) {
-      const shell = bright[i];
+    brightest.forEach(({ slot, power }, i) => {
       const glint = uniforms.uGlint.value[i];
       const glintInk = uniforms.uGlintInk.value[i];
-      if (shell) {
-        glint.copy(uniforms.uAt.value[shell.slot]);
-        glint.w = shell.power;
-        glintInk.copy(uniforms.uInk.value[shell.slot]);
-      } else glint.w = 0;
-      if (i >= FIRES) continue;
+      if (power) {
+        glint.copy(uniforms.uAt.value[slot]);
+        glintInk.copy(uniforms.uInk.value[slot]);
+      }
+      glint.w = power;
+      if (i >= FIRES) return;
       // The city's own shaders go by east, north and up.
-      firelight.uFire.value[i].set(
-        glint.x,
-        -glint.z,
-        glint.y,
-        1 / (reach * reach)
-      );
-      firelight.uFireInk.value[i]
-        .copy(glintInk)
-        .multiplyScalar(shell ? shell.power * 2.8 : 0);
-    }
+      const near = power ? 1 / (reach * reach) : 0;
+      firelight.uFire.value[i].set(glint.x, -glint.z, glint.y, near);
+      firelight.uFireInk.value[i].copy(glintInk).multiplyScalar(power * 2.8);
+    });
+    if (water) water.visible = brightest[0].power > 0;
   };
 
   const tick = (seconds: number) => {
@@ -326,12 +337,14 @@ export function createFireworks(options: FireworksOptions) {
       const left = uniforms.uFade.value - seconds / FADE_SECONDS;
       uniforms.uFade.value = Math.max(0, left);
     }
+    let hasChanged = false;
     while (
       !isEnding &&
       next < cues.length &&
       cues[next].opens - cues[next].climbs <= clock
     ) {
       light(cues[next++]);
+      hasChanged = true;
     }
     for (const cloud of uniforms.uPuff.value) {
       if (cloud.w >= 0) cloud.w += seconds;
@@ -343,14 +356,16 @@ export function createFireworks(options: FireworksOptions) {
       uniforms.uAt.value[slot].w = age;
       if (age >= 0 && !shell.hasOpened) {
         shell.hasOpened = true;
-        if (!isBurner(cue) && cue.kind !== "mine") leaveSmoke(cue);
+        if (cue.kind !== "fall" && cue.kind !== "mine") leaveSmoke(cue);
         if (!isEnding) onOpen?.(cue);
       }
-      if (age > cue.life + (isBurner(cue) ? LAST_DROPS : 0)) {
+      if (age > cue.life + (cue.kind === "fall" ? LAST_DROPS : 0)) {
         burning[slot] = null;
         uniforms.uAt.value[slot].w = -99;
+        hasChanged = true;
       }
     });
+    if (hasChanged) count();
     shed();
   };
 
@@ -363,6 +378,10 @@ export function createFireworks(options: FireworksOptions) {
       clock = -quiet;
       isEnding = false;
       uniforms.uFade.value = 1;
+      burning.fill(null);
+      for (const shell of uniforms.uAt.value) shell.w = -99;
+      for (const cloud of uniforms.uPuff.value) cloud.w = -1;
+      count();
     },
     /** No more go up, and what is still burning fades. */
     end() {

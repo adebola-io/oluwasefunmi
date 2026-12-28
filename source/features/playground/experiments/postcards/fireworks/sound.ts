@@ -7,16 +7,28 @@ type Voice = (time: number, noise: () => number) => number;
 
 const hiss = () => Math.random() * 2 - 1;
 
-/** A sound worked out sample by sample, brought up to full loudness. */
-function make(seconds: number, voice: Voice, rate = RATE) {
+/** The most milliseconds in one go that may be spent on this. */
+const PATIENCE = 4;
+const breathe = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/**
+ * A sound worked out sample by sample, brought up to full loudness. It stops
+ * every few milliseconds, so that the picture never has to wait for it.
+ */
+async function make(seconds: number, voice: Voice) {
   const buffer = new AudioBuffer({
-    length: Math.ceil(seconds * rate),
-    sampleRate: rate,
+    length: Math.ceil(seconds * RATE),
+    sampleRate: RATE,
   });
   const data = buffer.getChannelData(0);
   let peak = 0;
+  let began = performance.now();
   for (let i = 0; i < data.length; i++) {
-    data[i] = voice(i / rate, hiss);
+    if (i % 512 === 0 && performance.now() - began > PATIENCE) {
+      await breathe();
+      began = performance.now();
+    }
+    data[i] = voice(i / RATE, hiss);
     peak = Math.max(peak, Math.abs(data[i]));
   }
   for (let i = 0; i < data.length; i++) data[i] /= peak || 1;
@@ -91,21 +103,28 @@ function makeWhistle() {
   });
 }
 
-/** The bang coming back off the buildings. An echo has to be at the page's own rate. */
-function makeCity(rate: number) {
+/** The bang coming back off the buildings. */
+function makeCity() {
   const far = createMuffle();
-  return make(
-    2.4,
-    (t, noise) => {
-      const walls = [0.11, 0.19, 0.31, 0.47, 0.72];
-      const slaps = walls.reduce((sum, wall) => {
-        const since = t - wall;
-        return since < 0 ? sum : sum + Math.exp(-since * 60) * (1 - wall);
-      }, 0);
-      return far(noise(), 1300 - 420 * t) * (slaps * 1.6 + Math.exp(-t * 2.4));
-    },
-    rate
-  );
+  const walls = [0.11, 0.19, 0.31, 0.47, 0.72];
+  return make(2.4, (t, noise) => {
+    let slaps = 0;
+    for (const wall of walls) {
+      if (t >= wall) slaps += Math.exp((wall - t) * 60) * (1 - wall);
+    }
+    return far(noise(), 1300 - 420 * t) * (slaps * 1.6 + Math.exp(-t * 2.4));
+  });
+}
+
+/** An echo has to be at the page's own rate. The browser sees to that, aside. */
+function matchRate(buffer: AudioBuffer, rate: number) {
+  const length = Math.ceil(buffer.duration * rate);
+  const aside = new OfflineAudioContext(1, length, rate);
+  const source = aside.createBufferSource();
+  source.buffer = buffer;
+  source.connect(aside.destination);
+  source.start();
+  return aside.startRendering();
 }
 
 const makeAll = async () => {
@@ -114,14 +133,13 @@ const makeAll = async () => {
     crackles: [makeCrackle, makeCrackle],
     lifts: [makeLift],
     whistles: [makeWhistle],
+    cities: [makeCity],
   };
   const made: Record<string, AudioBuffer[]> = {};
   for (const [name, all] of Object.entries(makers)) {
     made[name] = [];
     for (const maker of all) {
-      made[name].push(maker());
-      // One at a time, so the page never stands still for them.
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      made[name].push(await maker());
     }
   }
   return made as Record<keyof typeof makers, AudioBuffer[]>;
@@ -189,8 +207,12 @@ export async function createFireworksSound() {
         limit.attack.value = 0.002;
         limit.release.value = 0.22;
         out = context.createGain();
-        echo = context.createConvolver();
-        echo.buffer = makeCity(context.sampleRate);
+        const room = context.createConvolver();
+        echo = room;
+        // Silent until it is ready, which is before anything has gone off.
+        void matchRate(sounds.cities[0], context.sampleRate).then((buffer) => {
+          room.buffer = buffer;
+        });
         const back = context.createGain();
         back.gain.value = 0.5;
         echo.connect(back).connect(limit);
