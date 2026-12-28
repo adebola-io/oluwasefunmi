@@ -8,6 +8,8 @@ export const rio: City = {
   code,
   first: ["/cities/rio/meta.json", "/cities/rio/first/scene.pack"],
   hasNight: true,
+  timeZone: "America/Sao_Paulo",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [55, 88, 770], target: [-3, -12, 711], angle: 46 },
   reach: [6, 1500],
   far: 90000,

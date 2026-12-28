@@ -4,6 +4,7 @@
 // Y-up, metres. East is +X, north is -Z, height 0 is the usual level of the Seine.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 import { readLater } from '../readLater';
 
@@ -62,7 +63,7 @@ export async function createParis(renderer, { base = './assets/', tier = detectT
   const live = { facA, facN, iron, mat, plants, tiles, shade, farmat, ortho }, later = { ortho: { value: ortho }, farmat: { value: farmat } }; let tall = null, sight = null;
   // How to hand the finished numbers for each part of the city to the graphics chip, once they are here.
   const fill = {}, over = (k, b) => { fill[k] = a => { b.array.set(a); b.needsUpdate = true; }; };
-  const sel = Math.PI / 5, saz = 238 * Math.PI / 180, U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(saz) * Math.cos(sel), Math.cos(saz) * Math.cos(sel), Math.sin(sel)) }, uShade: { value: shade }, uTs: { value: ts }, uTsP: { value: new THREE.Vector4(...meta.ts) }, uWet: { value: new THREE.Vector2(1, T.wet) }, uN: { value: 0 }, uTower: { value: new THREE.Vector2(1, 0) }, uGlow: { value: dot(0, 0, 0, 255) }, uFarGlow: { value: dot(0, 0, 0, 255) }, uPx: { value: new THREE.Vector2(1, 1000) },  uTC: { value: new THREE.Vector2(meta.tower.c[0], meta.tower.c[1]) } };
+  const sel = Math.PI / 5, saz = 238 * Math.PI / 180, U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(Math.sin(saz) * Math.cos(sel), Math.cos(saz) * Math.cos(sel), Math.sin(sel)) }, uShade: { value: shade }, uTs: { value: ts }, uTsP: { value: new THREE.Vector4(...meta.ts) }, uWet: { value: new THREE.Vector2(1, T.wet) }, uN: { value: 0 }, uTower: { value: new THREE.Vector2(1, 0) }, uGlow: { value: dot(0, 0, 0, 255) }, uFarGlow: { value: dot(0, 0, 0, 255) }, uPx: { value: new THREE.Vector2(1, 1000) },  uTC: { value: new THREE.Vector2(meta.tower.c[0], meta.tower.c[1]) } };
   const group = new THREE.Group(), root = new THREE.Group(); group.name = 'Paris'; root.rotation.x = -Math.PI / 2; group.add(root);
   const mk = (v, f, u = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: { ...U, ...u }, ...o });
   // The reflection in the Seine is the same geometry drawn once more, upside down. No second render target, no extra memory.

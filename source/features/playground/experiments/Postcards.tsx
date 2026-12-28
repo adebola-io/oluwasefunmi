@@ -10,6 +10,7 @@ import cardClasses from "../components/Postcard.module.css";
 import { cityCards as cards, type CityCard } from "./postcards/cityCards";
 import { CityCredits } from "./postcards/CityCredits";
 import { CityWindow } from "./postcards/CityWindow";
+import { FireworksButton } from "./postcards/FireworksButton";
 import { NightButton } from "./postcards/NightButton";
 import { type CardAddress, useCardAddress } from "./postcards/useCardAddress";
 import { type CityTrip, useCityTrip } from "./postcards/useCityTrip";
@@ -155,18 +156,22 @@ interface CityTripProps {
   address: CardAddress;
   hasFoundNight: Cell<boolean>;
   onFindNight: () => void;
+  hasFoundFireworks: Cell<boolean>;
+  onFindFireworks: () => void;
   onStart: (trip: CityTrip | null) => void;
 }
 
 /** Lives as long as a city's card is picked; its city is let go with it. */
 function CityTripView(props: CityTripProps) {
   const { card, address, hasFoundNight, onFindNight, onStart } = props;
+  const { hasFoundFireworks, onFindFireworks } = props;
   const hasNight = card.city.hasNight === true;
   const trip = useCityTrip({
     city: card.city,
     findCard,
     hasFoundNight,
     onFindNight,
+    onFindFireworks,
     isWanted: address.isOpen,
     onEnter: address.open,
     onLeave: address.close,
@@ -179,7 +184,10 @@ function CityTripView(props: CityTripProps) {
     <>
       <CityWindow name={card.name} trip={trip} />
       {If(hasNight, () => (
-        <NightButton name={card.name} trip={trip} />
+        <>
+          <NightButton name={card.name} trip={trip} />
+          <FireworksButton hasFoundFireworks={hasFoundFireworks} trip={trip} />
+        </>
       ))}
       <CityCredits credits={card.city.credits} trip={trip} />
     </>
@@ -223,6 +231,7 @@ const Postcards: RouteComponent = () => {
   // Whoever has seen one city by night knows where the moon is, so the hint
   // stays away from then on.
   const hasFoundNight = Cell.source(false);
+  const hasFoundFireworks = Cell.source(false);
   const { width, height } = useWindowSize();
   const address = useCardAddress();
   const tableRef = Cell.source<HTMLElement | null>(null);
@@ -243,6 +252,7 @@ const Postcards: RouteComponent = () => {
   };
 
   const handleFindNight = () => hasFoundNight.set(true);
+  const handleFindFireworks = () => hasFoundFireworks.set(true);
 
   const { backLabel, handleBack } = useWayBack(trip, address.putDown);
 
@@ -284,7 +294,9 @@ const Postcards: RouteComponent = () => {
               card={card}
               address={address}
               hasFoundNight={hasFoundNight}
+              hasFoundFireworks={hasFoundFireworks}
               onFindNight={handleFindNight}
+              onFindFireworks={handleFindFireworks}
               onStart={(next) => trip.set(next)}
             />
           ))}

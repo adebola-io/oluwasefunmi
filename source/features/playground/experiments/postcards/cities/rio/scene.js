@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the statue's terrace, at sea level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import { take as fetch } from '../early';
 
 export const TIERS = {
@@ -76,7 +77,7 @@ export async function createRio(renderer, { base = './assets/', tier = detectTie
   const SL = [new THREE.Vector3(1.24, 1.13, .97), new THREE.Vector3(.050, .064, .098)], KL = [new THREE.Vector3(.37, .43, .51), new THREE.Vector3(.026, .033, .052)];
   // One-pixel black stand-ins until night is asked for, so daytime downloads and stores nothing extra.
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true;
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: SUN.clone() }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: SL[0].clone() }, uKL: { value: KL[0].clone() }, uGlow: { value: dark }, uCloud: { value: ripple } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: SUN.clone() }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: SL[0].clone() }, uKL: { value: KL[0].clone() }, uGlow: { value: dark }, uCloud: { value: ripple } };
   const uLightN = { value: dark }, uNight = { value: dark }, uLay = { value: layers }, col = a => new THREE.Vector3(...a), uMean = { value: meta.mean.map(col) };
   const uTone = { value: [[.29, .258, .215], [.105, .110, .114], [.36, .333, .285], [.43, .40, .335], [.021, .023, .022], [.25, .22, .19], [.5, .5, .44], [.1, .08, .05], [.25, .26, .27], [.025, .135, .095], [.045, .060, .060], [.62, .62, .59], [.21, .20, .18], [.020, .020, .021], [.135, .150, .060]].map(col) };
   const group = new THREE.Group(); group.name = 'Rio'; const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; group.add(root);

@@ -4,6 +4,7 @@
 // The group is Y-up and in metres. Origin: the middle of the Opera House, at harbour level. East is +X, north is -Z.
 import * as THREE from 'three';
 import * as G from './glsl.js';
+import { firelight } from '../firelight';
 import * as SHORE from './shore.js';
 import { take as fetch } from '../early';
 import { squash, family } from '../squash.js';
@@ -53,7 +54,7 @@ export async function createSydney(renderer, { base = './assets/', tier = detect
   const view = (C, o, n) => new C(blob.buffer, blob.byteOffset + o, n), sunv = new THREE.Vector3(...(a => [Math.sin(a[0]) * Math.cos(a[1]), Math.cos(a[0]) * Math.cos(a[1]), Math.sin(a[1])])([311, 44.4].map(x => x * Math.PI / 180)));
   const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true;
   const DAY = [new THREE.Vector3(1.46, 1.32, 1.12), new THREE.Vector3(.300, .395, .540)], NITE = [new THREE.Vector3(.020, .026, .040), new THREE.Vector3(.030, .034, .050)];
-  const U = { uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: sunv }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: DAY[0].clone() }, uKL: { value: DAY[1].clone() }, uGlow: { value: dark }, uShadow: { value: shadow }, uAo: { value: ao }, uSkyB: { value: skylo }, uRV: { value: new THREE.Matrix4() }, uRI: { value: new THREE.Matrix4() } };
+  const U = { ...firelight, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSun: { value: sunv }, uRes: { value: new THREE.Vector2(1, 1) }, uN: { value: 0 }, uSL: { value: DAY[0].clone() }, uKL: { value: DAY[1].clone() }, uGlow: { value: dark }, uShadow: { value: shadow }, uAo: { value: ao }, uSkyB: { value: skylo }, uRV: { value: new THREE.Matrix4() }, uRI: { value: new THREE.Matrix4() } };
   const defines = { GLASS_: 0, PREC_: 1, RIBB_: 2, GRAN_: 8, SAND_: 9, TARM_: 10, GRAS_: 11, ROOF_: 12, CORR_: 13, FLAT_: 14, BLUE_: 15, CONC_: 16, GRNW_: 17, BRON_: 18, STEE_: 19, PYL_: 20, DECK_: 24, CLIF_: 21, TGL_: 22, TMT_: 23, TILE_: 25, SIDE_: 26, GLSW_: 27, DARK_: 28 };
   const group = new THREE.Group(); group.name = 'Sydney'; const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; group.add(root);
   const mtl = (v, f, u = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: { ...U, ...u }, ...o, defines: { ...defines, ...(o.defines || {}) } });

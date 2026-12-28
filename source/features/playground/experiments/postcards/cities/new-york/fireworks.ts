@@ -1,0 +1,123 @@
+import type { Place } from "../city";
+import { INK, type FireworksPlan } from "../../fireworks/show";
+
+const MAIN: Place[] = [
+  [437, 1151, 3],
+  [460, 1104, 3],
+  [438, 1116, 3],
+  [412, 1208, 19],
+  [389, 1193, 19],
+  [395, 1176, 19],
+  [411, 1168, 19],
+  [438, 1205, 19],
+];
+
+/** All round the statue, and the big ones behind it from Ellis Island. */
+export const plan: FireworksPlan = {
+  seconds: 60,
+  reach: 270,
+  isByWater: true,
+  pace: [1.2, 0.9, 1, 1.1, 1.2, 1.1, 1.5, 3, 4],
+  sources: [
+    // The lawns and the plaza of Liberty Island, round the statue.
+    {
+      spots: [
+        [64, 60, 4],
+        [-62, 87, 4],
+        [-96, 140, 4],
+        [-40, -53, 5],
+        [68, 2, 5],
+        [-92, 6, 5],
+        [-132, 41, 9],
+        [74, 28, 4],
+        [-128, 150, 4],
+        [-133, 71, 9],
+        [-103, 166, 4],
+        [-75, 115, 4],
+      ],
+      stray: 40,
+      heights: [45, 260],
+      sizes: [30, 90],
+      shots: {
+        peony: 4,
+        chrysanthemum: 3,
+        palm: 2,
+        willow: 1,
+        ring: 1,
+        crackle: 1,
+      },
+      colours: [INK.red, INK.white, INK.blue, INK.gold, INK.green],
+      every: 0.95,
+      runs: [1, 2],
+    },
+    // Ellis Island, by the great hall and on the flat roof behind it.
+    {
+      spots: MAIN,
+      stray: 45,
+      heights: [150, 560],
+      sizes: [115, 215],
+      shots: { peony: 4, chrysanthemum: 3, palm: 2, willow: 2, ring: 1 },
+      colours: [INK.red, INK.white, INK.blue, INK.gold, INK.green],
+      every: 1.2,
+      runs: [1, 2],
+    },
+    // Straight up from Ellis Island.
+    {
+      spots: MAIN,
+      aim: [0, 0, 60],
+      stray: 26,
+      heights: [0, 0],
+      sizes: [140, 220],
+      shots: { mine: 1 },
+      colours: [INK.gold, INK.silver, INK.red],
+      every: 4.5,
+      runs: [1, 4],
+    },
+    // The loud ones, to finish.
+    {
+      spots: MAIN,
+      stray: 60,
+      heights: [150, 480],
+      sizes: [80, 120],
+      shots: { salute: 3, crackle: 1 },
+      colours: [INK.white],
+      every: 0.9,
+      runs: [2, 6],
+      during: [0.8, 0.97],
+    },
+    // Rooftops in Manhattan and Jersey City, on their own time.
+    {
+      spots: [
+        [2568, 2642, 3],
+        [2578, 2998, 3],
+        [2792, 2138, 3],
+        [2618, 2178, 3],
+        [2962, 2452, 3],
+        [2238, 2302, 3],
+        [2348, 2892, 3],
+        [2248, 2478, 3],
+        [2248, 1792, 3],
+        [2352, 2172, 3],
+        [2878, 2682, 3],
+        [2498, 1892, 3],
+        [2678, 2812, 3],
+        [2722, 2502, 3],
+        [2418, 1662, 3],
+        [2762, 2962, 3],
+        [242, 3332, 3],
+        [218, 3702, 3],
+        [68, 3088, 3],
+        [428, 3228, 3],
+        [-212, 3198, 3],
+        [-88, 2912, 3],
+      ],
+      stray: 60,
+      heights: [120, 480],
+      sizes: [60, 120],
+      shots: { peony: 3, crackle: 2, salute: 2 },
+      colours: [INK.red, INK.blue, INK.gold, INK.white, INK.green],
+      every: 1.9,
+      runs: [1, 3],
+    },
+  ],
+};

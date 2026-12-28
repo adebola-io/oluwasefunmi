@@ -8,6 +8,8 @@ export const lagos: City = {
   code,
   first: ["/cities/lagos/meta.json", "/cities/lagos/first/city.pack"],
   hasNight: true,
+  timeZone: "Africa/Lagos",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [-324, 171, 195], target: [36, -30, 42], angle: 36 },
   reach: [14, 1500],
   lowest: () => 2.2,

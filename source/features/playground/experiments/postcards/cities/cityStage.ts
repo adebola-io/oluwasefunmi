@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { Fireworks } from "../fireworks/fireworks";
+import type { FireworksSound } from "../fireworks/sound";
 import type { City, CityScene, Place } from "./city";
 import { askEarly, isSavingData, take } from "./early";
 import { createFrameMask } from "./frameMask";
@@ -55,6 +57,10 @@ const STILL_AFTER = 0.7;
 const STILL_FRAME = 0.028;
 // How long night takes to fall, with room to spare.
 const DUSK_SECONDS = 4;
+// The first shell waits for the last of the daylight.
+const UNTIL_DARK = 1.7;
+// How far up one may look while they last. The usual view stops at the horizon.
+const LOOK_UP = 1.78;
 // Less than half a millimetre is not a movement.
 const MOVED = 2.5e-7;
 
@@ -75,6 +81,11 @@ const nextFrame = () =>
 
 /** Moves things on by some seconds. False once it has arrived. */
 type Step = (seconds: number) => boolean;
+
+interface Celebration {
+  fireworks: Fireworks;
+  sound: FireworksSound;
+}
 
 /**
  * One city, from the moment its card is picked until the card is put down.
@@ -125,6 +136,12 @@ export class CityStage {
   onNightReady: (() => void) | null = null;
   /** Called when all of the city is there by day, with the visitor in it. */
   onDayComplete: (() => void) | null = null;
+  private celebration: Promise<Celebration> | null = null;
+  private sound: FireworksSound | null = null;
+  /** The show that is on, if there is one. */
+  private show: Celebration | null = null;
+  /** Called when the last ember is out. */
+  onFireworksEnd: (() => void) | null = null;
   private width = 1;
   private height = 1;
 
@@ -342,12 +359,98 @@ export class CityStage {
     lean.sweep(cityScene.group, () => this.quiet()).catch(() => undefined);
   }
 
+  /**
+   * Gets the fireworks and their noise ready, out of sight, so that a press on
+   * the button has nothing left to wait for.
+   */
+  prepareFireworks() {
+    this.celebration ??= this.makeCelebration().catch((error: unknown) => {
+      this.celebration = null;
+      throw error;
+    });
+    return this.celebration;
+  }
+
+  private async makeCelebration(): Promise<Celebration> {
+    const [plan, { createFireworks }, { createFireworksSound }] =
+      await Promise.all([
+        this.city.fireworks(),
+        import("../fireworks/fireworks"),
+        import("../fireworks/sound"),
+      ]);
+    const sound = await createFireworksSound();
+    this.sound = sound;
+    await this.quiet();
+    const usual = this.eye.distanceTo(this.target) + plan.reach;
+    const hear = (place: Place) => {
+      const way = toVector(place).sub(this.camera.position);
+      const distance = way.length();
+      const right = new THREE.Vector3().setFromMatrixColumn(
+        this.camera.matrixWorld,
+        0
+      );
+      return { distance, side: right.dot(way) / distance, usual };
+    };
+    const fireworks = createFireworks({
+      plan,
+      richness: { low: 0, medium: 0.4 }[this.cityScene!.tier.name] ?? 1,
+      onLaunch: (cue) => sound.launch(cue, hear(cue.from)),
+      onOpen: (cue) => sound.open(cue, hear(cue.at)),
+    });
+    this.scene.add(fireworks.group);
+    await this.renderer.compileAsync(fireworks.group, this.camera, this.scene);
+    fireworks.group.visible = false;
+    return { fireworks, sound };
+  }
+
+  /** Lets them off, in whatever view there is. Best begun as night falls. */
+  async startFireworks(isDark: boolean) {
+    const celebration = await this.prepareFireworks();
+    if (!this.inside) return;
+    const { fireworks } = celebration;
+    this.show = celebration;
+    fireworks.group.visible = true;
+    fireworks.start(isDark ? 0 : UNTIL_DARK);
+    // Nothing moves by itself, but whoever wants to may look up.
+    this.controls.maxPolarAngle = Math.max(
+      LOOK_UP,
+      this.controls.maxPolarAngle
+    );
+  }
+
+  /** Has to be called from inside a press, or browsers keep it silent. */
+  wakeSound() {
+    try {
+      this.sound?.wake();
+    } catch {
+      // Fireworks without a sound are still worth seeing.
+    }
+  }
+
+  /** Lets what is in the sky fade, and sends up no more. */
+  stopFireworks() {
+    this.show?.fireworks.end();
+    this.show?.sound.hush();
+  }
+
+  private runShow(seconds: number) {
+    if (!this.show) return;
+    const { fireworks } = this.show;
+    // There is always something moving, so every frame counts.
+    this.still = Math.min(0, this.still);
+    if (fireworks.update(seconds, this.camera, this.renderer)) return;
+    fireworks.group.visible = false;
+    this.show = null;
+    this.onFireworksEnd?.();
+  }
+
   /** Back to the opening view, into the drawing, and down onto the card. */
   async leave() {
     const { veil, mask } = this;
     if (!veil || !mask) return;
     this.inside = false;
     this.controls.enabled = false;
+    this.stopFireworks();
     // The drawing is of the day, so day breaks on the way back to it.
     void this.setNight(false);
     await this.flyToOpening((covered) => veil.cover(covered));
@@ -382,6 +485,13 @@ export class CityStage {
     this.abort.abort();
     this.callOffNight?.();
     this.stop();
+    void this.celebration?.then(
+      ({ sound, fireworks }) => {
+        sound.dispose();
+        fireworks.dispose();
+      },
+      () => undefined
+    );
     this.layers.card.style.cssText = "";
     this.layers.picture.style.visibility = "";
     this.controls.dispose();
@@ -728,6 +838,7 @@ export class CityStage {
     camera.lookAt(controls.target);
     if (this.inside && this.focusDepth()) this.look(1, 0, 0);
     this.cityScene.update(camera, this.clock);
+    this.runShow(seconds);
     renderer.setScissorTest(false);
     if (this.mask?.mesh.visible) {
       // Clear glass everywhere but behind the frame.

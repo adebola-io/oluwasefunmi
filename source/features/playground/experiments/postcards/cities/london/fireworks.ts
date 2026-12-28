@@ -1,0 +1,123 @@
+import type { Place } from "../city";
+import { INK, type FireworksPlan } from "../../fireworks/show";
+
+const GARDEN: Place[] = [
+  [381, 402, 5],
+  [392, 418, 5],
+  [439, 430, 5],
+  [402, 389, 5],
+  [401, 446, 5],
+  [434, 400, 5],
+  [414, 409, 5],
+  [427, 373, 5],
+];
+
+/** Everything flies off the rim of the London Eye, and Westminster answers. */
+export const plan: FireworksPlan = {
+  seconds: 62,
+  reach: 220,
+  isByWater: true,
+  pace: [1.8, 1.1, 0.7, 1, 1.4, 0.8, 1.6, 2.8, 3.4],
+  sources: [
+    // The squares, gardens and roofs of Westminster.
+    {
+      spots: [
+        [-230, -92, 4],
+        [-56, -286, 4],
+        [-238, -422, 3],
+        [-76, -324, 5],
+        [-188, -268, 4],
+        [-100, 14, 5],
+        [-298, -194, 4],
+        [-208, 22, 5],
+        [-144, -306, 3],
+        [-364, -322, 42],
+        [-500, -362, 3],
+        [-302, -94, 5],
+        [-138, -184, 5],
+        [-28, -364, 5],
+        [-50, -2, 3],
+        [-246, -462, 28],
+        [-350, -506, 29],
+        [-314, -334, 32],
+        [-250, -54, 23],
+        [-18, -416, 4],
+        [-380, -264, 3],
+        [-276, -296, 3],
+        [-74, -390, 4],
+        [-86, -252, 3],
+        [-332, -110, 4],
+        [-370, -224, 4],
+      ],
+      stray: 26,
+      heights: [45, 200],
+      sizes: [22, 60],
+      shots: {
+        peony: 4,
+        crackle: 3,
+        chrysanthemum: 2,
+        ring: 1,
+        salute: 1,
+        willow: 1,
+      },
+      colours: [INK.red, INK.white, INK.blue, INK.violet, INK.green, INK.pink],
+      every: 0.5,
+      runs: [1, 4],
+    },
+    // The rim of the Eye.
+    {
+      wheel: { hub: [332, 302, 71], radius: 63, facing: [-0.995, 0.102] },
+      aim: [-8, 0, 6],
+      stray: 9,
+      heights: [0, 0],
+      sizes: [55, 95],
+      shots: { mine: 1 },
+      colours: [INK.red, INK.white, INK.blue, INK.violet, INK.gold],
+      every: 1.7,
+      runs: [3, 9],
+    },
+    // Jubilee Gardens, right behind it.
+    {
+      spots: GARDEN,
+      heights: [80, 240],
+      sizes: [36, 68],
+      shots: { peony: 4, crackle: 3, chrysanthemum: 2, ring: 1, salute: 1 },
+      colours: [INK.red, INK.white, INK.blue, INK.violet, INK.green, INK.pink],
+      every: 0.9,
+      runs: [1, 4],
+    },
+    // The slow gold, from the same grass.
+    {
+      spots: GARDEN,
+      stray: 45,
+      heights: [120, 255],
+      sizes: [54, 72],
+      shots: { willow: 1 },
+      colours: [INK.gold],
+      every: 7,
+      runs: [1, 2],
+    },
+    // The roofs of the South Bank.
+    {
+      spots: [
+        [416, 116, 47],
+        [467, 538, 12],
+        [395, 179, 47],
+        [538, 500, 12],
+        [512, 561, 31],
+        [437, 194, 47],
+        [499, 513, 12],
+        [472, 46, 35],
+        [510, 155, 39],
+        [423, 152, 47],
+      ],
+      stray: 20,
+      heights: [60, 215],
+      sizes: [30, 55],
+      shots: { peony: 3, crackle: 2, chrysanthemum: 2 },
+      colours: [INK.red, INK.white, INK.blue, INK.pink],
+      every: 2.2,
+      runs: [1, 3],
+    },
+  ],
+};

@@ -8,6 +8,8 @@ export const tokyo: City = {
   code,
   first: ["/cities/tokyo/meta.json", "/cities/tokyo/first/city.pack"],
   hasNight: true,
+  timeZone: "Asia/Tokyo",
+  fireworks: () => import("./fireworks").then(({ plan }) => plan),
   opening: { eye: [-115, -215, 122], target: [-14, -62, 8], angle: 46 },
   reach: [4, 1100],
   far: 30000,

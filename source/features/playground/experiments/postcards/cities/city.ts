@@ -1,4 +1,5 @@
 import type { Group, PerspectiveCamera, WebGLRenderer } from "three";
+import type { FireworksPlan } from "../fireworks/show";
 
 /** East, north and height above the water, in metres. */
 export type Place = [east: number, north: number, up: number];
@@ -54,6 +55,10 @@ export interface LoadOptions {
 export interface City {
   /** Whether the scene can turn to night. */
   hasNight: boolean;
+  /** Whose clock says when its new year begins. */
+  timeZone: string;
+  /** Fetches what its fireworks are like. */
+  fireworks(): Promise<FireworksPlan>;
   opening: Opening;
   /** The square drawing at full size, shown while the card fills the screen. */
   drawing: string;

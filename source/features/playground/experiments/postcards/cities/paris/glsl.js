@@ -1,4 +1,5 @@
 // One sun, one sky, one tone curve, shared by every shader. No lights, no shadow maps, no post-processing.
+import { FIRELIGHT, LIT } from '../firelight';
 export const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2DArray;
 uniform vec3 uCam; uniform float uTime; uniform vec3 uSun; uniform sampler2D uShade; uniform sampler2D uTs; uniform vec4 uTsP; uniform vec2 uTC; uniform vec2 uWet;
@@ -14,7 +15,7 @@ float h21(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.547); }
 vec3 oct(float n){ n=mod(n+65536.,65536.); vec2 q=vec2(mod(n,256.),floor(n/256.)); q=(q-256.*step(127.5,q))/127.; vec3 v=vec3(q,1.-abs(q.x)-abs(q.y)); if(v.z<0.) v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.); return normalize(v); }
 vec3 skyBase(vec3 d){ float h=max(abs(d.z),0.); vec3 c=mix(vec3(.70,.77,.83),vec3(.115,.27,.60),1.-exp(-h*3.1)); if(uN>0.){ vec3 n=mix(vec3(.030,.043,.082),vec3(.0052,.0125,.0400),1.-exp(-h*3.2))+vec3(.060,.034,.014)*exp(-h*13.); c=mix(c,n,uN); if(uN>=1.) return c; } float s=max(dot(d,uSun),0.); return c+vec3(1.,.74,.44)*(pow(s,5.)*.15+pow(s,60.)*.35)*(1.-uN); }
 vec3 show(vec3 x){ x*=.92; x=mix(vec3(dot(x,vec3(.2126,.7152,.0722))),x,1.16); x=max(x,0.); x=x*sqrt(sqrt(x+.02))*1.10; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); return pow(x,vec3(.4545)); }
-vec3 haze(vec3 c,vec3 p){ vec3 v=p-uCam; float d=length(v); float f=1.-exp(-pow(d*.000088,1.35)); v/=d; v.z=max(v.z,.015); return mix(c,skyBase(v)*vec3(.98,.985,1.),f); }
+${FIRELIGHT}vec3 haze(vec3 c,vec3 p){ ${LIT}vec3 v=p-uCam; float d=length(v); float f=1.-exp(-pow(d*.000088,1.35)); v/=d; v.z=max(v.z,.015); return mix(c,skyBase(v)*vec3(.98,.985,1.),f); }
 // How much sun reaches a spot: the city's own shadow height, then the tower's lattice shadow read back along the light.
 float towerShade(vec3 p){ vec2 sd=-normalize(uSun.xy); vec2 g=p.xy-uTC+sd*(p.z-uTsP.x)*length(uSun.xy)/uSun.z; vec2 q=vec2((dot(g,sd)-uTsP.y)/(uTsP.z-uTsP.y),.5-.5*dot(g,vec2(-sd.y,sd.x))/uTsP.w); if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||dot(p.xy-uTC,sd)<-70.) return 1.; return 1.-texture(uTs,q).r; }
 float sunAt(vec3 p,out float ao){ vec2 q=(p.xy+vec2(1600.,1700.))/3200.; vec2 e=min(q,1.-q); ao=1.; if(min(e.x,e.y)<0.) return 1.; vec2 t=textureLod(uShade,q,0.).rg; ao=t.g; return mix(1.,smoothstep(-.30,.62,p.z-(t.r*100.-3.)),smoothstep(0.,.02,min(e.x,e.y)))*towerShade(p); }
