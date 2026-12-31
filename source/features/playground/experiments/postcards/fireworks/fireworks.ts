@@ -27,14 +27,14 @@ const LAST_DROPS = 2.6;
 /** Light nobody would miss, on the water or on a wall. */
 const FAINT = 0.03;
 /** The fewest sparks that still make a flower, for one far away. */
-const FEWEST = 22;
+const FEWEST = 34;
 const ARMS_OF_A_PALM = 52;
 /** How far to the sides, down and up from the middle counts as in the picture. */
-const PICTURE = { side: 0.86, down: -0.4, up: 0.95 };
+const PICTURE = { side: 0.96, down: -0.55, up: 1.02 };
 /** Closer than this, in metres, is too close. */
 const TOO_CLOSE = 90;
 /** How many of the fullest shells' sparks can be in the air together. */
-const CROWD = 10;
+const CROWD = 60;
 
 export interface FireworksOptions {
   plan: FireworksPlan;
@@ -135,12 +135,26 @@ export function createFireworks(options: FireworksOptions) {
   const crowd = fullest * CROWD;
   const blow = dice() * Math.PI * 2;
 
+  /** What the chip needs to know of each shell, as a row of five numbers of four. */
+  const sky = {
+    from: list(SHELLS, () => new THREE.Vector4()),
+    at: list(SHELLS, () => new THREE.Vector4(0, 0, 0, -99)),
+    how: list(SHELLS, () => new THREE.Vector4(1, 1, 0, 0)),
+    ink: list(SHELLS, () => new THREE.Vector4()),
+    ink2: list(SHELLS, () => new THREE.Vector4()),
+  };
+  const columns = Object.values(sky);
+  const table = new Float32Array(SHELLS * columns.length * 4);
+  const shells = new THREE.DataTexture(
+    table,
+    columns.length,
+    SHELLS,
+    THREE.RGBAFormat,
+    THREE.FloatType
+  );
+
   const uniforms = {
-    uFrom: { value: list(SHELLS, () => new THREE.Vector4()) },
-    uAt: { value: list(SHELLS, () => new THREE.Vector4(0, 0, 0, -99)) },
-    uHow: { value: list(SHELLS, () => new THREE.Vector4(1, 1, 0, 0)) },
-    uInk: { value: list(SHELLS, () => new THREE.Vector3()) },
-    uInk2: { value: list(SHELLS, () => new THREE.Vector3()) },
+    uShells: { value: shells },
     uWind: {
       value: new THREE.Vector2(Math.cos(blow), Math.sin(blow)).multiplyScalar(
         1.5 + dice() * 2
@@ -212,13 +226,13 @@ export function createFireworks(options: FireworksOptions) {
       const { side, down, up } = PICTURE;
       return Math.abs(x) < side && y > down && y < up && z < 1;
     },
-    widest: (place) => awayFrom(place) * narrow * 0.72,
+    widest: (place) => awayFrom(place) * narrow * 0.85,
   };
 
-  const paint = (vector: THREE.Vector3, colour: string) => {
+  const paint = (vector: THREE.Vector4, colour: string) => {
     // Kept as written: these are added to the finished picture.
     ink.setStyle(colour, THREE.LinearSRGBColorSpace);
-    vector.set(ink.r, ink.g, ink.b);
+    vector.set(ink.r, ink.g, ink.b, 0);
   };
 
   /** When the sky is as full as it gets, nobody will miss a shell. */
@@ -250,7 +264,7 @@ export function createFireworks(options: FireworksOptions) {
       (sum, shell) => sum + (shell?.sparks ?? 0),
       0
     );
-    const left = (crowd - flying) * 0.5;
+    const left = (crowd - flying) * 0.12;
     return Math.round(
       Math.max(FEWEST, Math.min(most * share * fullness, left))
     );
@@ -280,17 +294,19 @@ export function createFireworks(options: FireworksOptions) {
     const slot = findRoom(cue);
     if (slot < 0) return;
     burning[slot] = { cue, hasOpened: false, sparks: countSparks(cue) };
-    const { uFrom, uAt, uHow, uInk, uInk2 } = uniforms;
-    put(uFrom.value[slot], cue.from);
-    uFrom.value[slot].w = cue.climbs;
-    put(uAt.value[slot], cue.at);
-    uHow.value[slot].set(cue.size, cue.life, KINDS[cue.kind], dice());
-    paint(uInk.value[slot], cue.inks[0]);
-    paint(uInk2.value[slot], cue.inks[1]);
+    put(sky.from[slot], cue.from);
+    sky.from[slot].w = cue.climbs;
+    put(sky.at[slot], cue.at);
+    sky.how[slot].set(cue.size, cue.life, KINDS[cue.kind], dice());
+    paint(sky.ink[slot], cue.inks[0]);
+    paint(sky.ink2[slot], cue.inks[1]);
     if (cue.climbs) onLaunch?.(cue);
   };
 
   const leaveSmoke = (cue: Cue) => {
+    // The oldest cloud makes room, but not while it is still thick.
+    const oldest = uniforms.uPuff.value[(puff + 1) % PUFFS].w;
+    if (oldest >= 0 && oldest < 5) return;
     puff = (puff + 1) % PUFFS;
     put(uniforms.uPuff.value[puff], cue.at);
     uniforms.uPuff.value[puff].w = 0;
@@ -329,13 +345,13 @@ export function createFireworks(options: FireworksOptions) {
     for (let slot = 0; slot < SHELLS; slot++) {
       const shell = burning[slot];
       if (!shell) continue;
-      const shone = shine(shell.cue, uniforms.uAt.value[slot].w);
+      const shone = shine(shell.cue, sky.at[slot].w);
       const power = shone * uniforms.uFade.value;
       glare += power;
       if (power > FAINT) rank(slot, power);
     }
     // Eyes get used to the light, so many at once do not go plain white.
-    const gain = 1.15 / (1 + Math.max(0, glare - 0.8) * 0.26);
+    const gain = 1.15 / Math.sqrt(1 + Math.max(0, glare - 0.8) * 0.16);
     const change = gain - uniforms.uGain.value;
     // They close quicker than they open again.
     uniforms.uGain.value += change * (change < 0 ? 0.6 : 0.12);
@@ -343,8 +359,9 @@ export function createFireworks(options: FireworksOptions) {
       const glint = uniforms.uGlint.value[i];
       const glintInk = uniforms.uGlintInk.value[i];
       if (power) {
-        glint.copy(uniforms.uAt.value[slot]);
-        glintInk.copy(uniforms.uInk.value[slot]);
+        glint.copy(sky.at[slot]);
+        const { x, y, z } = sky.ink[slot];
+        glintInk.set(x, y, z);
       }
       glint.w = power;
       if (i >= FIRES) return;
@@ -377,7 +394,7 @@ export function createFireworks(options: FireworksOptions) {
       if (!shell) return;
       const { cue } = shell;
       const age = clock - cue.opens;
-      uniforms.uAt.value[slot].w = age;
+      sky.at[slot].w = age;
       if (age >= 0 && !shell.hasOpened) {
         shell.hasOpened = true;
         if (cue.kind !== "fall" && cue.kind !== "mine") leaveSmoke(cue);
@@ -385,11 +402,17 @@ export function createFireworks(options: FireworksOptions) {
       }
       if (age > cue.life + (cue.kind === "fall" ? LAST_DROPS : 0)) {
         burning[slot] = null;
-        uniforms.uAt.value[slot].w = -99;
+        sky.at[slot].w = -99;
         hasChanged = true;
       }
     });
     if (hasChanged) count();
+    columns.forEach((column, i) =>
+      column.forEach((row, slot) =>
+        row.toArray(table, (slot * columns.length + i) * 4)
+      )
+    );
+    shells.needsUpdate = true;
     shed();
   };
 
@@ -403,7 +426,7 @@ export function createFireworks(options: FireworksOptions) {
       isEnding = false;
       uniforms.uFade.value = 1;
       burning.fill(null);
-      for (const shell of uniforms.uAt.value) shell.w = -99;
+      for (const shell of sky.at) shell.w = -99;
       for (const cloud of uniforms.uPuff.value) cloud.w = -1;
       count();
     },
@@ -436,6 +459,7 @@ export function createFireworks(options: FireworksOptions) {
         mesh.geometry.dispose();
         (mesh.material as THREE.Material).dispose();
       }
+      shells.dispose();
       group.removeFromParent();
     },
   };
