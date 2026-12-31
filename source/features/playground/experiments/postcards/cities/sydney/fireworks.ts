@@ -120,8 +120,8 @@ export const plan: FireworksPlan = {
     {
       spots: OPERA,
       stray: 24,
-      heights: [60, 200],
-      sizes: [24, 62],
+      heights: [70, 220],
+      sizes: [36, 85],
       shots: { peony: 4, chrysanthemum: 3, crackle: 2, palm: 1, willow: 1 },
       colours: [
         INK.gold,

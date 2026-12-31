@@ -47,8 +47,8 @@ export const plan: FireworksPlan = {
         crackle: 1,
       },
       colours: [INK.red, INK.white, INK.blue, INK.gold, INK.green],
-      every: 0.95,
-      runs: [1, 2],
+      every: 0.5,
+      runs: [1, 3],
     },
     // Ellis Island, by the great hall and on the flat roof behind it.
     {

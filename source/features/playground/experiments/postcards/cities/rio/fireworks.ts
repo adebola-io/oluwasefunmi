@@ -40,8 +40,8 @@ export const plan: FireworksPlan = {
         [-1936, -2273, 65],
       ],
       stray: 70,
-      heights: [170, 560],
-      sizes: [70, 190],
+      heights: [200, 600],
+      sizes: [120, 260],
       shots: {
         chrysanthemum: 3,
         peony: 4,

@@ -270,7 +270,7 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Shot[] {
       // One that opens low is a small one, or it would reach the ground.
       const room = isMine
         ? widest(at) * 1.5
-        : Math.min(widest(at), climb * 0.6);
+        : Math.min(widest(at), climb * 0.95);
       return {
         kind,
         opens: starts + climbs,
