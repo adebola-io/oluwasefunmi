@@ -9,7 +9,7 @@ const MAIN: Place[] = [
   [662, -226, 1],
 ];
 
-/** One big round shell at a time from the riverside, and small ones close by. */
+/** Big round shells from the riverside, and smaller ones all round the temple. */
 export const plan: FireworksPlan = {
   seconds: 66,
   reach: 200,
@@ -53,9 +53,9 @@ export const plan: FireworksPlan = {
         [192, -37, 39],
       ],
       stray: 14,
-      heights: [30, 130],
-      sizes: [11, 34],
-      shots: { chrysanthemum: 3, peony: 3, crackle: 2, willow: 1 },
+      heights: [40, 150],
+      sizes: [20, 58],
+      shots: { chrysanthemum: 4, peony: 4, crackle: 2, willow: 2 },
       colours: [
         INK.gold,
         INK.red,
@@ -64,9 +64,10 @@ export const plan: FireworksPlan = {
         INK.white,
         INK.green,
         INK.pink,
+        INK.blue,
       ],
-      every: 1.5,
-      runs: [1, 3],
+      every: 0.55,
+      runs: [1, 4],
     },
     // The park on the far bank of the Sumida.
     {
@@ -76,7 +77,7 @@ export const plan: FireworksPlan = {
       sizes: [92, 145],
       shots: { chrysanthemum: 5, peony: 3, willow: 2 },
       colours: [INK.gold, INK.red, INK.aqua, INK.violet, INK.white, INK.green],
-      every: 2.7,
+      every: 1.5,
     },
     // Small ones in quick runs underneath, now and then.
     {
