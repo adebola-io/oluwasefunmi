@@ -1,4 +1,30 @@
+import type { Place } from "../city";
 import { INK, type FireworksPlan } from "../../fireworks/show";
+
+const OPERA: Place[] = [
+  [-42, -40, 30],
+  [21, -86, 13],
+  [-8, -78, 12],
+  [4, -89, 12],
+  [-78, -69, 7],
+  [8, -64, 13],
+  [21, -102, 13],
+  [-55, -105, 7],
+  [-46, -60, 31],
+  [-26, -87, 13],
+  [-12, -12, 41],
+  [-24, -104, 9],
+  [21, -53, 16],
+  [-10, -114, 7],
+  [-22, -21, 44],
+  [-22, -73, 13],
+  [19, -26, 37],
+  [-17, 21, 66],
+  [-68, -37, 7],
+  [-57, -87, 12],
+  [33, 26, 62],
+  [-24, 51, 54],
+];
 
 /** The bridge is the star: it is shot from end to end, and pours. */
 export const plan: FireworksPlan = {
@@ -89,6 +115,37 @@ export const plan: FireworksPlan = {
       colours: [INK.gold, INK.blue, INK.red, INK.aqua],
       every: 2.6,
       runs: [1, 2],
+    },
+    // The Opera House itself, off the podium and the sails.
+    {
+      spots: OPERA,
+      stray: 24,
+      heights: [60, 200],
+      sizes: [24, 62],
+      shots: { peony: 4, chrysanthemum: 3, crackle: 2, palm: 1, willow: 1 },
+      colours: [
+        INK.gold,
+        INK.white,
+        INK.pink,
+        INK.aqua,
+        INK.blue,
+        INK.violet,
+        INK.red,
+      ],
+      every: 1.1,
+      runs: [2, 5],
+    },
+    // Fans off the podium.
+    {
+      spots: OPERA,
+      aim: [0, 0, 60],
+      stray: 26,
+      heights: [0, 0],
+      sizes: [60, 95],
+      shots: { mine: 1 },
+      colours: [INK.gold, INK.silver, INK.pink, INK.aqua],
+      every: 5,
+      runs: [3, 6],
     },
     // Roofs in The Rocks and Kirribilli.
     {

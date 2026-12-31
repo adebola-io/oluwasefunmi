@@ -155,6 +155,8 @@ export interface Heard {
 }
 
 const FULL = 0.46;
+/** More sounds than this at once are only noise, and work for nothing. */
+const MOST = 40;
 const pick = <T>(all: T[]) => all[Math.floor(Math.random() * all.length)];
 
 /** The noise of it all, made from nothing but numbers. */
@@ -163,6 +165,7 @@ export async function createFireworksSound() {
   let context: AudioContext | null = null;
   let out: GainNode | null = null;
   let echo: ConvolverNode | null = null;
+  let playing = 0;
 
   const play = (
     buffer: AudioBuffer,
@@ -171,9 +174,13 @@ export async function createFireworksSound() {
     { speed = 1, isDull = false, after = 0 } = {}
   ) => {
     if (!context || !out || !echo || context.state !== "running") return;
+    // The quiet ones give way first, so that every big bang is heard.
+    if (playing >= (loud > 0.2 ? MOST : MOST / 2)) return;
     const near = Math.min(1.6, usual / Math.max(60, distance));
     const source = context.createBufferSource();
     source.buffer = buffer;
+    playing++;
+    source.onended = () => playing--;
     source.playbackRate.value = speed * (0.9 + Math.random() * 0.2);
     // The further off, the less of the sharp end is left.
     const air = context.createBiquadFilter();

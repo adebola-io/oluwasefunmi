@@ -153,8 +153,10 @@ export const INK = {
 
 const GRAVITY = 9.8;
 const LONGEST_CLIMB = 2.6;
+/** How many times over everything goes up, against what the plans say. */
+const PLENTY = 8;
 /** How many places are looked at before giving up on being seen. */
-const TRIES = 24;
+const TRIES = 60;
 /**
  * Of those that nobody would see, this share goes up all the same. With none in
  * sight for some seconds, as when looking closely at a building, it is most of
@@ -165,7 +167,7 @@ const UNSEEN_UP_CLOSE = 0.6;
 const LONG_UNSEEN = 3;
 /** The smallest that is worth sending up, in metres. */
 const SMALLEST = 7;
-const USUAL_PACE = [1.5, 0.8, 0.7, 0.9, 1.1, 0.9, 1.4, 2.4, 3.4];
+const USUAL_PACE = [1.8, 1, 0.9, 1.1, 1.3, 1.1, 1.6, 2.2, 2.6];
 
 /**
  * Writes a city's show. Nothing in it is laid out: every source goes off in its
@@ -217,8 +219,15 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Shot[] {
   };
 
   /** One way it could go: from where, which way, and where it opens. */
-  const plot = (source: Source, isMine: boolean) => {
-    const { heights, stray: far = 25 } = source;
+  const plot = (source: Source, isMine: boolean, tried = 0) => {
+    const { stray: far = 25 } = source;
+    // With little sky in the picture, lower and lower ones will have to do.
+    const [low, high] = source.heights;
+    const share = 1 - tried / TRIES;
+    const heights: Range = [
+      low * (0.4 + 0.6 * share),
+      low + (high - low) * share,
+    ];
     const { spot, aim } = findPlace(source);
     const lean = aim.map((v) => v + stray() * far);
     const up = Math.max(spot[2] + 15, between(heights));
@@ -242,7 +251,7 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Shot[] {
     const light = ({ sees, widest }: Sight): Cue | null => {
       let way = plot(source, isMine);
       for (let i = 0; i < TRIES && !sees(way.from, way.at); i++) {
-        way = plot(source, isMine);
+        way = plot(source, isMine, i);
       }
       const { from, lean, at } = way;
       if (sees(from, at)) lastSeen = starts;
@@ -287,10 +296,10 @@ export function composeShow(plan: FireworksPlan, dice: () => number): Shot[] {
       const many = Math.round(between(runs));
       for (let i = 0; i < many; i++) {
         shoot(source, time, kind, colour);
-        time += 0.05 + dice() * 0.28;
+        time += 0.03 + dice() * 0.12;
       }
       // Like rain: no two waits are the same, and some are none at all.
-      time += (-Math.log(1 - dice() * 0.98) * every) / readPace(time);
+      time += (-Math.log(1 - dice() * 0.98) * every) / readPace(time) / PLENTY;
     }
   }
 
